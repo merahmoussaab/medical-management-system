@@ -7,6 +7,7 @@ function Home() {
       <p>Your health is our priority. Use this app to manage your medical records, appointments, and more.</p>
       <p>test</p>
       <p>test2</p>
+      <p>test33s</p>
     </div>
   );
 }
