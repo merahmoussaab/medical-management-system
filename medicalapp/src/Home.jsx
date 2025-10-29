@@ -28,11 +28,39 @@ function Home() {
     </section>
 
     <section className="midd">
+      <div id="mainpic">
+          <div id="firstmsg">
+            <h4>
+              24/7 urgent care and online doctors available
+            </h4>
+            <p>Get convenient , high quality virtual care including everyday urgent , and mental health care  </p>
+          </div>
+      </div>
+      <div id="boxes">
+        <div id="box">
+          <h4>Our Doctors</h4>
+          <p>the cabinet includes 4 official doctors , each one has been chosen carefully and with experience</p>
+        </div>
+        <div id="box">
+          <h4>Our Cabinet</h4>
+        </div>
+        <div id="box">
+          <h4>Online Appointment</h4>
+        </div>
+      </div>
+
 
     </section>
 
     <section className="bottom">
-
+      <footer>
+        <nav id="footernav">
+          <ul>
+            <li></li>
+          </ul>
+        </nav>
+        <p>&copy; 2025 All Rights Are Reserved</p>
+      </footer>
     </section>
 
     <div>
