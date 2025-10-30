@@ -1,8 +1,8 @@
 import React from "react";  
+import { Link } from "react-router-dom";
+import { HashLink } from 'react-router-hash-link';
 import logo from "./assets/image.png";
 import "./Home.css";
-
-
 
 function Home() {
   return (
@@ -17,9 +17,9 @@ function Home() {
         <div id="right">
           <nav>
             <ul>
-              <li>Home</li>
-              <li>About</li>
-              <li>Contact</li>
+              <li><HashLink smooth to="#">Home</HashLink></li>
+              <li><HashLink smooth to="/about">About</HashLink></li>
+              <li><HashLink smooth to="#bottom">Contact</HashLink></li>
               <button id="login">Login</button>
               <button id="signup">Sign Up</button>
             </ul>
@@ -39,7 +39,7 @@ function Home() {
     </section>
 
 
-    <section className="midd">
+    <section id="services" className="midd">
       <div id="boxes">
 
         <div id="box">
@@ -92,7 +92,7 @@ function Home() {
 
     </section>
 
-    <section className="bottom">
+    <section id="bottom" className="bottom">
         <footer className="footer">
           <div className="footertop">
             
@@ -114,10 +114,9 @@ function Home() {
             <div className="footersec">
               <h4>Quick Links</h4>
               <ul>
-                <li>Home</li>
-                <li>About</li>
-                <li>Services</li>
-                <li>Contact</li>
+                <li><HashLink to="#">Home</HashLink></li>
+                <li><HashLink smooth to="/about">About</HashLink></li>
+                <li><HashLink smooth to="#services">Services</HashLink></li>
               </ul>
             </div>
           </div>
