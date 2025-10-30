@@ -18,7 +18,7 @@ function Home() {
           <nav>
             <ul>
               <li><HashLink smooth to="#">Home</HashLink></li>
-              <li><HashLink smooth to="/about">About</HashLink></li>
+              <li><HashLink smooth to="/about#">About</HashLink></li>
               <li><HashLink smooth to="#bottom">Contact</HashLink></li>
               <button id="login">Login</button>
               <button id="signup">Sign Up</button>
