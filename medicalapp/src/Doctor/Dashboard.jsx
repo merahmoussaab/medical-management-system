@@ -1,34 +1,35 @@
-import React, { useState } from "react";
-import "./dashboard.css";
+import React from "react";
+import Layout from "../components/layout";
+import Navbar from "../components/navbar";
+import "./Dashboard.css";
 
-export default function DoctorDashboard({ onLogout }) {
-  const [confirming, setConfirming] = useState(false);
-
+function DoctorDashboard() {
   return (
-    <div className="dashboard-page">
-      <h2>Doctor Dashboard</h2>
+    <Layout role="doctor">
+      <Navbar title="Doctor Dashboard" username="Dr. Ryan" />
 
-      <div className="dashboard-buttons">
-        <button className="btn">Manage Patients</button>
-        <button className="btn">Appointment Calendar</button>
-        <button className="btn">Availability</button>
-      </div>
+      <div className="doctor-dashboard-container">
+        <h2 className="doctor-dashboard-header">Welcome, Doctor</h2>
 
-      {!confirming ? (
-        <button className="btn logout" onClick={() => setConfirming(true)}>
-          Log out
-        </button>
-      ) : (
-        <div>
-          <p>Confirm logout?</p>
-          <button className="btn confirm" onClick={onLogout}>
-            Confirm
-          </button>
-          <button className="btn cancel" onClick={() => setConfirming(false)}>
-            Cancel
-          </button>
+        <div className="doctor-actions-grid">
+          <div className="doctor-action-card">
+            <h3>Manage Patients</h3>
+            <p>View and manage your assigned patients</p>
+          </div>
+
+          <div className="doctor-action-card">
+            <h3>Appointment Calendar</h3>
+            <p>Check your upcoming appointments</p>
+          </div>
+
+          <div className="doctor-action-card">
+            <h3>Availability</h3>
+            <p>Update when you are available</p>
+          </div>
         </div>
-      )}
-    </div>
+      </div>
+    </Layout>
   );
 }
+
+export default DoctorDashboard;
