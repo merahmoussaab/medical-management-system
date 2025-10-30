@@ -12,6 +12,7 @@ import About from "./About";
 
 
 
+
 function Home() {
   const navigate = useNavigate();
 
@@ -45,6 +46,7 @@ function App() {
         <Route path="/super-admin/edit-doctor" element={<EditDoctor />} />
         <Route path="/super-admin/edit-assistant" element={<EditAssistant />} />
        
+
       </Routes>
     </Router>
   );

@@ -6,7 +6,7 @@
 
 body {
   font-family: "Poppins", sans-serif;
-  background: linear-gradient(180deg, #f6fff8 0%, #ffffff 100%);
+  background-color: #ffffff;
 }
 
 .login-page {
@@ -21,24 +21,23 @@ body {
 .title {
   font-weight: 600;
   font-size: 1.8rem;
-  color: #1f7a4c;
+  color: #146c43;
   margin-bottom: 30px;
 }
 
 fieldset {
-  --accent: #cfecd2;
-  border: 1.5px solid var(--accent);
-  border-radius: 12px;
-  padding: 24px 30px;
-  width: 92%;
-  max-width: 420px;
-  background-color: rgba(245, 255, 250, 0.9);
-  box-shadow: 0 8px 24px rgba(31, 122, 76, 0.06);
+  border: 2px solid #bde0c5;
+  border-radius: 10px;
+  padding: 25px 35px;
+  width: 90%;
+  max-width: 400px;
+  background-color: #f9fffb;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
 }
 
 legend {
   font-weight: 600;
-  color: #64cc98;
+  color: #146c43;
   font-size: 1.1rem;
   padding: 0 10px;
 }
@@ -57,17 +56,17 @@ label {
 }
 
 input {
-  padding: 10px 12px; /* preserve sizing */
-  border: 1.5px solid #c7e7cf;
+  padding: 10px 12px;
+  border: 1.5px solid #a6d1b0;
   border-radius: 8px;
   font-size: 0.95rem;
   outline: none;
-  transition: box-shadow 0.18s, border-color 0.18s;
+  transition: 0.2s;
 }
 
 input:focus {
   border-color: #2e8b57;
-  box-shadow: 0 6px 18px rgba(46, 139, 87, 0.08);
+  box-shadow: 0 0 3px rgba(46, 139, 87, 0.3);
 }
 
 .btn-row {
@@ -81,7 +80,7 @@ input:focus {
   flex: 1;
   border: none;
   border-radius: 8px;
-  padding: 10px; /* keep same size */
+  padding: 10px;
   font-weight: 600;
   font-size: 0.95rem;
   cursor: pointer;
@@ -89,29 +88,22 @@ input:focus {
 }
 
 .btn.login {
-  background: linear-gradient(180deg, #3aa76a 0%, #2e8b57 100%);
+  background: #2e8b57;
   color: white;
 }
 
 .btn.login:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 14px rgba(46, 139, 87, 0.12);
+  background: #256d47;
 }
 
 .btn.forgot,
 .btn.back {
-  background: #ffffff;
+  background: #e6f3ec;
   color: #2e8b57;
-  border: 1px solid #d8f0df;
+  border: 1px solid #bde0c5;
 }
 
 .btn.forgot:hover,
 .btn.back:hover {
-  background: #f3fff6;
-}
-
-/* small responsive tweak */
-@media (max-width: 420px) {
-  fieldset { padding: 20px; }
-  .title { font-size: 1.5rem; }
+  background: #cde9d5;
 }
