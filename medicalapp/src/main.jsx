@@ -13,7 +13,6 @@ import DoctorDashboard from "./Doctor/Dashboard";
 
 
 
-
 function Home() {
   const navigate = useNavigate();
 
@@ -40,6 +39,7 @@ function App() {
         <Route path="/" element={<Homepage />} />
         <Route path="/Doctor/login" element={<Login />} />
         <Route path="/Doctor/Dashboard" element={<DoctorDashboard />} />
+        <Route path="/Doctor/availability" element={<Availability />} />
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />
         <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />
