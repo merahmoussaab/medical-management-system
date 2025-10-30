@@ -89,6 +89,7 @@ function Home() {
 
       </div>
 
+
     </section>
 
     <section className="bottom">
@@ -125,6 +126,7 @@ function Home() {
           <p>© 2025 Medical App. All rights reserved.</p>
         </div>
       </footer>
+
 
     </section>
 
