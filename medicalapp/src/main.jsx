@@ -8,7 +8,8 @@ import EditAssistant from "./SuperAdmin/EditAssistant";
 import Homepage from "./Home";
 import Login from "./Doctor/login";
 import DoctorDashboard from "./Doctor/Dashboard";
-import About from "./About";
+
+
 
 
 
@@ -37,7 +38,6 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<Homepage />} />
-        <Route path="/about" element={<About />} />
         <Route path="/Doctor/login" element={<Login />} />
         <Route path="/Doctor/Dashboard" element={<DoctorDashboard />} />
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
