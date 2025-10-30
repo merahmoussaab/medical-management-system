@@ -91,9 +91,6 @@ function Home() {
 
     </section>
 
-
-
-
     <section className="bottom">
         <footer className="footer">
           <div className="footertop">
