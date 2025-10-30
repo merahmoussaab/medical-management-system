@@ -5,23 +5,31 @@
 }
 body{
     font-family: 'Poppins', sans-serif;
-    background-color: #ffffff;
-    background-image: url('');
+    background-color: #eeeded;
+    
 }
 .top{
+    background-image: url('./assets/a-healthcare-professional-in-a-white-coat-uses-a-tablet-symbolizing-modern-medical-technology-and-patient-care-free-photo.jpg');
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    padding-top: 90px;
+    
+}
+#navtop{
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
     padding: 10px 20px;
-    position: sticky;
+    position: fixed;
     top: 0;
-    
+    width: 100%;
     backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-
-  /* 👇 Add color + transparency */
-  background-color: rgba(226, 238, 243, 0.3);
+    -webkit-backdrop-filter: blur(10px);
+    background-color: rgba(226, 238, 243, 0.3);
+    z-index: 1000;
 }
 
 .top #left{
@@ -39,15 +47,20 @@ body{
     display: flex;
     flex-direction: row;
     gap: 30px;
+    
 }
 #right nav ul li{
     cursor: pointer;
     font-weight: 500;
     padding-top: 6px;
 }
+#right nav ul li:hover{
+    transition: color 0.3s;
+    color: #17a2b8;
+}
 #right #login, #right #signup{
     margin-left: 3px;
-    padding: 8px 16px;
+    padding: 5px 16px;
     border-radius: 20px;
     cursor: pointer;
     font-weight: 500;
@@ -65,4 +78,165 @@ body{
 #login:hover{
     background-color: #93cfd1;
     color: white;
+}
+#bottomoftop{
+    margin-top: 30px;
+    height: 350px;
+    border-bottom: 3px solid rgb(221, 220, 220);
+    
+}
+#txt{
+    border: 2px solid rgb(61, 61, 61);
+    border-radius: 20px;
+    width: 30em;
+    height: 200px;
+    font-size: larger;
+    margin-left: 7rem;
+    margin-top: 8rem;
+    padding: 30px 30px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background-color: rgba(255, 255, 255, 0.3);    
+    display: grid;
+    place-items: center;
+    box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.1);
+    
+}
+
+.midd{
+    margin-top: 20px;
+}
+#boxes{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    margin: 40px 20px;
+}
+#box{
+    border: 2px solid rgb(61, 61, 61);
+    border-radius: 15px;
+    width: 18em;
+    height: 300px;
+    padding: 15px 15px;
+    box-shadow: 5px 5px 20px rgba(15, 15, 15, 0.1);
+    text-align: center;
+}
+#box:hover{
+    transform: scale(1.01);
+    transition: transform 0.2s;
+    box-shadow: 8px 8px 25px rgba(15, 15, 15, 0.2);
+}
+#boxtitle{
+    font-size: large;
+    font-weight: 600;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgb(150, 150, 150);
+}
+#boxdescription{
+    line-height: 1.8;
+    font-size: medium;
+    color: rgb(80, 80, 80);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-bottom: 1px;
+    height: 80%;
+}
+
+#titlefordocs{
+    text-align: center;
+    font-size: xx-large;
+    font-weight: 700;
+    margin-top: 60px;
+    padding-bottom: 10px;
+    
+}
+#docs{
+    border-top: 2px solid rgb(221, 220, 220);
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+}
+#docs #box{
+    margin-top: 20px;
+    height: 450px;
+}
+#docpic{
+    border-bottom: 1px solid rgb(150, 150, 150);
+    height: 13em;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+#docpic img{
+    border-radius: 50%;
+    width: 100px;
+    height: 100px;
+    object-fit: cover; 
+}
+#docdescription{
+    line-height: 1.4;
+    font-size: medium;
+    color: rgb(80, 80, 80);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-bottom: 1px;
+   
+}
+
+
+.footer {
+    background-color: #0a1f2b;
+    color: white;
+    padding: 40px 20px;
+    margin-top: 50px;
+    position: relative;
+    bottom: 0;
+
+}
+
+.footertop {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.footersec {
+    flex: 1;
+    min-width: 250px;
+    margin: 10px;
+}
+
+.footersec h3, .footersec h4 {
+    margin-bottom: 10px;
+    color: #17a2b8;
+}
+.footersec p, .footersec li {
+    line-height: 1.8;
+    font-size: 15px;
+}
+.footersec ul {
+    list-style: none;
+    padding: 0;
+}
+.footersec li {
+    cursor: pointer;
+    transition: color 0.3s;
+}
+.footersec li:hover {
+  color: #17a2b8;
+}
+.footerbottom {
+    text-align: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    margin-top: 20px;
+    padding-top: 10px;
+    font-size: 14px;
+    opacity: 0.8;
 }
