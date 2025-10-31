@@ -6,7 +6,7 @@ import "./superadmin.css";
 function SuperAdminDashboard() {
   return (
     <Layout role="superadmin">
-      {/* Navbar inside the page */}
+      
       <Navbar title="Super Admin Dashboard" username="Arab Rahim" />
 
       <div className="dashboard-container">

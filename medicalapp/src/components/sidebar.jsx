@@ -22,6 +22,7 @@ const Sidebar = ({ role }) => {
       { name: "Logout", link: "/logout" },
    
     ],
+    
     superdoctor: [
       { name: "Manage Doctors", link: "" },
       { name: "Manage Assistants", link: "" },  
@@ -33,8 +34,10 @@ const Sidebar = ({ role }) => {
    
     ],
     assistant: [
-      { name: "Assist Doctor", link: "/assistant/assist" },
-      { name: "Appointments", link: "/assistant/appointments" },
+      { name: "Dashboard", link: "/assistant/dashboard" },
+      { name: "Patients List", link: "/assistant/patients" },
+      { name: "Add Appointment", link: "/assistant/appointments/add" },
+      { name: "Appointment Calendar", link: "/assistant/appointments" },
       { name: "Logout", link: "/logout" },
     ]
   };
