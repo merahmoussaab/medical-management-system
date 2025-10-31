@@ -18,8 +18,10 @@ function Home() {
           <nav>
             <ul>
               <li><HashLink smooth to="#">Home</HashLink></li>
-              <li><HashLink smooth to="/about#">About</HashLink></li>
-              <li><HashLink smooth to="#bottom">Contact</HashLink></li>
+              <li><HashLink smooth to="#services">Services</HashLink></li>
+              <li><HashLink smooth to="#about">About</HashLink></li>
+
+
               <button id="login">Login</button>
               <button id="signup">Sign Up</button>
             </ul>
@@ -92,6 +94,47 @@ function Home() {
 
     </section>
 
+    <section id="about" className="about">
+      <h2>About Us</h2>
+      <div className="about-header">
+          
+          <p>
+          We are a trusted healthcare platform dedicated to improving access to
+          quality medical care through technology. Our mission is to connect
+          patients with qualified doctors and advanced medical facilities in a
+          simple and efficient way.
+          </p>
+      </div><div className="about-content">
+          <div className="about-box">
+              <img src={logo} alt="Mission" />
+              <h4>Our Mission</h4>
+              <p>
+                  To deliver exceptional healthcare by combining innovation, modern
+                  equipment, and compassionate care for every patient.
+              </p>
+          </div>
+
+          <div className="about-box">
+              <img src={logo} alt="Vision" />
+              <h4>Our Vision</h4>
+              <p>
+                  To become a leading digital medical platform that redefines how
+                  patients and doctors connect, ensuring better outcomes and
+                  accessibility for all.
+              </p>
+          </div>
+
+          <div className="about-box">
+              <img src={logo} alt="Values" />
+              <h4>Our Values</h4>
+              <p>
+                  Compassion, trust, and excellence guide every service we offer to
+                  ensure patients receive the best possible care.
+              </p>
+          </div>
+      </div>
+    </section>
+
     <section id="bottom" className="bottom">
         <footer className="footer">
           <div className="footertop">
@@ -115,7 +158,7 @@ function Home() {
               <h4>Quick Links</h4>
               <ul>
                 <li><HashLink to="#">Home</HashLink></li>
-                <li><HashLink smooth to="/about">About</HashLink></li>
+                <li><HashLink smooth to="#about">About</HashLink></li>
                 <li><HashLink smooth to="#services">Services</HashLink></li>
               </ul>
             </div>

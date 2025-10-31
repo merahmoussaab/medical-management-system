@@ -8,7 +8,6 @@ import EditAssistant from "./SuperAdmin/EditAssistant";
 import Homepage from "./Home";
 import Login from "./Doctor/login";
 import DoctorDashboard from "./Doctor/Dashboard";
-import About from "./About";
 import AssistantLogin from "./Assistant/login";
 import AssistantDashboard from "./Assistant/Dashboard";
 import PatientsList from "./Assistant/PatientsList";
@@ -19,6 +18,7 @@ import AddAppointment from "./Assistant/AddAppointment";
 import AppointmentCalendar from "./Assistant/AppointmentCalendar";
 import EditAppointment from "./Assistant/EditAppointment";
 import AppointmentInfo from "./Assistant/AppointmentInfo";
+import Availability from "./Doctor/availability ";
 
 
 
@@ -47,16 +47,16 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<Homepage />} />
-        <Route path="/about" element={<About />} />
         <Route path="/Doctor/login" element={<Login />} />
         <Route path="/Doctor/Dashboard" element={<DoctorDashboard />} />
+        <Route path="/Doctor/availability" element={<Availability />} />
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />
         <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />
         <Route path="/super-admin/edit-doctor" element={<EditDoctor />} />
         <Route path="/super-admin/edit-assistant" element={<EditAssistant />} />
         
-        {/* Assistant Routes */}
+       
         <Route path="/assistant/login" element={<AssistantLogin />} />
         <Route path="/assistant/dashboard" element={<AssistantDashboard />} />
         <Route path="/assistant/patients" element={<PatientsList />} />
