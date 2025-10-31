@@ -9,6 +9,10 @@ import Homepage from "./Home";
 import Login from "./Doctor/login";
 import DoctorDashboard from "./Doctor/Dashboard";
 import Availability from "./Doctor/availability ";
+import ManagePatients from "./Doctor/Managepatients";
+import PatientInfo from "./Doctor/patientinfo";
+import ModifyPatient from "./Doctor/Modifypatient";
+
 
 
 
@@ -41,6 +45,9 @@ function App() {
         <Route path="/Doctor/login" element={<Login />} />
         <Route path="/Doctor/Dashboard" element={<DoctorDashboard />} />
         <Route path="/Doctor/availability" element={<Availability />} />
+        <Route path="/Doctor/Managepatients" element={<ManagePatients />} />
+        <Route path="/Doctor/patientinfo" element={<PatientInfo />} />
+        <Route path="/Doctor/Modifypatient" element={<ModifyPatient />} />
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />
         <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />

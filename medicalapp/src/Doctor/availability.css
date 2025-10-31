@@ -34,44 +34,44 @@
 
 .availability-buttons {
   display: flex;
-  justify-content: space-between;  /* Like login buttons */
-  gap: 10px;                       /* Match login gap */
-  margin-top: 10px;               /* Match login margin */
+  justify-content: space-between;  
+  gap: 10px;                     
+  margin-top: 10px;               
 }
 
 .primary-button,
 .secondary-button {
-  flex: 1;                        /* Same as login buttons */
+  flex: 1;                        
   border: none;
   border-radius: 8px;
-  padding: 10px;                  /* Match login padding */
-  font-weight: 600;              /* Match login font weight */
-  font-size: 0.95rem;            /* Match login font size */
+  padding: 10px;                  
+  font-weight: 600;           
+  font-size: 0.95rem;            
   cursor: pointer;
   transition: 0.2s;
-  text-decoration: none;         /* For link buttons */
+  text-decoration: none;        
 }
 
 .primary-button {
-  background: #2e8b57;          /* Match login primary color */
+  background: #2e8b57;          
   color: white;
 }
 
 .primary-button:hover {
-  background: #256d47;         /* Match login hover */
-}
+  background: #256d47;         
+} Match lo
 
 .secondary-button {
-  background: #e6f3ec;         /* Match login secondary color */
+  background: #e6f3ec;        
   color: #2e8b57;
   border: 1px solid #bde0c5;
 }
 
 .secondary-button:hover {
-  background: #cde9d5;        /* Match login hover */
+  background: #cde9d5;        
 }
 
-/* Additional styles for availability specific elements */
+
 .availability-table {
   width: 100%;
   border-collapse: collapse;
