@@ -18,17 +18,9 @@ import AddAppointment from "./Assistant/AddAppointment";
 import AppointmentCalendar from "./Assistant/AppointmentCalendar";
 import EditAppointment from "./Assistant/EditAppointment";
 import AppointmentInfo from "./Assistant/AppointmentInfo";
-import Availability from "./Doctor/availability ";
-import AssistantLogin from "./Assistant/login";
-import AssistantDashboard from "./Assistant/Dashboard";
-import PatientsList from "./Assistant/PatientsList";
-import AddPatient from "./Assistant/AddPatient";
-import EditPatient from "./Assistant/EditPatient";
-import PatientMedicalRecord from "./Assistant/PatientMedicalRecord";
-import AddAppointment from "./Assistant/AddAppointment";
-import AppointmentCalendar from "./Assistant/AppointmentCalendar";
-import EditAppointment from "./Assistant/EditAppointment";
-import AppointmentInfo from "./Assistant/AppointmentInfo";
+
+
+
 
 
 

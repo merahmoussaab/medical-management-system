@@ -845,3 +845,186 @@
   transform: scale(1.1);
 }
 
+/* Multiple appointments support */
+.time-slot-cell.has-appointments {
+  background: #fff3e0;
+  border-color: #ff9800;
+  cursor: pointer;
+}
+
+.time-slot-cell.has-appointments:hover {
+  background: #ffe0b2;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(255, 152, 0, 0.3);
+}
+
+.appointment-item {
+  border-bottom: 1px solid #ffcc80;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+}
+
+.appointment-item:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.slot-add-more {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed #ff9800;
+  color: #ff9800;
+  font-size: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.slot-add-more:hover {
+  color: #f57c00;
+}
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.modal-header h3 {
+  margin: 0;
+  color: #1d3557;
+  font-size: 1.3rem;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 28px;
+  color: #999;
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.modal-close:hover {
+  background: #f5f5f5;
+  color: #333;
+}
+
+.modal-body {
+  padding: 20px;
+  flex: 1;
+}
+
+.modal-info {
+  margin-bottom: 20px;
+  color: #555;
+  font-size: 0.95rem;
+}
+
+.modal-info strong {
+  color: #1d3557;
+}
+
+.no-doctors-available {
+  text-align: center;
+  color: #999;
+  padding: 20px;
+  font-style: italic;
+}
+
+.doctors-selection-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.doctor-selection-card {
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 15px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #fafafa;
+}
+
+.doctor-selection-card:hover {
+  border-color: #27ae60;
+  background: #e8f5e9;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(39, 174, 96, 0.2);
+}
+
+.doctor-card-name {
+  font-weight: 600;
+  color: #1d3557;
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.doctor-card-specialty {
+  color: #777;
+  font-size: 0.9rem;
+}
+
+.modal-footer {
+  padding: 20px;
+  border-top: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modal-cancel-btn {
+  background: #ccc;
+  color: #222;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.modal-cancel-btn:hover {
+  background: #b1b1b1;
+}
+

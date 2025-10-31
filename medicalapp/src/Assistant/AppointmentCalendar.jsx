@@ -22,6 +22,7 @@ function AppointmentCalendar() {
       id: 1,
       patient: "John Doe",
       doctor: "Dr. Emily Carter",
+      doctorId: 1,
       date: "2024-03-15",
       time: "10:00 AM",
       status: "scheduled",
@@ -30,6 +31,7 @@ function AppointmentCalendar() {
       id: 2,
       patient: "Jane Smith",
       doctor: "Dr. Ahmed Nour",
+      doctorId: 2,
       date: "2024-03-15",
       time: "02:30 PM",
       status: "scheduled",
@@ -38,6 +40,7 @@ function AppointmentCalendar() {
       id: 3,
       patient: "Robert Johnson",
       doctor: "Dr. Sofia Lee",
+      doctorId: 3,
       date: "2024-03-16",
       time: "09:00 AM",
       status: "scheduled",
@@ -56,22 +59,57 @@ function AppointmentCalendar() {
     "03:00 PM", "03:30 PM", "04:00 PM", "04:30 PM",
   ];
 
-  // Get appointments for a specific date and time
-  const getAppointmentAtSlot = (date, time) => {
-    return appointments.find(
+  // Get all appointments for a specific date and time
+  const getAppointmentsAtSlot = (date, time) => {
+    return appointments.filter(
       apt => apt.date === date && apt.time === time
     );
   };
 
+  // Get appointments for a specific date, time, and doctor
+  const getAppointmentForDoctor = (date, time, doctorId) => {
+    return appointments.find(
+      apt => apt.date === date && apt.time === time && 
+      apt.doctorId === doctorId
+    );
+  };
+
+  // State for doctor selection modal
+  const [showDoctorModal, setShowDoctorModal] = useState(false);
+  const [selectedDate, setSelectedDate] = useState("");
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState("");
+
   // Handle clicking on a time slot to add appointment
   const handleAddAppointmentFromCalendar = (date, timeSlot) => {
-    const existingAppointment = getAppointmentAtSlot(date, timeSlot);
+    setSelectedDate(date);
+    setSelectedTimeSlot(timeSlot);
+    setShowDoctorModal(true);
+  };
+
+  // Handle doctor selection from modal
+  const handleDoctorSelect = (doctorId) => {
+    // Check if this doctor is already booked at this time
+    const existingAppointment = getAppointmentForDoctor(selectedDate, selectedTimeSlot, doctorId);
     if (existingAppointment) {
-      alert("This time slot is already booked. Please choose another time.");
+      alert(`This doctor is already booked at ${selectedTimeSlot}. Please choose another doctor.`);
       return;
     }
-    // Navigate to add appointment with date and time pre-filled
-    navigate(`/assistant/appointments/add?date=${date}&timeSlot=${encodeURIComponent(timeSlot)}`);
+    // Navigate to add appointment with date, time, and doctor pre-filled
+    navigate(`/assistant/appointments/add?date=${selectedDate}&timeSlot=${encodeURIComponent(selectedTimeSlot)}&doctorId=${doctorId}`);
+    setShowDoctorModal(false);
+  };
+
+  // Close modal
+  const handleCloseModal = () => {
+    setShowDoctorModal(false);
+    setSelectedDate("");
+    setSelectedTimeSlot("");
+  };
+
+  // Get available doctors for a time slot (doctors not already booked)
+  const getAvailableDoctors = (date, timeSlot) => {
+    const bookedDoctorIds = getAppointmentsAtSlot(date, timeSlot).map(apt => apt.doctorId);
+    return doctors.filter(doctor => !bookedDoctorIds.includes(doctor.id));
   };
 
   // Generate dates for the current week
@@ -248,43 +286,54 @@ function AppointmentCalendar() {
                 
                 <div className="time-slots-column">
                   {timeSlots.map((timeSlot) => {
-                    const appointment = getAppointmentAtSlot(date, timeSlot);
+                    const slotAppointments = getAppointmentsAtSlot(date, timeSlot);
                     const isPastDate = new Date(date) < new Date(currentDate.split('T')[0]);
+                    const availableDoctors = getAvailableDoctors(date, timeSlot);
+                    const canAddMore = !isPastDate && availableDoctors.length > 0;
                     
                     return (
                       <div
                         key={`${date}-${timeSlot}`}
-                        className={`time-slot-cell ${appointment ? 'booked' : 'available'} ${isPastDate ? 'past' : ''}`}
-                        onClick={() => !isPastDate && !appointment && handleAddAppointmentFromCalendar(date, timeSlot)}
-                        title={appointment ? `Booked: ${appointment.patient} - ${appointment.doctor}` : `Click to add appointment at ${timeSlot}`}
+                        className={`time-slot-cell ${slotAppointments.length > 0 ? 'has-appointments' : 'available'} ${isPastDate ? 'past' : ''}`}
+                        onClick={() => canAddMore && handleAddAppointmentFromCalendar(date, timeSlot)}
+                        title={canAddMore ? `Click to add appointment at ${timeSlot}` : isPastDate ? "Past date" : "All doctors booked"}
                       >
-                        {appointment ? (
+                        {slotAppointments.length > 0 ? (
                           <div className="booked-slot">
                             <div className="slot-time">{timeSlot}</div>
-                            <div className="slot-patient">{appointment.patient}</div>
-                            <div className="slot-doctor">{appointment.doctor}</div>
-                            <div className="slot-actions">
-                              <button
-                                className="slot-action-btn"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleView(appointment.id);
-                                }}
-                                title="View"
-                              >
-                                <FaEye />
-                              </button>
-                              <button
-                                className="slot-action-btn"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleEdit(appointment.id);
-                                }}
-                                title="Edit"
-                              >
-                                <FaEdit />
-                              </button>
-                            </div>
+                            {slotAppointments.map((appointment) => (
+                              <div key={appointment.id} className="appointment-item">
+                                <div className="slot-patient">{appointment.patient}</div>
+                                <div className="slot-doctor">{appointment.doctor}</div>
+                                <div className="slot-actions">
+                                  <button
+                                    className="slot-action-btn"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleView(appointment.id);
+                                    }}
+                                    title="View"
+                                  >
+                                    <FaEye />
+                                  </button>
+                                  <button
+                                    className="slot-action-btn"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleEdit(appointment.id);
+                                    }}
+                                    title="Edit"
+                                  >
+                                    <FaEdit />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                            {canAddMore && (
+                              <div className="slot-add-more">
+                                <FaPlus /> Add Another
+                              </div>
+                            )}
                           </div>
                         ) : (
                           <div className="available-slot">
@@ -356,6 +405,42 @@ function AppointmentCalendar() {
           )}
         </div>
       </div>
+
+      {/* Doctor Selection Modal */}
+      {showDoctorModal && (
+        <div className="modal-overlay" onClick={handleCloseModal}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>Select Doctor</h3>
+              <button className="modal-close" onClick={handleCloseModal}>×</button>
+            </div>
+            <div className="modal-body">
+              <p className="modal-info">
+                Select a doctor for appointment on <strong>{selectedDate}</strong> at <strong>{selectedTimeSlot}</strong>
+              </p>
+              {getAvailableDoctors(selectedDate, selectedTimeSlot).length === 0 ? (
+                <p className="no-doctors-available">All doctors are booked at this time slot.</p>
+              ) : (
+                <div className="doctors-selection-list">
+                  {getAvailableDoctors(selectedDate, selectedTimeSlot).map((doctor) => (
+                    <div
+                      key={doctor.id}
+                      className="doctor-selection-card"
+                      onClick={() => handleDoctorSelect(doctor.id)}
+                    >
+                      <div className="doctor-card-name">{doctor.name}</div>
+                      <div className="doctor-card-specialty">{doctor.specialty}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="modal-footer">
+              <button className="modal-cancel-btn" onClick={handleCloseModal}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
     </Layout>
   );
 }
