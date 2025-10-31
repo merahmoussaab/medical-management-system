@@ -19,7 +19,16 @@ import AppointmentCalendar from "./Assistant/AppointmentCalendar";
 import EditAppointment from "./Assistant/EditAppointment";
 import AppointmentInfo from "./Assistant/AppointmentInfo";
 import Availability from "./Doctor/availability ";
-
+import AssistantLogin from "./Assistant/login";
+import AssistantDashboard from "./Assistant/Dashboard";
+import PatientsList from "./Assistant/PatientsList";
+import AddPatient from "./Assistant/AddPatient";
+import EditPatient from "./Assistant/EditPatient";
+import PatientMedicalRecord from "./Assistant/PatientMedicalRecord";
+import AddAppointment from "./Assistant/AddAppointment";
+import AppointmentCalendar from "./Assistant/AppointmentCalendar";
+import EditAppointment from "./Assistant/EditAppointment";
+import AppointmentInfo from "./Assistant/AppointmentInfo";
 
 
 
@@ -57,6 +66,7 @@ function App() {
         <Route path="/super-admin/edit-assistant" element={<EditAssistant />} />
         
        
+
         <Route path="/assistant/login" element={<AssistantLogin />} />
         <Route path="/assistant/dashboard" element={<AssistantDashboard />} />
         <Route path="/assistant/patients" element={<PatientsList />} />
@@ -67,6 +77,7 @@ function App() {
         <Route path="/assistant/appointments/add" element={<AddAppointment />} />
         <Route path="/assistant/appointments/:id/edit" element={<EditAppointment />} />
         <Route path="/assistant/appointments/:id/view" element={<AppointmentInfo />} />
+
 
       </Routes>
     </Router>
