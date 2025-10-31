@@ -14,23 +14,24 @@ const Sidebar = ({ role }) => {
       { name: "Logout", link: "/logout" },
     ],
     doctor: [
-
-      { name: "Manage Patients", link: "/doctor/patients" },
+      { name: "Dashboard", link: "/Doctor/Dashboard" },
+      { name: "Manage Patients", link: "/Doctor/Managepatients" },
       { name: "Appointments Calendar", link: "/doctor/appointments" },
       { name: "Availability", link: "/doctor/availability" },
       { name: "Profile", link: "/doctor/profile" },
-      { name: "Logout", link: "/logout" },
+      { name: "Logout", link: "/" },
    
     ],
     
     superdoctor: [
+      { name: "Dashboard", link: "/SuperDoctor/Dashboard" },
       { name: "Manage Doctors", link: "" },
       { name: "Manage Assistants", link: "" },  
       { name: "Manage Patients", link: "" },
       { name: "Appointments Calendar", link: "" },
       { name: "Availability", link: "" },
       { name: "Profile", link: "" },
-      { name: "Logout", link: "" },
+      { name: "Logout", link: "/" },
    
     ],
     assistant: [

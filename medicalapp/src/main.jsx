@@ -8,13 +8,13 @@ import EditAssistant from "./SuperAdmin/EditAssistant";
 import Homepage from "./Home";
 import Login from "./Doctor/login";
 import DoctorDashboard from "./Doctor/Dashboard";
-import Availability from "./Doctor/availability ";
-<<<<<<< HEAD
+import Availability from "./Doctor/availability";
+
 import ManagePatients from "./Doctor/Managepatients";
 import PatientInfo from "./Doctor/patientinfo";
-import ModifyPatient from "./Doctor/Modifypatient";
+import Modifypatient from "./Doctor/Modifypatient";
 
-=======
+
 import AssistantLogin from "./Assistant/login";
 import AssistantDashboard from "./Assistant/Dashboard";
 import PatientsList from "./Assistant/PatientsList";
@@ -25,7 +25,6 @@ import AddAppointment from "./Assistant/AddAppointment";
 import AppointmentCalendar from "./Assistant/AppointmentCalendar";
 import EditAppointment from "./Assistant/EditAppointment";
 import AppointmentInfo from "./Assistant/AppointmentInfo";
->>>>>>> d6b1686b922478d635171c590ccc353df97e3c55
 
 import SDoctorDashboard from "./SuperDoctor/Dashboard";
 import SDoctorLogin from "./SuperDoctor/Getaccess/Login";
@@ -62,7 +61,7 @@ function App() {
         <Route path="/Doctor/availability" element={<Availability />} />
         <Route path="/Doctor/Managepatients" element={<ManagePatients />} />
         <Route path="/Doctor/patientinfo" element={<PatientInfo />} />
-        <Route path="/Doctor/Modifypatient" element={<ModifyPatient />} />
+        <Route path="/Doctor/Modifypatient" element={<Modifypatient />} />
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />
         <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />

@@ -1,0 +1,84 @@
+.modify-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #f8fafc;
+}
+
+.main {
+  background-color: white;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 500px;
+}
+
+#modifytitle {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #1d3557;
+}
+
+#modifyform #grp {
+  margin-bottom: 15px;
+}
+
+#modifyform label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+#modifyform input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+#modifyform input:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 6px rgba(52, 152, 219, 0.2);
+}
+
+#btn {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 25px;
+}
+
+.cancel-btn,
+.save-btn {
+  flex: 1;
+  padding: 10px 0;
+  font-size: 1rem;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: 0.3s;
+}
+
+.cancel-btn {
+  background-color: #e0e0e0;
+  color: #333;
+  margin-right: 10px;
+}
+
+.cancel-btn:hover {
+  background-color: #c9c9c9;
+}
+
+.save-btn {
+  background-color: #27ae60;
+  color: white;
+}
+
+.save-btn:hover {
+  background-color: #1e8449;
+}
