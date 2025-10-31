@@ -1,0 +1,101 @@
+.dash {
+  padding: 10px;
+  font-family: Arial, sans-serif;
+  background-color: #f5f7fa;
+}
+.dashtop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 7px;
+  margin-bottom: 25px;
+}
+#title {
+  font-size: 28px;
+  font-weight: bold;
+  color: #333;
+}
+#date {
+  font-size: 16px;
+  color: #666;
+}
+
+
+.dashmid {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  margin-bottom: 30px;
+  margin-top: 5%;
+}
+
+#card {
+  background-color: #fff;
+  width: 30%;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  text-align: center;
+  transition: transform 0.2s;
+}
+
+#card h3 {
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: #555;
+}
+
+#card p {
+  font-size: 24px;
+  font-weight: bold;
+  color: #1e90ff;
+}
+
+#card:hover {
+  transform: translateY(-5px);
+}
+
+
+/* Upcoming Appointments Table */
+
+.todayapp {
+  margin-bottom: 30px;
+  margin-top: 7%;
+}
+
+.todayapp h3 {
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.todayapp table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.todayapp th,
+.todayapp td {
+  padding: 12px 15px;
+  text-align: left;
+}
+
+.todayapp th {
+  background-color: #1e90ff;
+  color: white;
+  font-weight: 600;
+}
+
+.todayapp tr:nth-child(even) {
+  background-color: #f2f6fc;
+}
+.todayapp tr:hover {
+  background-color: #dbe9f7;
+}
+
+.dashbottom {
+  margin-top: 8%;
+}

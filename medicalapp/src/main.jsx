@@ -1,4 +1,4 @@
-import React from "react";
+import React from "react"; 
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import SuperAdminDashboard from "./SuperAdmin/Dashboard";
 import ManageDoctors from "./SuperAdmin/ManageDoctors";
@@ -8,6 +8,7 @@ import EditAssistant from "./SuperAdmin/EditAssistant";
 import Homepage from "./Home";
 import Login from "./Doctor/login";
 import DoctorDashboard from "./Doctor/Dashboard";
+import Availability from "./Doctor/availability ";
 import AssistantLogin from "./Assistant/login";
 import AssistantDashboard from "./Assistant/Dashboard";
 import PatientsList from "./Assistant/PatientsList";
@@ -18,7 +19,9 @@ import AddAppointment from "./Assistant/AddAppointment";
 import AppointmentCalendar from "./Assistant/AppointmentCalendar";
 import EditAppointment from "./Assistant/EditAppointment";
 import AppointmentInfo from "./Assistant/AppointmentInfo";
-import Availability from "./Doctor/availability ";
+
+import SDoctorDashboard from "./SuperDoctor/Dashboard";
+import SDoctorLogin from "./SuperDoctor/Getaccess/Login";
 
 
 
@@ -55,9 +58,6 @@ function App() {
         <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />
         <Route path="/super-admin/edit-doctor" element={<EditDoctor />} />
         <Route path="/super-admin/edit-assistant" element={<EditAssistant />} />
-        
-       
-
         <Route path="/assistant/login" element={<AssistantLogin />} />
         <Route path="/assistant/dashboard" element={<AssistantDashboard />} />
         <Route path="/assistant/patients" element={<PatientsList />} />
@@ -68,8 +68,9 @@ function App() {
         <Route path="/assistant/appointments/add" element={<AddAppointment />} />
         <Route path="/assistant/appointments/:id/edit" element={<EditAppointment />} />
         <Route path="/assistant/appointments/:id/view" element={<AppointmentInfo />} />
-
-
+        <Route path="/SuperDoctor/Dashboard" element={<SDoctorDashboard />} />
+        <Route path="/SuperDoctor/Getaccess/Login" element={<SDoctorLogin />} />
+        
       </Routes>
     </Router>
   );
