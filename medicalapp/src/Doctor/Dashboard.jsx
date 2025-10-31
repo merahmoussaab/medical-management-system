@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "./Dashboard.css";
@@ -22,10 +23,10 @@ function DoctorDashboard() {
             <p>Check your upcoming appointments</p>
           </div>
 
-          <div className="doctor-action-card">
+          <Link to="#/Doctor/availability" className="doctor-action-card link-card">
             <h3>Availability</h3>
             <p>Update when you are available</p>
-          </div>
+          </Link>
         </div>
       </div>
     </Layout>

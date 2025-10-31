@@ -3,53 +3,107 @@ import "./login.css";
 import { useNavigate } from "react-router-dom";
 
 export default function Login() {
-  const [step, setStep] = useState("login");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
-  const [code, setCode] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
   const navigate = useNavigate();
+  const [step, setStep] = useState("login");
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: "",
+    code: "",
+    confirmPassword: ""
+  });
 
-  // --- LOGIN ---
-  const handleLogin = (e) => {
-    e.preventDefault();
-    const isEmailValid = email.includes("@");
-    if (!name || !email || !loginPassword) return alert("Please fill all fields.");
-    if (!isEmailValid) return alert("Invalid email.");
-    // on successful login navigate to doctor dashboard
-    navigate('/Doctor/dashboard');
+  const handleChange = (e) => {
+    setFormData(prev => ({
+      ...prev,
+      [e.target.name]: e.target.value
+    }));
   };
 
-  // --- FORGOT PASSWORD FLOW ---
-  const handleForgotPassword = () => setStep("email");
-
-  const handleSendEmail = (e) => {
-    e.preventDefault();
-    const isEmailValid = email.includes("@");
-    if (!email) return alert("Enter your email.");
-    if (!isEmailValid) return alert("Invalid email.");
-    alert("Verification code sent (use 1234).");
-    setStep("code");
+  const validateEmail = (email) => {
+    return email.includes("@") || "Invalid email";
   };
 
-  const handleCheckCode = (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    if (code !== "1234") return alert("Invalid code. Try 1234.");
-    alert("Code verified!");
-    setStep("reset");
+    const { name, email, password, code, confirmPassword } = formData;
+
+    const actions = {
+      login: () => {
+        if (!name || !email || !password) return alert("Please fill all fields.");
+        if (!validateEmail(email)) return alert("Invalid email.");
+        navigate('/Doctor/dashboard');
+      },
+      email: () => {
+        if (!email) return alert("Enter your email.");
+        if (!validateEmail(email)) return alert("Invalid email.");
+        alert("Verification code sent (use 1234).");
+        setStep("code");
+      },
+      code: () => {
+        if (code !== "1234") return alert("Invalid code. Try 1234.");
+        alert("Code verified!");
+        setStep("reset");
+      },
+      reset: () => {
+        if (!password || !confirmPassword) return alert("Fill both fields.");
+        if (password.length < 6) return alert("Password too short.");
+        if (password !== confirmPassword) return alert("Passwords do not match.");
+        alert("Password reset successful!");
+        setStep("login");
+      }
+    };
+
+    actions[step]();
   };
 
-  const handleResetPassword = (e) => {
-    e.preventDefault();
-    const isMatch = password === confirm;
-    if (!password || !confirm) return alert("Fill both fields.");
-    if (password.length < 6) return alert("Password too short.");
-    if (!isMatch) return alert("Passwords do not match.");
-    alert("Password reset successful!");
-    setStep("login");
+  const formConfig = {
+    login: {
+      title: "Doctor Login",
+      fields: [
+        { name: "name", type: "text", label: "Name", placeholder: "Enter your name" },
+        { name: "email", type: "email", label: "Email", placeholder: "Enter your email" },
+        { name: "password", type: "password", label: "Password", placeholder: "Enter your password" }
+      ],
+      buttons: [
+        { type: "button", className: "btn forgot", text: "Forgot Password", onClick: () => setStep("email") },
+        { type: "submit", className: "btn login", text: "Login" }
+      ]
+    },
+    email: {
+      title: "Verification",
+      fields: [
+        { name: "email", type: "email", label: "Email", placeholder: "Enter your email" }
+      ],
+      buttons: [
+        { type: "button", className: "btn back", text: "Back", onClick: () => setStep("login") },
+        { type: "submit", className: "btn login", text: "Submit" }
+      ]
+    },
+    code: {
+      title: "Enter Code",
+      fields: [
+        { name: "code", type: "text", label: "Verification Code", placeholder: "Enter verification code" }
+      ],
+      buttons: [
+        { type: "button", className: "btn back", text: "Back", onClick: () => setStep("email") },
+        { type: "submit", className: "btn login", text: "Submit" }
+      ]
+    },
+    reset: {
+      title: "Reset Password",
+      fields: [
+        { name: "password", type: "password", label: "New Password", placeholder: "Enter new password" },
+        { name: "confirmPassword", type: "password", label: "Confirm Password", placeholder: "Confirm password" }
+      ],
+      buttons: [
+        { type: "button", className: "btn back", text: "Back", onClick: () => setStep("code") },
+        { type: "submit", className: "btn login", text: "Submit" }
+      ]
+    }
   };
+
+  const currentForm = formConfig[step];
 
   return (
     <div className="login-page">
@@ -57,139 +111,48 @@ export default function Login() {
         <span className="emoji">🏥</span> Medicalapp
       </h1>
 
-      {step === "login" && (
-        <fieldset>
-          <legend>Doctor Login</legend>
-          <form onSubmit={handleLogin}>
-            <label>Name</label>
-            <input
-              type="text"
-              placeholder="Enter your name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
+      <fieldset>
+        <legend>{currentForm.title}</legend>
+        <form onSubmit={handleSubmit}>
+          {currentForm.fields.map(field => (
+            <React.Fragment key={field.name}>
+              <label>{field.label}</label>
+              <input
+                type={field.type}
+                name={field.name}
+                placeholder={field.placeholder}
+                value={formData[field.name]}
+                onChange={handleChange}
+              />
+            </React.Fragment>
+          ))}
 
-            <label>Email</label>
-            <input
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-
-            <label>Password</label>
-            <input
-              type="password"
-              placeholder="Enter your password"
-              value={loginPassword}
-              onChange={(e) => setLoginPassword(e.target.value)}
-            />
-
-            <div className="btn-row">
+          <div className="btn-row">
+            {currentForm.buttons.map((button, index) => (
               <button
-                type="button"
-                className="btn forgot"
-                onClick={handleForgotPassword}
+                key={index}
+                type={button.type}
+                className={button.className}
+                onClick={button.onClick}
               >
-                Forgot Password
+                {button.text}
               </button>
-              <button type="submit" className="btn login">
-                Login
-              </button>
-            </div>
-          </form>
-        </fieldset>
-      )}
+            ))}
+          </div>
 
-      {step === "email" && (
-        <fieldset>
-          <legend>Verification</legend>
-          <form onSubmit={handleSendEmail}>
-            <label>Email</label>
-            <input
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <div className="btn-row">
+          {step === "login" && (
+            <div className="back-container">
               <button
                 type="button"
                 className="btn back"
-                onClick={() => setStep("login")}
+                onClick={() => navigate("/")}
               >
                 Back
               </button>
-              <button type="submit" className="btn login">
-                Submit
-              </button>
             </div>
-          </form>
-        </fieldset>
-      )}
-
-      {step === "code" && (
-        <fieldset>
-          <legend>Enter Code</legend>
-          <form onSubmit={handleCheckCode}>
-            <label>Verification Code</label>
-            <input
-              type="text"
-              placeholder="Enter verification code"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-            />
-            <div className="btn-row">
-              <button
-                type="button"
-                className="btn back"
-                onClick={() => setStep("email")}
-              >
-                Back
-              </button>
-              <button type="submit" className="btn login">
-                Submit
-              </button>
-            </div>
-          </form>
-        </fieldset>
-      )}
-
-      {step === "reset" && (
-        <fieldset>
-          <legend>Reset Password</legend>
-          <form onSubmit={handleResetPassword}>
-            <label>New Password</label>
-            <input
-              type="password"
-              placeholder="Enter new password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-
-            <label>Confirm Password</label>
-            <input
-              type="password"
-              placeholder="Confirm password"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-            />
-
-            <div className="btn-row">
-              <button
-                type="button"
-                className="btn back"
-                onClick={() => setStep("code")}
-              >
-                Back
-              </button>
-              <button type="submit" className="btn login">
-                Submit
-              </button>
-            </div>
-          </form>
-        </fieldset>
-      )}
+          )}
+        </form>
+      </fieldset>
     </div>
   );
 }

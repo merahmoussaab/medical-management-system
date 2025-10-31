@@ -1,4 +1,8 @@
-/* Availability Page Styling */
+.availability-page {
+  max-width: 850px;
+  margin: 2rem auto;
+  padding: 2rem;
+}
 
 .availability-week-card,
 .availability-edit-card {
@@ -6,15 +10,7 @@
   border-radius: 16px;
   padding: 2rem;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-  max-width: 850px;
-  margin: 2rem auto;
   transition: all 0.3s ease;
-}
-
-.availability-week-card:hover,
-.availability-edit-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
 }
 
 .availability-week-form {
@@ -36,6 +32,46 @@
   border: 1px solid #ccc;
 }
 
+.availability-buttons {
+  display: flex;
+  justify-content: space-between;  /* Like login buttons */
+  gap: 10px;                       /* Match login gap */
+  margin-top: 10px;               /* Match login margin */
+}
+
+.primary-button,
+.secondary-button {
+  flex: 1;                        /* Same as login buttons */
+  border: none;
+  border-radius: 8px;
+  padding: 10px;                  /* Match login padding */
+  font-weight: 600;              /* Match login font weight */
+  font-size: 0.95rem;            /* Match login font size */
+  cursor: pointer;
+  transition: 0.2s;
+  text-decoration: none;         /* For link buttons */
+}
+
+.primary-button {
+  background: #2e8b57;          /* Match login primary color */
+  color: white;
+}
+
+.primary-button:hover {
+  background: #256d47;         /* Match login hover */
+}
+
+.secondary-button {
+  background: #e6f3ec;         /* Match login secondary color */
+  color: #2e8b57;
+  border: 1px solid #bde0c5;
+}
+
+.secondary-button:hover {
+  background: #cde9d5;        /* Match login hover */
+}
+
+/* Additional styles for availability specific elements */
 .availability-table {
   width: 100%;
   border-collapse: collapse;
@@ -44,7 +80,7 @@
 }
 
 .availability-table th {
-  background: #0077cc;
+  background: #2e8b57;
   color: #fff;
   padding: 0.75rem;
   border-radius: 6px 6px 0 0;
@@ -54,57 +90,9 @@
 .availability-table td {
   text-align: center;
   padding: 0.6rem;
-  border-bottom: 1px solid #e0e0e0;
-}
-
-.availability-table tr:hover {
-  background-color: #f8f9fa;
-}
-
-.availability-table input {
-  width: 80px;
-  padding: 0.4rem;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  text-align: center;
+  border-bottom: 1px solid #bde0c5;
 }
 
 .capitalize {
   text-transform: capitalize;
-}
-
-.availability-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  margin-top: 1.5rem;
-}
-
-.primary-button {
-  background-color: #0077cc;
-  color: white;
-  padding: 0.6rem 1.2rem;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.primary-button:hover {
-  background-color: #005fa3;
-}
-
-.secondary-button {
-  background-color: #f0f0f0;
-  color: #333;
-  padding: 0.6rem 1.2rem;
-  border: none;
-  border-radius: 8px;
-  text-decoration: none;
-  display: inline-block;
-  transition: 0.3s;
-}
-
-.secondary-button:hover {
-  background-color: #ddd;
 }

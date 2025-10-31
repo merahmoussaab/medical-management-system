@@ -8,6 +8,7 @@ import EditAssistant from "./SuperAdmin/EditAssistant";
 import Homepage from "./Home";
 import Login from "./Doctor/login";
 import DoctorDashboard from "./Doctor/Dashboard";
+import Availability from "./Doctor/availability ";
 
 
 
