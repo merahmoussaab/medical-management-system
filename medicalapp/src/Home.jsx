@@ -22,8 +22,8 @@ function Home() {
               <li><HashLink smooth to="#about">About</HashLink></li>
 
 
-              <button id="login">Login</button>
-              <button id="signup">Sign Up</button>
+              <HashLink to="/Access/Login"><button id="login">Login</button></HashLink>
+              <HashLink to="/Access/Signup"><button id="signup">Sign Up</button></HashLink>
             </ul>
           </nav>
         </div>

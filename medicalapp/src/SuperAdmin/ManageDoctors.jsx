@@ -2,7 +2,6 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "../main.css";
 import "./superadmin.css";
 import { FaTrash, FaEdit, FaStar } from "react-icons/fa";
 
@@ -26,9 +25,18 @@ function ManageDoctors() {
     <Layout role="superadmin">
       <Navbar title="Doctors Management" username="Super Admin" />
 
+
       <div className="dashboard-container">
         <h2 className="page-title">Doctors Management</h2>
 
+      <div className="search">
+          <input
+            type="text"
+            placeholder="Search patients by ID, name, or email..."
+            className="search-input"
+          />
+        </div>
+        
         <table className="assistants-table">
           <thead>
             <tr>

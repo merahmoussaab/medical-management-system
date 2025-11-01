@@ -52,6 +52,7 @@
   margin-top: 25px;
 }
 
+
 .cancel-btn,
 .save-btn {
   flex: 1;
@@ -61,6 +62,8 @@
   font-weight: 500;
   cursor: pointer;
   border: none;
+  text-decoration: none; 
+  outline: none;       
   transition: 0.3s;
 }
 
@@ -81,4 +84,31 @@
 
 .save-btn:hover {
   background-color: #1e8449;
+}
+
+
+a {
+  text-decoration: none;
+}
+
+
+button {
+  text-decoration: none;
+  outline: none;
+  border: none;
+  cursor: pointer;
+}
+
+
+#actions button {
+  background: none;
+  font-size: 1.1rem;
+  margin-right: 5px;
+  border-radius: 6px;
+  padding: 6px 8px;
+  transition: 0.2s;
+}
+
+#actions button:hover {
+  background-color: #f0f0f0;
 }

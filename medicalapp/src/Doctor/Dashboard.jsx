@@ -26,7 +26,7 @@ function Dashboard() {
         <div className="dash">
 
                 <div className="dashtop">
-                    <h2 id="title">Welcome, Dr. Mohamed</h2>
+                    <h2 id="title">Welcome, {name}</h2>
                     <p id="today-date">{getToday()}</p>
                 </div>
 

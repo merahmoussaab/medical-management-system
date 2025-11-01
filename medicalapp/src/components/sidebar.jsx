@@ -10,8 +10,8 @@ const Sidebar = ({ role }) => {
       { name: "Dashboard", link: "/super-admin" },
       { name: "Doctors", link: "/super-admin/manage-doctors" },
       { name: "Assistants", link: "/super-admin/manage-assistants" },
-      { name: "Settings", link: "/superadmin/settings" },
-      { name: "Logout", link: "/logout" },
+      { name: "Profile", link: "/superadmin/profile" },
+      { name: "Logout", link: "/" },
     ],
     doctor: [
       { name: "Dashboard", link: "/Doctor/Dashboard" },
@@ -25,11 +25,11 @@ const Sidebar = ({ role }) => {
     
     superdoctor: [
       { name: "Dashboard", link: "/SuperDoctor/Dashboard" },
-      { name: "Manage Doctors", link: "" },
-      { name: "Manage Assistants", link: "" },  
-      { name: "Manage Patients", link: "" },
+      { name: "Manage Doctors", link: "/SuperDoctor/ManageDoctors" },
+      { name: "Manage Assistants", link: "/SuperDoctor/ManageAssistants" },  
+      { name: "Manage Patients", link: "/SuperDoctor/Managepatients" },
       { name: "Appointments Calendar", link: "" },
-      { name: "Availability", link: "" },
+      { name: "Availability", link: "/SuperDoctor/availability" },
       { name: "Profile", link: "" },
       { name: "Logout", link: "/" },
    
@@ -39,7 +39,7 @@ const Sidebar = ({ role }) => {
       { name: "Patients List", link: "/assistant/patients" },
       { name: "Add Appointment", link: "/assistant/appointments/add" },
       { name: "Appointment Calendar", link: "/assistant/appointments" },
-      { name: "Logout", link: "/logout" },
+      { name: "Logout", link: "/" },
     ]
   };
 
