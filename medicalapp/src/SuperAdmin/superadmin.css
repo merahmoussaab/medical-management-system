@@ -16,37 +16,28 @@
 }
 
 .stat-card {
-  background: white;
+  background-color: #fff;
+  width: 100%;
+  padding: 20px;
   border-radius: 12px;
-  padding: 25px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
   text-align: center;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
-  transition: transform 0.2s ease;
+  transition: transform 0.2s;
 }
-
+.stat-card h3 {
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: #555;
+}
+.stat-card p {
+  font-size: 24px;
+  font-weight: bold;
+  color: #1e90ff;
+}
 .stat-card:hover {
   transform: translateY(-5px);
 }
 
-.stat-card h2 {
-  font-size: 36px;
-  margin-bottom: 5px;
-}
-
-.stat-card p {
-  font-size: 16px;
-  color: #777;
-}
-
-.stat-card.doctors {
-  border-left: 6px solid #28a745;
-}
-.stat-card.patients {
-  border-left: 6px solid #17a2b8;
-}
-.stat-card.assistants {
-  border-left: 6px solid #ffc107;
-}
 
 .page-title {
   margin-bottom: 20px;
@@ -171,16 +162,16 @@
   box-shadow: 0 0 6px rgba(52, 152, 219, 0.2);
 }
 
-/* Centered button container */
-.form-button-center {
-  display: flex;
-  justify-content: center;
-  gap: 15px;
-  margin-top: 25px;
+.form-button {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 12px;
+margin-top: 25px;
+width: 100%;
 }
 
-.form-button {
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
+.search {
+  text-align: center;
+  margin-bottom: 25px;
 }

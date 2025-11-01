@@ -10,7 +10,7 @@ const Sidebar = ({ role }) => {
       { name: "Dashboard", link: "/super-admin" },
       { name: "Doctors", link: "/super-admin/manage-doctors" },
       { name: "Assistants", link: "/super-admin/manage-assistants" },
-      { name: "Settings", link: "/superadmin/settings" },
+      { name: "Profile", link: "/superadmin/profile" },
       { name: "Logout", link: "/logout" },
     ],
     doctor: [

@@ -52,7 +52,9 @@ function ManagePatient() {
                 <HashLink to="/Doctor/Consultations">
                   <button id="consult">🩺</button>
                 </HashLink>
+                <HashLink to ="/Doctor/Medicalrecord">
                 <button id="more">👁️</button>
+                </HashLink>
                 <HashLink to="/Doctor/Modifypatient">
                   <button id="modify">✏️</button>
                 </HashLink>

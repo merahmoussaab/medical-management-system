@@ -26,9 +26,18 @@ function ManageDoctors() {
     <Layout role="superadmin">
       <Navbar title="Doctors Management" username="Super Admin" />
 
+
       <div className="dashboard-container">
         <h2 className="page-title">Doctors Management</h2>
 
+      <div className="search">
+          <input
+            type="text"
+            placeholder="Search patients by ID, name, or email..."
+            className="search-input"
+          />
+        </div>
+        
         <table className="assistants-table">
           <thead>
             <tr>

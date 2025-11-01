@@ -4,7 +4,8 @@ import Navbar from "../components/navbar";
 import "../components/buttons";
 import "../main.css";
 import "./superadmin.css";
-import { SaveButton } from "../components/buttons";
+import { BackButton, SaveButton } from "../components/buttons";
+import { HashLink } from "react-router-hash-link";
 
 function EditAssistant() {
   const [assistant, setAssistant] = useState({
@@ -27,10 +28,19 @@ function EditAssistant() {
 
   return (
     <Layout role="superadmin">
-      <Navbar title="Edit Assistant" username="Super Admin" />
 
-      <div className="dashboard-container">
+       <Navbar title="Edit Assistant" username="Super Admin" />
+
+       <div className="dashboard-container">
         <h2 className="page-title">Edit Assistant Details</h2>
+
+        <div className="search">
+          <input
+            type="text"
+            placeholder="Search patients by ID, name, or email..."
+            className="search-input"
+          />
+        </div>
 
         <form className="edit-form" onSubmit={handleSubmit}>
           <div className="form-group">
@@ -85,6 +95,9 @@ function EditAssistant() {
 
          <div className="form-button">
              <SaveButton onClick={handleSubmit} />
+             <HashLink to="/super-admin/manage-doctors">
+               <BackButton />
+              </HashLink>
         </div>    
         </form>
       </div>
