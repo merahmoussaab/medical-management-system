@@ -14,14 +14,31 @@ const Sidebar = ({ role }) => {
       { name: "Logout", link: "/logout" },
     ],
     doctor: [
-      { name: "My Patients", link: "/doctor/patients" },
-      { name: "Appointments", link: "/doctor/appointments" },
-      { name: "Reports", link: "/doctor/reports" },
-      { name: "Logout", link: "/logout" },
+      { name: "Dashboard", link: "/Doctor/Dashboard" },
+      { name: "Manage Patients", link: "/Doctor/Managepatients" },
+      { name: "Appointments Calendar", link: "/doctor/appointments" },
+      { name: "Availability", link: "/doctor/availability" },
+      { name: "Profile", link: "/doctor/profile" },
+      { name: "Logout", link: "/" },
+   
+    ],
+    
+    superdoctor: [
+      { name: "Dashboard", link: "/SuperDoctor/Dashboard" },
+      { name: "Manage Doctors", link: "" },
+      { name: "Manage Assistants", link: "" },  
+      { name: "Manage Patients", link: "" },
+      { name: "Appointments Calendar", link: "" },
+      { name: "Availability", link: "" },
+      { name: "Profile", link: "" },
+      { name: "Logout", link: "/" },
+   
     ],
     assistant: [
-      { name: "Assist Doctor", link: "/assistant/assist" },
-      { name: "Appointments", link: "/assistant/appointments" },
+      { name: "Dashboard", link: "/assistant/dashboard" },
+      { name: "Patients List", link: "/assistant/patients" },
+      { name: "Add Appointment", link: "/assistant/appointments/add" },
+      { name: "Appointment Calendar", link: "/assistant/appointments" },
       { name: "Logout", link: "/logout" },
     ]
   };

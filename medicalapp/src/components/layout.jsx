@@ -12,5 +12,4 @@ function Layout({ role, children }) {
     </div>
   );
 }
-
 export default Layout;

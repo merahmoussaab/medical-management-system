@@ -1,4 +1,4 @@
-import React from "react";
+import React from "react"; 
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import SuperAdminDashboard from "./SuperAdmin/Dashboard";
 import ManageDoctors from "./SuperAdmin/ManageDoctors";
@@ -6,6 +6,29 @@ import ManageAssistants from "./SuperAdmin/ManageAssistants";
 import EditDoctor from "./SuperAdmin/EditDoctor";
 import EditAssistant from "./SuperAdmin/EditAssistant";
 import Homepage from "./Home";
+import Login from "./Doctor/login";
+import DoctorDashboard from "./Doctor/Dashboard";
+import Availability from "./Doctor/availability";
+import ManagePatients from "./Doctor/Managepatients";
+import Modifypatient from "./Doctor/Modifypatient";
+import Addpatient from "./Doctor/Addpatient";
+import Appointment from "./Doctor/Appointment";
+import Addappointment from "./Doctor/Addappointment";
+import Consultation from "./Doctor/Consultations";
+import AddConsultation from "./Doctor/Addconsultation";
+import AssistantLogin from "./Assistant/login";
+import AssistantDashboard from "./Assistant/Dashboard";
+import PatientsList from "./Assistant/PatientsList";
+import AddPatient from "./Assistant/AddPatient";
+import EditPatient from "./Assistant/EditPatient";
+import PatientMedicalRecord from "./Assistant/PatientMedicalRecord";
+import AddAppointment from "./Assistant/AddAppointment";
+import AppointmentCalendar from "./Assistant/AppointmentCalendar";
+import EditAppointment from "./Assistant/EditAppointment";
+import AppointmentInfo from "./Assistant/AppointmentInfo";
+import SDoctorDashboard from "./SuperDoctor/Dashboard";
+import SDoctorLogin from "./SuperDoctor/Getaccess/Login";
+
 
 
 
@@ -16,6 +39,7 @@ function Home() {
     <div style={{ padding: "50px", textAlign: "center" }}>
       <h2>Select Role</h2>
       <button onClick={() => navigate("/super-admin")} style={btnStyle}>Super Admin</button>
+      <button onClick={() => navigate("/Doctor/login")} style={btnStyle}>Doctor</button>
     </div>
   );
 }
@@ -32,11 +56,34 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<Homepage />} />
-       <Route path="/super-admin" element={<SuperAdminDashboard />} />
-       <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />
-       <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />
-       <Route path="/super-admin/edit-doctor" element={<EditDoctor />} />
-       <Route path="/super-admin/edit-assistant" element={<EditAssistant />} />
+        <Route path="/Doctor/login" element={<Login />} />
+        <Route path="/Doctor/Dashboard" element={<DoctorDashboard />} />
+        <Route path="/Doctor/availability" element={<Availability />} />
+        <Route path="/Doctor/Managepatients" element={<ManagePatients />} />
+        <Route path="/Doctor/Modifypatient" element={<Modifypatient />} />
+        <Route path="/Doctor/Addpatient" element={<Addpatient />} />
+        <Route path="/Doctor/Appointment" element={<Appointment />} />
+        <Route path="/Doctor/Addappointment" element={<Addappointment />} />
+        <Route path="/Doctor/Consultations" element={<Consultation />} />
+        <Route path="/Doctor/Addconsultation" element={<AddConsultation />} />
+        <Route path="/super-admin" element={<SuperAdminDashboard />} />
+        <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />
+        <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />
+        <Route path="/super-admin/edit-doctor" element={<EditDoctor />} />
+        <Route path="/super-admin/edit-assistant" element={<EditAssistant />} />
+        <Route path="/assistant/login" element={<AssistantLogin />} />
+        <Route path="/assistant/dashboard" element={<AssistantDashboard />} />
+        <Route path="/assistant/patients" element={<PatientsList />} />
+        <Route path="/assistant/patients/add" element={<AddPatient />} />
+        <Route path="/assistant/patients/:id/edit" element={<EditPatient />} />
+        <Route path="/assistant/patients/:id/medical-record" element={<PatientMedicalRecord />} />
+        <Route path="/assistant/appointments" element={<AppointmentCalendar />} />
+        <Route path="/assistant/appointments/add" element={<AddAppointment />} />
+        <Route path="/assistant/appointments/:id/edit" element={<EditAppointment />} />
+        <Route path="/assistant/appointments/:id/view" element={<AppointmentInfo />} />
+        <Route path="/SuperDoctor/Dashboard" element={<SDoctorDashboard />} />
+        <Route path="/SuperDoctor/Getaccess/Login" element={<SDoctorLogin />} />
+        
       </Routes>
     </Router>
   );
