@@ -9,12 +9,13 @@ import Homepage from "./Home";
 import Login from "./Doctor/login";
 import DoctorDashboard from "./Doctor/Dashboard";
 import Availability from "./Doctor/availability";
-
 import ManagePatients from "./Doctor/Managepatients";
-import PatientInfo from "./Doctor/patientinfo";
 import Modifypatient from "./Doctor/Modifypatient";
-
-
+import Addpatient from "./Doctor/Addpatient";
+import Appointment from "./Doctor/Appointment";
+import Addappointment from "./Doctor/Addappointment";
+import Consultation from "./Doctor/Consultations";
+import AddConsultation from "./Doctor/Addconsultation";
 import AssistantLogin from "./Assistant/login";
 import AssistantDashboard from "./Assistant/Dashboard";
 import PatientsList from "./Assistant/PatientsList";
@@ -25,7 +26,6 @@ import AddAppointment from "./Assistant/AddAppointment";
 import AppointmentCalendar from "./Assistant/AppointmentCalendar";
 import EditAppointment from "./Assistant/EditAppointment";
 import AppointmentInfo from "./Assistant/AppointmentInfo";
-
 import SDoctorDashboard from "./SuperDoctor/Dashboard";
 import SDoctorLogin from "./SuperDoctor/Getaccess/Login";
 
@@ -60,8 +60,12 @@ function App() {
         <Route path="/Doctor/Dashboard" element={<DoctorDashboard />} />
         <Route path="/Doctor/availability" element={<Availability />} />
         <Route path="/Doctor/Managepatients" element={<ManagePatients />} />
-        <Route path="/Doctor/patientinfo" element={<PatientInfo />} />
         <Route path="/Doctor/Modifypatient" element={<Modifypatient />} />
+        <Route path="/Doctor/Addpatient" element={<Addpatient />} />
+        <Route path="/Doctor/Appointment" element={<Appointment />} />
+        <Route path="/Doctor/Addappointment" element={<Addappointment />} />
+        <Route path="/Doctor/Consultations" element={<Consultation />} />
+        <Route path="/Doctor/Addconsultation" element={<AddConsultation />} />
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />
         <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />
