@@ -11,7 +11,6 @@ import DoctorDashboard from "./Doctor/Dashboard";
 import Availability from "./Doctor/availability";
 
 import ManagePatients from "./Doctor/Managepatients";
-import PatientInfo from "./Doctor/patientinfo";
 import Modifypatient from "./Doctor/Modifypatient";
 
 
@@ -60,7 +59,6 @@ function App() {
         <Route path="/Doctor/Dashboard" element={<DoctorDashboard />} />
         <Route path="/Doctor/availability" element={<Availability />} />
         <Route path="/Doctor/Managepatients" element={<ManagePatients />} />
-        <Route path="/Doctor/patientinfo" element={<PatientInfo />} />
         <Route path="/Doctor/Modifypatient" element={<Modifypatient />} />
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />
