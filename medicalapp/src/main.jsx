@@ -18,7 +18,8 @@ import Appointment from "./Doctor/Appointment";
 import Addappointment from "./Doctor/Addappointment";
 import Consultation from "./Doctor/Consultations";
 import AddConsultation from "./Doctor/Addconsultation";
-
+import Medicalrecord from "./Doctor/Medicalrecord";
+import Appointmentcalendar from "./Doctor/Appointmentcalendar";
 import AssistantLogin from "./Assistant/login";
 import AssistantDashboard from "./Assistant/Dashboard";
 import PatientsList from "./Assistant/PatientsList";
@@ -84,7 +85,8 @@ function App() {
         <Route path="/Doctor/Addappointment" element={<Addappointment />} />
         <Route path="/Doctor/Consultations" element={<Consultation />} />
         <Route path="/Doctor/Addconsultation" element={<AddConsultation />} />
-
+        <Route path="/Doctor/Medicalrecord" element={<Medicalrecord />} />
+        <Route path="/Doctor/Appointmentcalendar" element={<Appointmentcalendar />} />
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />
         <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />

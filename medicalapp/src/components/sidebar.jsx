@@ -16,9 +16,9 @@ const Sidebar = ({ role }) => {
     doctor: [
       { name: "Dashboard", link: "/Doctor/Dashboard" },
       { name: "Manage Patients", link: "/Doctor/Managepatients" },
-      { name: "Appointments Calendar", link: "/doctor/appointments" },
-      { name: "Availability", link: "/doctor/availability" },
-      { name: "Profile", link: "/doctor/profile" },
+      { name: "Appointments Calendar", link: "/Doctor/Appointmentcalendar" },
+      { name: "Availability", link: "/Doctor/availability" },
+      { name: "Profile", link: "/Doctor/profile" },
       { name: "Logout", link: "/" },
    
     ],

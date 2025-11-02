@@ -1,10 +1,10 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom"; // ✅ Hash link compatible
+import { Link } from "react-router-dom"; 
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "./availability.css";
 
-function availability() { // ⚠️ Keep function name lowercase to match file
+function availability() { 
   const [weekId, setWeekId] = useState("");
   const [selectedWeek, setSelectedWeek] = useState(null);
 
