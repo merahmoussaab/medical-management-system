@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
+import { BackButton , SaveButton } from "../components/buttons";
 import "../main.css";
 import "../Doctor/managepatients.css";
+import { HashLink } from "react-router-hash-link";
 function Medicalrecord() {
   const [notes, setNotes] = useState("");
   const [file, setFile] = useState(null);
@@ -45,9 +47,10 @@ function Medicalrecord() {
           </div>
 
           <div className="button-group">
-            <button type="submit" className="save-btn">
-              Save
-            </button>
+            <HashLink to= "/SuperDoctor/Managepatients">
+              <BackButton />
+            </HashLink>
+            <SaveButton />
           </div>
         </form>
       </div>

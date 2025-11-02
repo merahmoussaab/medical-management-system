@@ -10,6 +10,7 @@ import HomeSignup from "./Access/Signup"
 import HomeLogin from "./Access/Login"
 import Login from "./Doctor/login";
 import DoctorDashboard from "./Doctor/Dashboard";
+import DoctorMedicalRecord from "./Doctor/Medicalrecord";
 import Availability from "./Doctor/availability";
 import ManagePatients from "./Doctor/Managepatients";
 import Modifypatient from "./Doctor/Modifypatient";
@@ -73,6 +74,7 @@ function App() {
         <Route path="/Doctor/login" element={<Login />} />
         <Route path="/Doctor/Dashboard" element={<DoctorDashboard />} />
         <Route path="/Doctor/availability" element={<Availability />} />
+        <Route path="/Doctor/Medicalrecord" element={<DoctorMedicalRecord />} />
         <Route path="/Doctor/Managepatients" element={<ManagePatients />} />
         <Route path="/Doctor/Modifypatient" element={<Modifypatient />} />
         <Route path="/Doctor/Addpatient" element={<Addpatient />} />

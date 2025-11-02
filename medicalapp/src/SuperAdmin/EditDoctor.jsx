@@ -93,23 +93,25 @@ function EditDoctor() {
             />
           </div>
 
-          <div className="form-group checkbox-group">
-            <label>
+          <div className="form-group">
+            <label className="checkbox-wrapper">
               <input
                 type="checkbox"
                 name="isSuperDoctor"
                 checked={doctor.isSuperDoctor}
                 onChange={handleChange}
+                className="styled-checkbox"
               />
               <span className="checkbox-label">Mark as Super Doctor ⭐</span>
             </label>
           </div>
 
+
           <div className="form-button">
-            <SaveButton onClick={handleSubmit} />
             <HashLink to="/super-admin/manage-doctors">
               <BackButton />
-               </HashLink>
+            </HashLink>
+            <SaveButton onClick={handleSubmit} />
           </div>
         </form>
       </div>

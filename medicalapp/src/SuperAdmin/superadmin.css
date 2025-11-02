@@ -122,7 +122,6 @@
   font-family: "Roboto", sans-serif;
 }
 
-/* Page title */
 .page-title {
   text-align: center;
   font-size: 1.7rem;
@@ -131,40 +130,54 @@
   margin-bottom: 30px;
 }
 
-/* Form groups */
-.form-group {
+
+
+.styled-checkbox:hover {
+  border-color: #457b9d;
+}
+
+.checkbox-wrapper {
   display: flex;
-  flex-direction: column;
-  margin-bottom: 18px;
+  align-items: center;
+  gap: 8px; /* spacing between checkbox and text */
+  cursor: pointer;
 }
 
-/* Labels */
-.form-group label {
-  font-weight: 500;
-  margin-bottom: 6px;
-  color: #2c3e50;
-  font-size: 0.95rem;
+.styled-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;        /* slightly smaller but readable */
+  height: 18px;       
+  border: 2px solid #1d3557;
+  border-radius: 50%;  
+  background-color: #fff;
+  cursor: pointer;
+  position: relative;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-/* Input fields */
-.form-group input {
-  padding: 11px 14px;
-  border-radius: 8px;
-  border: 1px solid #c5cbd3;
-  font-size: 1rem;
-  outline: none;
-  background-color: #ffffff;
-  transition: 0.3s;
+.styled-checkbox:hover {
+  box-shadow: 0 0 6px rgba(29, 53, 87, 0.3); 
+  transform: scale(1.05);                     
 }
 
-.form-group input:focus {
-  border-color: #3498db;
-  box-shadow: 0 0 6px rgba(52, 152, 219, 0.2);
+.styled-checkbox:checked::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);   
+  font-size: 12px;   /* fits the checkbox nicely */
+  color: #1d3557;
 }
+
+
+
+
 
 .form-button {
 display: flex;
-flex-direction: column;
+flex-direction: row;
 align-items: center;
 gap: 12px;
 margin-top: 25px;
