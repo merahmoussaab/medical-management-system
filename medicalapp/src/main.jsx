@@ -1,10 +1,12 @@
 import React from "react"; 
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useNavigate } from "react-router-dom";
 import SuperAdminDashboard from "./SuperAdmin/Dashboard";
 import ManageDoctors from "./SuperAdmin/ManageDoctors";
 import ManageAssistants from "./SuperAdmin/ManageAssistants";
 import EditDoctor from "./SuperAdmin/EditDoctor";
 import EditAssistant from "./SuperAdmin/EditAssistant";
+import Profile from "./SuperAdmin/Profile";
+import EditProfile from "./SuperAdmin/EditProfile";
 import Homepage from "./Home";
 import HomeSignup from "./Access/Signup"
 import HomeLogin from "./Access/Login"
@@ -19,6 +21,7 @@ import Appointment from "./Doctor/Appointment";
 import Addappointment from "./Doctor/Addappointment";
 import Consultation from "./Doctor/Consultations";
 import AddConsultation from "./Doctor/Addconsultation";
+
 import AssistantLogin from "./Assistant/login";
 import AssistantDashboard from "./Assistant/Dashboard";
 import PatientsList from "./Assistant/PatientsList";
@@ -27,6 +30,7 @@ import EditPatient from "./Assistant/EditPatient";
 import PatientMedicalRecord from "./Assistant/PatientMedicalRecord";
 import AddAppointment from "./Assistant/AddAppointment";
 import AppointmentCalendar from "./Assistant/AppointmentCalendar";
+import assistantpatientsList from "./Assistant/PatientsList";
 import EditAppointment from "./Assistant/EditAppointment";
 import AppointmentInfo from "./Assistant/AppointmentInfo";
 import SDoctorDashboard from "./SuperDoctor/Dashboard";
@@ -44,6 +48,7 @@ import SDoctorMedicalrecord from "./SuperDoctor/Medicalrecord"
 import SDoctorModifypatient from "./SuperDoctor/Modifypatient"
 import SDoctorAddpatient from "./SuperDoctor/Addpatient"
 import SDoctorAvailability from "./SuperDoctor/availability"
+
 
 function Home() {
   const navigate = useNavigate();
@@ -87,6 +92,8 @@ function App() {
         <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />
         <Route path="/super-admin/edit-doctor" element={<EditDoctor />} />
         <Route path="/super-admin/edit-assistant" element={<EditAssistant />} />
+        <Route path="/super-admin/profile" element={<Profile />} />
+        <Route path="/super-admin/edit-profile" element={<EditProfile />} />
         <Route path="/assistant/login" element={<AssistantLogin />} />
         <Route path="/assistant/dashboard" element={<AssistantDashboard />} />
         <Route path="/assistant/patients" element={<PatientsList />} />
@@ -97,6 +104,7 @@ function App() {
         <Route path="/assistant/appointments/add" element={<AddAppointment />} />
         <Route path="/assistant/appointments/:id/edit" element={<EditAppointment />} />
         <Route path="/assistant/appointments/:id/view" element={<AppointmentInfo />} />
+        <Route path="/Assistant/PatientsList" element={<assistantpatientsList />} />
         <Route path="/SuperDoctor/Dashboard" element={<SDoctorDashboard />} />
         <Route path="/SuperDoctor/Getaccess/Login" element={<SDoctorLogin />} />
         <Route path="/SuperDoctor/ManageDoctors" element={<SDoctorManageDoctors/>}/>
