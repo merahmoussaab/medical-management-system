@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Sidebar from "../components/sidebar";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar"
+
 import "./Dashboard.css";
 
 
@@ -25,7 +26,7 @@ function Dashboard() {
         <div className="dash">
 
                 <div className="dashtop">
-                    <h2 id="title">Welcome, Dr. Mohamed</h2>
+                    <h2 id="title">Welcome, {name}</h2>
                     <p id="today-date">{getToday()}</p>
                 </div>
 

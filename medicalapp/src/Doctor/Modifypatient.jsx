@@ -1,115 +1,71 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import "./patientlist.css";
+import { HashLink } from "react-router-hash-link";
+import Layout from "../components/layout";
+import Navbar from "../components/navbar";
 
-const ModifyPatient = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const patient = location.state?.patient;
+import "./modifypatient.css"
 
-  const [formData, setFormData] = useState({
-    name: patient?.name || "",
-    age: patient?.age || "",
-    gender: patient?.gender || "",
-    email: patient?.email || "",
-    phone: patient?.phone || "",
-  });
+function ModifyPatient (){
 
-  if (!patient) {
-    return (
-      <div className="container">
-        <h1>🏥 medicalapp</h1>
-        <fieldset>
-          <legend>Modify Patient</legend>
-          <p>No patient selected.</p>
-          <button className="secondary" onClick={() => navigate("/")}>
-            ⬅ Back
-          </button>
-        </fieldset>
-      </div>
-    );
-  }
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
-  };
-
-  const handleConfirm = (e) => {
+  
+  const handleSubmit = (e) => {
     e.preventDefault();
-    alert("Patient information updated successfully!");
-    navigate("/patient-info", {
-      state: { patient: { ...patient, ...formData } },
-    });
+    alert("✅ Patient information saved successfully!");
   };
-
   return (
-    <div className="container">
-      <h1>🏥 medicalapp</h1>
+    <Layout role="doctor">
+      <Navbar title="Doctor Dashboard" username='Dr. rayan' />
 
-      <fieldset>
-        <legend>Modify Patient</legend>
+        <div className="modify-container">
+          <div className="main">
+            <h2 id="modifytitle">Modify Patient Information</h2>
 
-        <form onSubmit={handleConfirm} className="modify-form">
-          <label>Name</label>
-          <input
-            type="text"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-          />
+            <form id="modifyform" onSubmit={handleSubmit}>
 
-          <label>Age</label>
-          <input
-            type="number"
-            name="age"
-            value={formData.age}
-            onChange={handleChange}
-          />
+              <div id="grp">
+                <label>Name *</label>
+                <input type="text" defaultValue="John" />
+              </div>
 
-          <label>Gender</label>
-          <select
-            name="gender"
-            value={formData.gender}
-            onChange={handleChange}
-          >
-            <option value="">Select Gender</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-          </select>
+              <div id="grp">
+                <label>Last Name *</label>
+                <input type="text" defaultValue="Doe" />
+              </div>
 
-          <label>Email</label>
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-          />
+              <div id="grp">
+                <label>Email *</label>
+                <input type="email" defaultValue="john.doe@email.com" />
+              </div>
 
-          <label>Phone</label>
-          <input
-            type="text"
-            name="phone"
-            value={formData.phone}
-            onChange={handleChange}
-          />
+              <div id="grp">
+                <label>Phone Number *</label>
+                <input type="text" defaultValue="123-456-7890" />
+              </div>
 
-          <div className="buttons">
-            <button type="submit" className="primary">
-              ✅ Confirm
-            </button>
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => navigate("/patient-info", { state: { patient } })}
-            >
-              ⬅ Back
-            </button>
-          </div>
-        </form>
-      </fieldset>
-    </div>
-  );
+              <div id="grp">
+                <label>Address</label>
+                <input type="text" defaultValue="123 Main St" />
+              </div>
+
+              <div id="grp">
+                <label>Birthdate *</label>
+                <input type="date" defaultValue="1990-01-15" />
+              </div>
+
+              <div id="btn">
+                <HashLink to="/Doctor/Managepatients"><button type="button" className="cancel-btn">Cancel</button></HashLink>
+                <button type="submit" className="save-btn">💾 Save</button>
+                
+              </div>
+            </form>
+        </div>
+      </div>
+
+    </Layout>
+  
+);
+
 };
 
 export default ModifyPatient;
