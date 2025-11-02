@@ -33,6 +33,7 @@ function Login() {
       alert("Welcome Patient!");
       navigate("/Patient/Dashboard");
     }
+    
   };
   
   
