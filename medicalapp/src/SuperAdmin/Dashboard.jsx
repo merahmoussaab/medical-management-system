@@ -7,7 +7,7 @@ function SuperAdminDashboard() {
   return (
     <Layout role="superadmin">
       
-      <Navbar title="Super Admin Dashboard" username="Arab Rahim" />
+      <Navbar title="Super Admin Dashboard" username="Super Admin" />
 
       <div className="dashboard-container">
         <h2 className="dashboard-header">Hospital Overview</h2>
