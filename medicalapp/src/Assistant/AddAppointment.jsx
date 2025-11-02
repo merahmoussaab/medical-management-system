@@ -17,6 +17,7 @@ function AddAppointment() {
   // Get date and time from URL params if coming from calendar
   const dateFromUrl = searchParams.get("date");
   const timeSlotFromUrl = searchParams.get("timeSlot");
+  const doctorIdFromUrl = searchParams.get("doctorId");
   
   // Find patient by ID if passed via URL
   const patients = [
@@ -32,7 +33,7 @@ function AddAppointment() {
   const [appointment, setAppointment] = useState({
     patientSearch: preSelectedPatient ? preSelectedPatient.name : patientNameFromUrl || "",
     selectedPatient: preSelectedPatient ? preSelectedPatient.id.toString() : "",
-    selectedDoctor: "",
+    selectedDoctor: doctorIdFromUrl || "",
     date: dateFromUrl || "",
     timeSlot: timeSlotFromUrl || "",
   });
@@ -64,7 +65,14 @@ function AddAppointment() {
         timeSlot: timeSlotFromUrl,
       }));
     }
-  }, [preSelectedPatient, patientNameFromUrl, dateFromUrl, timeSlotFromUrl]);
+    // Pre-fill doctor if coming from calendar with doctor selection
+    if (doctorIdFromUrl) {
+      setAppointment(prev => ({
+        ...prev,
+        selectedDoctor: doctorIdFromUrl,
+      }));
+    }
+  }, [preSelectedPatient, patientNameFromUrl, dateFromUrl, timeSlotFromUrl, doctorIdFromUrl]);
 
   const doctors = [
     { id: 1, name: "Dr. Emily Carter", specialty: "Cardiology" },
@@ -156,6 +164,8 @@ function AddAppointment() {
               value={appointment.selectedDoctor}
               onChange={handleChange}
               required
+              disabled={!!doctorIdFromUrl}
+              className={doctorIdFromUrl ? "disabled-input" : ""}
             >
               <option value="">Choose a doctor...</option>
               {doctors.map((doctor) => (
@@ -164,6 +174,11 @@ function AddAppointment() {
                 </option>
               ))}
             </select>
+            {doctorIdFromUrl && (
+              <p style={{ marginTop: "5px", color: "#27ae60", fontSize: "0.9rem" }}>
+                ✓ Doctor pre-selected from calendar
+              </p>
+            )}
           </div>
 
           <div className="form-group">

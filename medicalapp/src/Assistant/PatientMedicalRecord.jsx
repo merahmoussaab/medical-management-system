@@ -20,24 +20,6 @@ function PatientMedicalRecord() {
     birthdate: "1990-01-15",
   };
 
-  const consultations = [
-    {
-      id: 1,
-      date: "2024-01-15",
-      doctor: "Dr. Emily Carter",
-      diagnosis: "Common cold",
-      notes: "Patient reported symptoms for 3 days. Prescribed rest and fluids.",
-      prescription: "Paracetamol 500mg, twice daily for 5 days",
-    },
-    {
-      id: 2,
-      date: "2024-02-20",
-      doctor: "Dr. Ahmed Nour",
-      diagnosis: "Follow-up check",
-      notes: "Patient recovering well. Symptoms have improved.",
-      prescription: "Continue medication as prescribed",
-    },
-  ];
 
   return (
     <Layout role="assistant">
@@ -68,39 +50,6 @@ function PatientMedicalRecord() {
               <strong>Birthdate:</strong> {patient.birthdate}
             </div>
           </div>
-        </div>
-
-        <div className="consultations-section">
-          <h3>Consultation History</h3>
-          {consultations.length === 0 ? (
-            <p className="no-data">No consultations found.</p>
-          ) : (
-            <div className="consultations-list">
-              {consultations.map((consultation) => (
-                <div key={consultation.id} className="consultation-card">
-                  <div className="consultation-header">
-                    <div className="consultation-date">
-                      <strong>Date:</strong> {consultation.date}
-                    </div>
-                    <div className="consultation-doctor">
-                      <strong>Doctor:</strong> {consultation.doctor}
-                    </div>
-                  </div>
-                  <div className="consultation-body">
-                    <div className="consultation-item">
-                      <strong>Diagnosis:</strong> {consultation.diagnosis}
-                    </div>
-                    <div className="consultation-item">
-                      <strong>Notes:</strong> {consultation.notes}
-                    </div>
-                    <div className="consultation-item">
-                      <strong>Prescription:</strong> {consultation.prescription}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       </div>
     </Layout>

@@ -6,7 +6,7 @@ import "../main.css";
 import "./assistant.css";
 import { FaTrash, FaEdit, FaEye, FaPlus, FaCalendarPlus } from "react-icons/fa";
 
-function PatientsList() {
+function patientsList() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -174,5 +174,5 @@ NNNN = Sequential Number (${patient.patientId.split('-')[2]})`}
   );
 }
 
-export default PatientsList;
+export default patientsList;
 
