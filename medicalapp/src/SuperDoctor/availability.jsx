@@ -1,20 +1,21 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom"; // 
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "./Dashboard.css";
+import "../Doctor/availability.css";
 
-function Availability() {
+function availability() { 
   const [weekId, setWeekId] = useState("");
   const [selectedWeek, setSelectedWeek] = useState(null);
 
   const initialAvailability = {
-    monday_morning: 0, monday_evening: 0,
-    tuesday_morning: 0, tuesday_evening: 0,
-    wednesday_morning: 0, wednesday_evening: 0,
-    thursday_morning: 0, thursday_evening: 0,
-    friday_morning: 0, friday_evening: 0,
-    saturday_morning: 0, saturday_evening: 0,
-    sunday_morning: 0, sunday_evening: 0,
+    monday_morning: false, monday_evening: false,
+    tuesday_morning: false, tuesday_evening: false,
+    wednesday_morning: false, wednesday_evening: false,
+    thursday_morning: false, thursday_evening: false,
+    friday_morning: false, friday_evening: false,
+    saturday_morning: false, saturday_evening: false,
+    sunday_morning: false, sunday_evening: false,
   };
 
   const [availability, setAvailability] = useState(initialAvailability);
@@ -26,11 +27,11 @@ function Availability() {
     setSelectedWeek(weekId);
   };
 
-  const handleChange = (day, period, value) => {
-    setAvailability({
-      ...availability,
-      [`${day}_${period}`]: value
-    });
+  const handleToggle = (day, period) => {
+    setAvailability((prev) => ({
+      ...prev,
+      [`${day}_${period}`]: !prev[`${day}_${period}`],
+    }));
   };
 
   const handleSave = () => {
@@ -39,11 +40,11 @@ function Availability() {
   };
 
   return (
-    <Layout role="doctor">
-      <Navbar title="Doctor Availability" username="Dr. Rayan" />
+    <Layout role="superdoctor">
+      <Navbar title="Doctor Availability" username="Dr. Mohamed" />
 
-      <div className="doctor-dashboard-container">
-        <h2 className="doctor-dashboard-header">Manage Your Availability</h2>
+      <div className="availability-page">
+        <h2>Manage Your Availability</h2>
 
         {!selectedWeek ? (
           <div className="availability-week-card">
@@ -57,9 +58,11 @@ function Availability() {
                 onChange={(e) => setWeekId(e.target.value)}
                 required
               />
-              <div className="availability-buttons">
-                <button type="submit" className="primary-button">Go to Week</button>
-                <a href="../" className="secondary-button">Back to Dashboard</a>
+              <div className="btn-row">
+                <button type="submit" className="btn login">Go to Week</button>
+                <Link to="/SuperDoctor/Dashboard" className="btn back">
+                  Back to Dashboard
+                </Link>
               </div>
             </form>
           </div>
@@ -80,20 +83,24 @@ function Availability() {
                     <tr key={day}>
                       <td className="capitalize">{day}</td>
                       <td>
-                        <input
-                          type="number"
-                          min="0"
-                          value={availability[`${day}_morning`]}
-                          onChange={(e) => handleChange(day, "morning", e.target.value)}
-                        />
+                        <label className="switch">
+                          <input
+                            type="checkbox"
+                            checked={availability[`${day}_morning`]}
+                            onChange={() => handleToggle(day, "morning")}
+                          />
+                          <span className="slider round"></span>
+                        </label>
                       </td>
                       <td>
-                        <input
-                          type="number"
-                          min="0"
-                          value={availability[`${day}_evening`]}
-                          onChange={(e) => handleChange(day, "evening", e.target.value)}
-                        />
+                        <label className="switch">
+                          <input
+                            type="checkbox"
+                            checked={availability[`${day}_evening`]}
+                            onChange={() => handleToggle(day, "evening")}
+                          />
+                          <span className="slider round"></span>
+                        </label>
                       </td>
                     </tr>
                   ))}
@@ -120,4 +127,4 @@ function Availability() {
   );
 }
 
-export default Availability;
+export default availability;

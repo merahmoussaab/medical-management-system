@@ -1,110 +1,221 @@
-/* Availability Page Styling */
+.availability-page {
+  max-width: 900px;
+  margin: 2.5rem auto;
+  padding: 2rem;
+  font-family: "Inter", sans-serif;
+  color: #1d3557;
+}
+
+.availability-page h2 {
+  text-align: center;
+  color: #1d3557;
+  margin-bottom: 1.5rem;
+  font-size: 1.8rem;
+}
 
 .availability-week-card,
 .availability-edit-card {
   background: #ffffff;
   border-radius: 16px;
-  padding: 2rem;
+  padding: 2rem 2.5rem;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-  max-width: 850px;
-  margin: 2rem auto;
   transition: all 0.3s ease;
 }
 
-.availability-week-card:hover,
-.availability-edit-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+
+.availability-week-card {
+  max-width: 800px;
+  margin: 0 auto;
 }
 
 .availability-week-form {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  align-items: center;
+  gap: 1.2rem;
 }
 
 .availability-week-form label {
   font-weight: 600;
-  color: #333;
-  margin-bottom: 0.5rem;
+  color: #2d3436;
+  margin-bottom: 0.4rem;
+  text-align: center;
 }
 
 .availability-week-form input[type="week"] {
-  width: 200px;
-  padding: 0.5rem;
+  width: 300px; /* ⬅️ wider */
+  padding: 0.6rem 0.8rem;
   border-radius: 8px;
-  border: 1px solid #ccc;
+  border: 1px solid #c5cbd3;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.availability-week-form input[type="week"]:focus {
+  border-color: #1d3557;
+  box-shadow: 0 0 6px rgba(29, 53, 87, 0.2);
+}
+
+.btn-row {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+.btn.login {
+  background-color: #2e8b57;
+  color: white;
+}
+
+.btn.login:hover {
+  background-color: #256d47;
+}
+
+.btn.back {
+  background-color: #f1f3f4;
+  color: #1d3557;
+  border: 1px solid #c5cbd3;
+}
+
+.btn.back:hover {
+  background-color: #e0e4e7;
+}
+
+.availability-edit-card h3 {
+  text-align: center;
+  color: #1d3557;
+  margin-bottom: 1rem;
 }
 
 .availability-table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 1.5rem;
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .availability-table th {
-  background: #0077cc;
+  background: #1d3557;
   color: #fff;
-  padding: 0.75rem;
-  border-radius: 6px 6px 0 0;
+  padding: 0.8rem;
+  text-align: center;
   text-transform: capitalize;
 }
 
 .availability-table td {
   text-align: center;
-  padding: 0.6rem;
-  border-bottom: 1px solid #e0e0e0;
+  padding: 0.8rem;
+  border-bottom: 1px solid #dfe6ec;
+}
+
+.availability-table tr:nth-child(even) {
+  background: #f9fafb;
 }
 
 .availability-table tr:hover {
-  background-color: #f8f9fa;
-}
-
-.availability-table input {
-  width: 80px;
-  padding: 0.4rem;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  text-align: center;
+  background: #f1f7ff;
 }
 
 .capitalize {
   text-transform: capitalize;
+  font-weight: 500;
+  color: #1d3557;
 }
 
+/* Switch toggle styling */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.3s;
+  border-radius: 34px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.3s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: #2e8b57;
+}
+
+input:checked + .slider:before {
+  transform: translateX(22px);
+}
+
+/* Buttons under table */
 .availability-buttons {
   display: flex;
   justify-content: center;
   gap: 1rem;
-  margin-top: 1.5rem;
+  margin-top: 1.8rem;
+}
+
+.primary-button,
+.secondary-button {
+  min-width: 180px;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s;
 }
 
 .primary-button {
-  background-color: #0077cc;
+  background: #2e8b57;
   color: white;
-  padding: 0.6rem 1.2rem;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: 0.3s;
 }
 
 .primary-button:hover {
-  background-color: #005fa3;
+  background: #256d47;
 }
 
 .secondary-button {
-  background-color: #f0f0f0;
-  color: #333;
-  padding: 0.6rem 1.2rem;
-  border: none;
-  border-radius: 8px;
-  text-decoration: none;
-  display: inline-block;
-  transition: 0.3s;
+  background: #e8f5e9;
+  color: #2e8b57;
+  border: 1px solid #bde0c5;
 }
 
 .secondary-button:hover {
-  background-color: #ddd;
+  background: #d2e9d7;
 }

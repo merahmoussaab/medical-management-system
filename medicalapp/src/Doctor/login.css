@@ -107,3 +107,14 @@ input:focus {
 .btn.back:hover {
   background: #cde9d5;
 }
+
+/* 🆕 Back button centered under login */
+.back-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 15px;
+}
+
+.back-container .btn.back {
+  width: 60%;
+}
