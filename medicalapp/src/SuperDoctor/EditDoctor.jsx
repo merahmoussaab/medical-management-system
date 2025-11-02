@@ -26,9 +26,7 @@ function EditDoctor() {
   const handleSubmit = (e) => {
     e.preventDefault();
     alert(
-      `Doctor information updated successfully!\nSuper Doctor: ${
-        doctor.isSuperDoctor ? "Yes" : "No"
-      }`
+      `Doctor information updated successfully!`
     );
   };
 
@@ -92,23 +90,14 @@ function EditDoctor() {
             />
           </div>
 
-          <div className="form-group checkbox-group">
-            <label>
-              <input
-                type="checkbox"
-                name="isSuperDoctor"
-                checked={doctor.isSuperDoctor}
-                onChange={handleChange}
-              />
-              <span className="checkbox-label">Mark as Super Doctor ⭐</span>
-            </label>
-          </div>
+
 
           <div className="form-button">
-            <SaveButton onClick={handleSubmit} />
             <HashLink to="/SuperDoctor/ManageDoctors">
               <BackButton />
-               </HashLink>
+            </HashLink>
+            <SaveButton onClick={handleSubmit} />
+            
           </div>
         </form>
       </div>

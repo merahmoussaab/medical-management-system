@@ -2,6 +2,7 @@ import React from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { HashLink } from "react-router-hash-link";
+import { BackButton } from "../components/buttons";
 import "../Doctor/managepatients.css";
 
 function Appointment() {
@@ -84,7 +85,7 @@ function Appointment() {
 
         <div className="dashtop" style={{ marginTop: "25px" }}>
           <HashLink to="/Doctor/Managepatients">
-            <button id="delete"> 🔙Back</button>
+            <BackButton />
           </HashLink>
             <HashLink to="/Doctor/Addappointment">
           <button id="add">Add Appointment ➕</button>

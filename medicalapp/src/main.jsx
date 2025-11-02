@@ -15,6 +15,7 @@ import HomeSignup from "./Access/Signup"
 import HomeLogin from "./Access/Login"
 import Login from "./Doctor/login";
 import DoctorDashboard from "./Doctor/Dashboard";
+import DoctorMedicalRecord from "./Doctor/Medicalrecord";
 import Availability from "./Doctor/availability";
 import ManagePatients from "./Doctor/Managepatients";
 import Modifypatient from "./Doctor/Modifypatient";
@@ -32,12 +33,11 @@ import EditPatient from "./Assistant/EditPatient";
 import PatientMedicalRecord from "./Assistant/PatientMedicalRecord";
 import AddAppointment from "./Assistant/AddAppointment";
 import AppointmentCalendar from "./Assistant/AppointmentCalendar";
-import patientsList from "./Assistant/PatientsList";
+import assistantpatientsList from "./Assistant/PatientsList";
 import EditAppointment from "./Assistant/EditAppointment";
 import AppointmentInfo from "./Assistant/AppointmentInfo";
 import SDoctorDashboard from "./SuperDoctor/Dashboard";
 import SDoctorLogin from "./SuperDoctor/Getaccess/Login";
-
 import SDoctorManageDoctors from "./SuperDoctor/ManageDoctors"
 import SDoctorEditDoctors from "./SuperDoctor/EditDoctor"
 import SDoctorManageAssistants from "./SuperDoctor/ManageAssistants"
@@ -82,6 +82,7 @@ function App() {
         <Route path="/Doctor/login" element={<Login />} />
         <Route path="/Doctor/Dashboard" element={<DoctorDashboard />} />
         <Route path="/Doctor/availability" element={<Availability />} />
+        <Route path="/Doctor/Medicalrecord" element={<DoctorMedicalRecord />} />
         <Route path="/Doctor/Managepatients" element={<ManagePatients />} />
         <Route path="/Doctor/Modifypatient" element={<Modifypatient />} />
         <Route path="/Doctor/Addpatient" element={<Addpatient />} />
@@ -89,7 +90,6 @@ function App() {
         <Route path="/Doctor/Addappointment" element={<Addappointment />} />
         <Route path="/Doctor/Consultations" element={<Consultation />} />
         <Route path="/Doctor/Addconsultation" element={<AddConsultation />} />
-
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />
         <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />
@@ -110,6 +110,7 @@ function App() {
         <Route path="/assistant/appointments/add" element={<AddAppointment />} />
         <Route path="/assistant/appointments/:id/edit" element={<EditAppointment />} />
         <Route path="/assistant/appointments/:id/view" element={<AppointmentInfo />} />
+        <Route path="/Assistant/PatientsList" element={<assistantpatientsList />} />
         <Route path="/SuperDoctor/Dashboard" element={<SDoctorDashboard />} />
         <Route path="/SuperDoctor/Getaccess/Login" element={<SDoctorLogin />} />
         <Route path="/SuperDoctor/ManageDoctors" element={<SDoctorManageDoctors/>}/>

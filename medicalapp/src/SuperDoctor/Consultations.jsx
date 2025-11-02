@@ -2,7 +2,7 @@ import React from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { HashLink } from "react-router-hash-link";
-import { BackButton,} from "../components/buttons";
+import { BackButton} from "../components/buttons";
 import "../main.css";
 import "../Doctor/managepatients.css";
 
