@@ -20,7 +20,7 @@ function ProfileSD() {
 
   return (
     <Layout role="superdoctor">
-      <Navbar title="Profile" username="SDr Mohammed" />
+      <Navbar title="Profile" username="Dr. Mohamed" />
 
       <div className="dashboard-container">
         <div className="profile-page">
