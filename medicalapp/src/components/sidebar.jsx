@@ -22,6 +22,7 @@ const Sidebar = ({ role }) => {
       { name: "Logout", link: "/logout" },
    
     ],
+    
     superdoctor: [
       { name: "Manage Doctors", link: "" },
       { name: "Manage Assistants", link: "" },  
