@@ -85,10 +85,11 @@ function EditAssistant() {
           </div>
 
          <div className="form-button">
-             <SaveButton onClick={handleSubmit} />
-             <HashLink to="/SuperDoctor/ManageAssistants">
-                <BackButton />
-              </HashLink>
+          <HashLink to="/SuperDoctor/ManageAssistants">
+            <BackButton />
+          </HashLink>
+          <SaveButton onClick={handleSubmit} />
+             
         </div>    
         </form>
       </div>

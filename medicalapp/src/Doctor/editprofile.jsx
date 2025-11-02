@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../main.css";
-import "./superadmin.css";
+import "../SuperAdmin/superadmin.css";
 import { FaUserEdit, FaEye, FaEyeSlash } from "react-icons/fa";
 import { BackButton, SaveButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
@@ -121,7 +121,7 @@ function Editprofile() {
             </div>
 
             <SaveButton onClick={handleSubmit} />
-            <HashLink to="/super-admin/profile">
+            <HashLink to="/Doctor/profile">
               <BackButton />
             </HashLink>
           </form>

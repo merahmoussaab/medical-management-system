@@ -30,7 +30,7 @@ const Sidebar = ({ role }) => {
       { name: "Manage Patients", link: "/SuperDoctor/Managepatients" },
       { name: "Appointments Calendar", link: "" },
       { name: "Availability", link: "/SuperDoctor/availability" },
-      { name: "Profile", link: "" },
+      { name: "Profile", link: "/SuperDoctor/profile" },
       { name: "Logout", link: "/" },
    
     ],

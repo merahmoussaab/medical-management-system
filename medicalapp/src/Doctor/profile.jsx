@@ -2,11 +2,11 @@ import React from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../main.css";
-import "./superadmin.css";
+import "../SuperAdmin/superadmin.css";
 import { FaUser, FaEnvelope, FaPhoneAlt, FaHospitalAlt, FaEdit } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 
-function profile() {
+function ProfileD() {
   const navigate = useNavigate();
 
   const admin = {
@@ -65,4 +65,4 @@ function profile() {
   );
 }
 
-export default profile;
+export default ProfileD;

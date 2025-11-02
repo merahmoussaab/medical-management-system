@@ -15,7 +15,7 @@ function ModifyPatient (){
   };
   return (
     <Layout role="doctor">
-      <Navbar title="Doctor Dashboard" username='Dr. rayan' />
+      <Navbar title="Doctor Dashboard" username='Dr. Rayan' />
 
         <div className="modify-container">
           <div className="main">
