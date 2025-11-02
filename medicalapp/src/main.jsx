@@ -7,6 +7,9 @@ import EditDoctor from "./SuperAdmin/EditDoctor";
 import EditAssistant from "./SuperAdmin/EditAssistant";
 import Profile from "./SuperAdmin/Profile";
 import EditProfile from "./SuperAdmin/EditProfile";
+import AddDoctor from "./SuperAdmin/AddDoctor";
+import AddAssistant from "./SuperAdmin/AddAssistant";
+
 import Homepage from "./Home";
 import HomeSignup from "./Access/Signup"
 import HomeLogin from "./Access/Login"
@@ -94,6 +97,9 @@ function App() {
         <Route path="/super-admin/edit-assistant" element={<EditAssistant />} />
         <Route path="/super-admin/profile" element={<Profile />} />
         <Route path="/super-admin/edit-profile" element={<EditProfile />} />
+        <Route path="/super-admin/add-doctor" element={<AddDoctor />} />
+        <Route path="/super-admin/add-assistant" element={<AddAssistant />} />
+
         <Route path="/assistant/login" element={<AssistantLogin />} />
         <Route path="/assistant/dashboard" element={<AssistantDashboard />} />
         <Route path="/assistant/patients" element={<PatientsList />} />
