@@ -4,7 +4,7 @@ import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../main.css";
 import "./superadmin.css";
-import { FaTrash, FaEdit } from "react-icons/fa";
+import { FaTrash, FaEdit, FaPlus } from "react-icons/fa";
 
 function ManageAssistants() {
   const navigate = useNavigate();
@@ -26,18 +26,27 @@ function ManageAssistants() {
     <Layout role="superadmin">
       <Navbar title="Assistants Management" username="Super Admin" />
 
-
       <div className="dashboard-container">
         <h2 className="page-title">Assistants Management</h2>
 
-      <div className="search">
+        <div className="top-actions">
+          <button
+           className="btn btn-add"
+           onClick={() => navigate("/super-admin/add-assistant")}
+           >
+           <FaPlus className="btn-icon" />
+           Add New Assistant
+          </button>
+        </div>
+
+        <div className="search">
           <input
             type="text"
-            placeholder="Search patients by ID, name, or email..."
+            placeholder="Search assistants by name or contact..."
             className="search-input"
           />
         </div>
-        
+
         <table className="assistants-table">
           <thead>
             <tr>

@@ -143,3 +143,9 @@
   background-color: #ffebee;
   transform: scale(1.05);
 }
+
+.button-group{
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+}

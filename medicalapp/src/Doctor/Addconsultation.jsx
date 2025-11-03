@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "./modifypatient.css"; 
+import { HashLink } from "react-router-hash-link";
+import { BackButton, SaveButton } from "../components/buttons";
 
 function AddConsultation() {
   const handleSubmit = (e) => {
@@ -45,10 +47,10 @@ function AddConsultation() {
             </div>
 
             <div id="btn">
-              <Link to="/Doctor/Consultations">
-                <button type="button" className="cancel-btn">🔙 Back</button>
-              </Link>
-              <button type="submit" className="save-btn">💾 Save</button>
+              <HashLink to="/Doctor/Consultations" >
+                  <BackButton />
+              </HashLink>
+              <SaveButton />
             </div>
           </form>
         </div>

@@ -9,10 +9,10 @@ function ManageDoctors() {
   const navigate = useNavigate();
 
   const doctors = [
-    { id: 1, name: "Dr. Emily Carter", specialty: "Cardiology", contact: "123-456-789", isSuper: true },
-    { id: 2, name: "Dr. Ahmed Nour", specialty: "Neurology", contact: "987-654-321", isSuper: false },
-    { id: 3, name: "Dr. Sofia Lee", specialty: "Pediatrics", contact: "555-123-789", isSuper: false },
-    { id: 4, name: "Dr. John Smith", specialty: "Orthopedics", contact: "111-222-333", isSuper: false },
+    { id: 1, name: "Dr. Emily Carter", specialty: "Cardiology", contact: "123-456-789"},
+    { id: 2, name: "Dr. Ahmed Nour", specialty: "Neurology", contact: "987-654-321"},
+    { id: 3, name: "Dr. Sofia Lee", specialty: "Pediatrics", contact: "555-123-789"},
+    { id: 4, name: "Dr. John Smith", specialty: "Orthopedics", contact: "111-222-333"},
   ];
 
   const handleDelete = (name) => {
@@ -44,7 +44,6 @@ function ManageDoctors() {
               <th>Name</th>
               <th>Specialty</th>
               <th>Contact</th>
-              <th>Super Doctor</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -55,9 +54,6 @@ function ManageDoctors() {
                 <td>{doctor.name}</td>
                 <td>{doctor.specialty}</td>
                 <td>{doctor.contact}</td>
-                <td>
-                  {doctor.isSuper && <FaStar className="super-star" title="Super Doctor" />}
-                </td>
                 <td className="actions">
                   <button
                     className="edit-btn"

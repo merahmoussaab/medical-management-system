@@ -10,15 +10,15 @@ const Sidebar = ({ role }) => {
       { name: "Dashboard", link: "/super-admin" },
       { name: "Doctors", link: "/super-admin/manage-doctors" },
       { name: "Assistants", link: "/super-admin/manage-assistants" },
-      { name: "Profile", link: "/superadmin/profile" },
+      { name: "Profile", link: "/super-admin/profile" },
       { name: "Logout", link: "/" },
     ],
     doctor: [
       { name: "Dashboard", link: "/Doctor/Dashboard" },
       { name: "Manage Patients", link: "/Doctor/Managepatients" },
-      { name: "Appointments Calendar", link: "/doctor/appointments" },
-      { name: "Availability", link: "/doctor/availability" },
-      { name: "Profile", link: "/doctor/profile" },
+      { name: "Appointments Calendar", link: "/Doctor/Appointmentcalendar" },
+      { name: "Availability", link: "/Doctor/availability" },
+      { name: "Profile", link: "/Doctor/profile" },
       { name: "Logout", link: "/" },
    
     ],
@@ -30,7 +30,7 @@ const Sidebar = ({ role }) => {
       { name: "Manage Patients", link: "/SuperDoctor/Managepatients" },
       { name: "Appointments Calendar", link: "" },
       { name: "Availability", link: "/SuperDoctor/availability" },
-      { name: "Profile", link: "" },
+      { name: "Profile", link: "/SuperDoctor/profile" },
       { name: "Logout", link: "/" },
    
     ],

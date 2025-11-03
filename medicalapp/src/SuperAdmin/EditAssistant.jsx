@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "../components/buttons";
 import "../main.css";
 import "./superadmin.css";
 import { BackButton, SaveButton } from "../components/buttons";
@@ -87,7 +86,7 @@ function EditAssistant() {
 
          <div className="form-button">
              <SaveButton onClick={handleSubmit} />
-             <HashLink to="/super-admin/manage-doctors">
+             <HashLink to="/super-admin/manage-assistants">
                <BackButton />
               </HashLink>
         </div>    
