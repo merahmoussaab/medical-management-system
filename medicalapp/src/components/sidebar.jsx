@@ -28,7 +28,7 @@ const Sidebar = ({ role }) => {
       { name: "Manage Doctors", link: "/SuperDoctor/ManageDoctors" },
       { name: "Manage Assistants", link: "/SuperDoctor/ManageAssistants" },  
       { name: "Manage Patients", link: "/SuperDoctor/Managepatients" },
-      { name: "Appointments Calendar", link: "" },
+      { name: "Appointments Calendar", link: "/SuperDoctor/Appointmentcalendar" },
       { name: "Availability", link: "/SuperDoctor/availability" },
       { name: "Profile", link: "/SuperDoctor/profile" },
       { name: "Logout", link: "/" },

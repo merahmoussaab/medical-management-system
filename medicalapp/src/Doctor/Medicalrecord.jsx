@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { BackButton , SaveButton } from "../components/buttons";
+import { HashLink } from "react-router-hash-link";
 import "../main.css";
 import "./managepatients.css";
 function Medicalrecord() {

@@ -87,19 +87,19 @@ function ManagePatient() {
               <td>987-654-3210</td>
               <td id="actions">
               
-                <button id="app" className="btn-icon" onClick={() => navigate("/SuperDoctor/Appointment")}>
+                <button id="app" className="btn-icon" onClick={() => navigate("/Doctor/Appointment")}>
                   <FaCalendarAlt /> 
                 </button>
 
-                <button id="consult" className="btn-icon" onClick={() => navigate("/SuperDoctor/Consultations")}>
+                <button id="consult" className="btn-icon" onClick={() => navigate("/Doctor/Consultations")}>
                   <FaStethoscope />
                 </button>
 
-                <button id="more" className="btn-icon" onClick={() => navigate("/SuperDoctor/Medicalrecord")}>
+                <button id="more" className="btn-icon" onClick={() => navigate("/Doctor/Medicalrecord")}>
                   <FaEye />
                 </button>
 
-                <button className="edit-btn" onClick={() => navigate("/SuperDoctor/Modifypatient")} >
+                <button className="edit-btn" onClick={() => navigate("/Doctor/Modifypatient")} >
                   <FaEdit />
                 </button>
           
@@ -125,7 +125,7 @@ function ManagePatient() {
                   <FaStethoscope />
                 </button>
 
-                <button id="more" className="btn-icon" onClick={() => navigate("/SuperDoctor/Medicalrecord")}>
+                <button id="more" className="btn-icon" onClick={() => navigate("/Doctor/Medicalrecord")}>
                   <FaEye />
                 </button>
 
