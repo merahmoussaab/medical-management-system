@@ -3,10 +3,14 @@ import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { HashLink } from "react-router-hash-link";
 import { BackButton} from "../components/buttons";
+import { FaEye } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
 import "../main.css";
 import "../Doctor/managepatients.css";
 
 function Consultation() {
+  const navigate = useNavigate();
+
   return (
     <Layout role="superdoctor">
       <Navbar title="Super Doctor Dashboard" username="Dr. Mohamed" />
@@ -45,7 +49,14 @@ function Consultation() {
               <td>Flu</td>
               <td>Paracetamol</td>
               <td id="actions">
-                <button id="more" title="View Consultation">👁️</button>
+                  <button
+                      id="more"
+                      className="btn-icon"
+                      title="View Consultation"
+                        onClick={() => navigate("/SuperDoctor/Viewconsultation/C001")}
+                                >
+                                  <FaEye />
+                                </button>
               </td>
             </tr>
 
@@ -56,7 +67,14 @@ function Consultation() {
               <td>Headache</td>
               <td>Ibuprofen</td>
               <td id="actions">
-                <button id="more" title="View Consultation">👁️</button>
+                  <button
+                      id="more"
+                      className="btn-icon"
+                      title="View Consultation"
+                        onClick={() => navigate("/SuperDoctor/Viewconsultation/C002")}
+                                >
+                                  <FaEye />
+                                </button>
               </td>
             </tr>
 
@@ -67,7 +85,15 @@ function Consultation() {
               <td>Back Pain</td>
               <td>Muscle Relaxant</td>
               <td id="actions">
-                <button id="more" title="View Consultation">👁️</button>
+                                <button
+                      id="more"
+                      className="btn-icon"
+                      title="View Consultation"
+                        onClick={() => navigate("/SuperDoctor/Viewconsultation/C003")}
+                                >
+                                  <FaEye />
+                                </button>
+
               </td>
             </tr>
           </tbody>

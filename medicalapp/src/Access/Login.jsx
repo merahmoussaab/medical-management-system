@@ -6,6 +6,7 @@ import "./login.css";
 
 function Login() {
   const navigate = useNavigate();
+  
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -39,12 +40,9 @@ function Login() {
 
   return (
     <div className="login-page">
-      <h1 className="title">
-        <span className="emoji">🏥</span> MedicalApp
-      </h1>
-
+     
       <fieldset>
-        <legend>Login</legend>
+        <h2 id="modifytitle">Login To Your Account</h2>
         <form onSubmit={handleSubmit}>
           <label>Email *</label>
           <input
@@ -66,13 +64,19 @@ function Login() {
 
           <div className="btn-row">
             <HashLink to="/">
-              <BackButton id="bck" />
+              <BackButton />
             </HashLink>
             <button type="submit" className="btn login">
               Login
             </button>
           </div>
         </form>
+        <p className="signup-footer"> 
+          Don't have an account?{" "}
+          <HashLink to="/Access/Signup" className="link">
+            Signup here
+          </HashLink>
+        </p>
       </fieldset>
     </div>
   );

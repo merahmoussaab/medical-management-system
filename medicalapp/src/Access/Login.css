@@ -120,3 +120,35 @@ input:focus {
 .back-container .btn.back {
   width: 60%;
 }
+/*signup*/
+.main {
+  position: relative;
+  overflow: hidden;
+  padding-top: 40px;
+  padding-bottom: 40px;
+  border: 1px solid #c5cbd3;
+}
+
+.txt{
+  color: #5479ae;
+  font-size: 0.95rem;
+  margin-bottom: 25px;
+}
+
+.signup-footer {
+  margin-top: 25px;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.link {
+  color: #1d3557;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.link:hover {
+  color: #16324f;
+  text-decoration: underline;
+}
