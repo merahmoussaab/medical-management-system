@@ -1,41 +1,25 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router-dom"; // 
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../Doctor/availability.css";
 
-function Availability() {
+function availability() { 
   const [weekId, setWeekId] = useState("");
   const [selectedWeek, setSelectedWeek] = useState(null);
 
-  const days = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-  ];
-
-  const generateHours = () => {
-    const hours = [];
-    for (let h = 9; h <= 23; h++) {
-      const suffix = h >= 12 ? "PM" : "AM";
-      const display = h > 12 ? h - 12 : h;
-      hours.push(`${display}:00 ${suffix}`);
-    }
-    return hours;
+  const initialAvailability = {
+    monday_morning: false, monday_evening: false,
+    tuesday_morning: false, tuesday_evening: false,
+    wednesday_morning: false, wednesday_evening: false,
+    thursday_morning: false, thursday_evening: false,
+    friday_morning: false, friday_evening: false,
+    saturday_morning: false, saturday_evening: false,
+    sunday_morning: false, sunday_evening: false,
   };
 
-  const timeOptions = generateHours();
-
-  const [availability, setAvailability] = useState(
-    days.reduce((acc, day) => {
-      acc[day] = { works: true, from: "", to: "" };
-      return acc;
-    }, {})
-  );
+  const [availability, setAvailability] = useState(initialAvailability);
+  const days = ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"];
 
   const handleWeekSubmit = (e) => {
     e.preventDefault();
@@ -43,127 +27,104 @@ function Availability() {
     setSelectedWeek(weekId);
   };
 
-  const handleTimeChange = (day, field, value) => {
+  const handleToggle = (day, period) => {
     setAvailability((prev) => ({
       ...prev,
-      [day]: { ...prev[day], [field]: value },
-    }));
-  };
-
-  const handleWorkToggle = (day) => {
-    setAvailability((prev) => ({
-      ...prev,
-      [day]: { ...prev[day], works: !prev[day].works },
+      [`${day}_${period}`]: !prev[`${day}_${period}`],
     }));
   };
 
   const handleSave = () => {
-    alert("Availability saved (frontend only).");
-    console.log("Saved:", availability);
+    alert("Availability saved (front-end only).");
+    console.log("Availability:", availability);
   };
 
   return (
     <Layout role="superdoctor">
-      <Navbar title="Doctor Availability" username="Dr. Mohammed" />
+      <Navbar title="Doctor Availability" username="Dr. Mohamed" />
 
-      <div className="modify-container">
-        <div className="main">
-          <h2 id="modifytitle">Doctor Availability</h2>
+      <div className="availability-page">
+        <h2>Manage Your Availability</h2>
 
-          {!selectedWeek ? (
-            <form onSubmit={handleWeekSubmit} id="modifyform">
-              <div id="grp">
-                <label>Select your week</label>
-                <input
-                  type="week"
-                  value={weekId}
-                  onChange={(e) => setWeekId(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div id="btn">
-                <Link to="/SuperDoctor/Dashboard" className="cancel-btn">
-                  Cancel
+        {!selectedWeek ? (
+          <div className="availability-week-card">
+            <form onSubmit={handleWeekSubmit} className="availability-week-form">
+              <label htmlFor="week">Select your Week (default is this week)</label>
+              <input
+                type="week"
+                id="week"
+                name="week"
+                value={weekId}
+                onChange={(e) => setWeekId(e.target.value)}
+                required
+              />
+              <div className="btn-row">
+                <button type="submit" className="btn login">Go to Week</button>
+                <Link to="/SuperDoctor/Dashboard" className="btn back">
+                  Back to Dashboard
                 </Link>
-                <button type="submit" className="save-btn">
-                  Go
+              </div>
+            </form>
+          </div>
+        ) : (
+          <div className="availability-edit-card">
+            <h3>Week starting: {selectedWeek}</h3>
+            <form onSubmit={(e) => e.preventDefault()}>
+              <table className="availability-table">
+                <thead>
+                  <tr>
+                    <th>Day</th>
+                    <th>Morning</th>
+                    <th>Evening</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {days.map((day) => (
+                    <tr key={day}>
+                      <td className="capitalize">{day}</td>
+                      <td>
+                        <label className="switch">
+                          <input
+                            type="checkbox"
+                            checked={availability[`${day}_morning`]}
+                            onChange={() => handleToggle(day, "morning")}
+                          />
+                          <span className="slider round"></span>
+                        </label>
+                      </td>
+                      <td>
+                        <label className="switch">
+                          <input
+                            type="checkbox"
+                            checked={availability[`${day}_evening`]}
+                            onChange={() => handleToggle(day, "evening")}
+                          />
+                          <span className="slider round"></span>
+                        </label>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              <div className="availability-buttons">
+                <button type="button" className="primary-button" onClick={handleSave}>
+                  Save Availability
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => setSelectedWeek(null)}
+                >
+                  Back to Weeks
                 </button>
               </div>
             </form>
-          ) : (
-            <>
-              {days.map((day) => (
-                <div key={day} className="day-box">
-                  <div className="day-header">
-                    <h3>{day}</h3>
-                    <label className="checkbox-label">
-                      <input
-                        type="checkbox"
-                        checked={availability[day].works}
-                        onChange={() => handleWorkToggle(day)}
-                      />
-                      Works this day
-                    </label>
-                  </div>
-
-                  <div className="time-select">
-                    <div className="select-group">
-                      <label>From:</label>
-                      <select
-                        disabled={!availability[day].works}
-                        value={availability[day].from}
-                        onChange={(e) =>
-                          handleTimeChange(day, "from", e.target.value)
-                        }
-                      >
-                        <option value="">-- Select --</option>
-                        {timeOptions.map((t) => (
-                          <option key={t} value={t}>
-                            {t}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="select-group">
-                      <label>To:</label>
-                      <select
-                        disabled={!availability[day].works}
-                        value={availability[day].to}
-                        onChange={(e) =>
-                          handleTimeChange(day, "to", e.target.value)
-                        }
-                      >
-                        <option value="">-- Select --</option>
-                        {timeOptions.map((t) => (
-                          <option key={t} value={t}>
-                            {t}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              ))}
-
-              <div id="btn">
-                <button className="save-btn" onClick={handleSave}>
-                  Save
-                </button>
-                <button
-                  className="cancel-btn"
-                  onClick={() => setSelectedWeek(null)}
-                >
-                  Back
-                </button>
-              </div>
-            </>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </Layout>
   );
 }
 
-export default Availability;
+export default availability;

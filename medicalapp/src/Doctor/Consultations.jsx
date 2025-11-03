@@ -2,19 +2,16 @@ import React from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { HashLink } from "react-router-hash-link";
-import { BackButton } from "../components/buttons";
-import { FaEye } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
-import "./managepatients.css";
+import { BackButton} from "../components/buttons";
+import "../Doctor/managepatients.css";
 
 function Consultation() {
-  const navigate = useNavigate(); 
-
   return (
     <Layout role="doctor">
       <Navbar title="Doctor Dashboard" username="Dr. Rayan" />
 
       <div className="dashboard">
+
         <div className="dashtop">
           <h2 id="title">Consultations</h2>
         </div>
@@ -47,14 +44,7 @@ function Consultation() {
               <td>Flu</td>
               <td>Paracetamol</td>
               <td id="actions">
-                <button
-                  id="more"
-                  className="btn-icon"
-                  title="View Consultation"
-                  onClick={() => navigate("/Doctor/Viewconsultation/C001")}
-                >
-                  <FaEye />
-                </button>
+                <button id="more" title="View Consultation">👁️</button>
               </td>
             </tr>
 
@@ -65,14 +55,7 @@ function Consultation() {
               <td>Headache</td>
               <td>Ibuprofen</td>
               <td id="actions">
-                <button
-                  id="more"
-                  className="btn-icon"
-                  title="View Consultation"
-                  onClick={() => navigate("/Doctor/Viewconsultation/C002")}
-                >
-                  <FaEye />
-                </button>
+                <button id="more" title="View Consultation">👁️</button>
               </td>
             </tr>
 
@@ -83,14 +66,7 @@ function Consultation() {
               <td>Back Pain</td>
               <td>Muscle Relaxant</td>
               <td id="actions">
-                <button
-                  id="more"
-                  className="btn-icon"
-                  title="View Consultation"
-                  onClick={() => navigate("/Doctor/Viewconsultation/C003")}
-                >
-                  <FaEye />
-                </button>
+                <button id="more" title="View Consultation">👁️</button>
               </td>
             </tr>
           </tbody>
@@ -98,12 +74,13 @@ function Consultation() {
 
         <div className="dashtop" style={{ marginTop: "25px" }}>
           <HashLink to="/Doctor/Managepatients">
-            <BackButton />
+            <BackButton/>
           </HashLink>
           <HashLink to="/Doctor/Addconsultation">
             <button id="add">➕ Add Consultation</button>
           </HashLink>
         </div>
+
       </div>
     </Layout>
   );

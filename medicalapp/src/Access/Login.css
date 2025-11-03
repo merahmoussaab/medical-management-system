@@ -1,50 +1,63 @@
-.modify-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Poppins", sans-serif;
   background: linear-gradient(135deg, #e3f2fd, #ffffff);
+}
+
+.login-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  text-align: center;
   padding: 20px;
 }
 
-.main {
-  background-color: #ffffff;
+.title {
+  font-weight: 600;
+  font-size: 1.8rem;
+  color: #5479ae;
+  margin-bottom: 30px;
+}
+
+fieldset {
+  border: 1.8px solid #c5cbd3;
+  border-radius: 12px;
+  padding: 35px 40px;
   width: 100%;
   max-width: 420px;
-  border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-  padding: 30px 40px;
-  text-align: center;
+  background-color: #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
 
-#modifytitle {
-  color: #1d3557;
-  font-size: 1.8rem;
-  margin-bottom: 25px;
+legend {
   font-weight: 600;
+  color: #1d3557;
+  font-size: 1.1rem;
+  padding: 0 10px;
 }
 
-#modifyform {
+form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
+  margin-top: 10px;
 }
 
-#grp {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+label {
   text-align: left;
-}
-
-#grp label {
+  font-size: 0.95rem;
   font-weight: 500;
   color: #1d3557;
-  margin-bottom: 8px;
 }
 
-#grp input {
-  width: 100%;
+input {
   padding: 12px 15px;
   border: 1px solid #c5cbd3;
   border-radius: 8px;
@@ -53,29 +66,57 @@
   transition: border-color 0.3s, box-shadow 0.3s;
 }
 
-#grp input:focus {
+input:focus {
   border-color: #3498db;
   box-shadow: 0 0 6px rgba(52, 152, 219, 0.25);
 }
 
-#btn {
+.btn-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
   margin-top: 10px;
 }
 
-.save-btn {
-  width: 200px;
-  background-color: #1d3557;
-  color: white;
+.btn {
+  flex: 1;
   border: none;
-  padding: 12px 0;
   border-radius: 8px;
+  padding: 12px;
+  font-weight: 600;
   font-size: 1rem;
-  font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.2s ease;
+  transition: all 0.25s ease;
 }
 
-.save-btn:hover {
+.btn.login {
+  background-color: #1d3557;
+  color: white;
+}
+
+.btn.login:hover {
   background-color: #16324f;
   transform: scale(1.02);
+}
+
+.btn.forgot,
+.btn.back {
+  background: #e8f0fb;
+  color: #1d3557;
+  border: 1px solid #c5cbd3;
+}
+
+.btn.forgot:hover,
+.btn.back:hover {
+  background: #d6e4fa;
+}
+
+.back-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 15px;
+}
+
+.back-container .btn.back {
+  width: 60%;
 }

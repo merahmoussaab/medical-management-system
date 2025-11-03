@@ -13,7 +13,6 @@ import AddAssistant from "./SuperAdmin/AddAssistant";
 import Homepage from "./Home";
 import HomeSignup from "./Access/Signup";
 import HomeLogin from "./Access/Login";
-import Login from "./Doctor/login";
 import DoctorDashboard from "./Doctor/Dashboard";
 import DoctorMedicalRecord from "./Doctor/Medicalrecord";
 import Availability from "./Doctor/availability";
@@ -26,8 +25,6 @@ import Consultation from "./Doctor/Consultations";
 import AddConsultation from "./Doctor/Addconsultation";
 import ProfileD from "./Doctor/profile";
 import Editprofile from "./Doctor/editprofile";
-import AppointmentcalendarD from "./Doctor/Appointmentcalendar";
-import ViewConsultation from "./Doctor/Viewconsultation";
 
 import AssistantLogin from "./Assistant/login";
 import AssistantDashboard from "./Assistant/Dashboard";
@@ -40,7 +37,6 @@ import AppointmentCalendar from "./Assistant/AppointmentCalendar";
 import EditAppointment from "./Assistant/EditAppointment";
 import AppointmentInfo from "./Assistant/AppointmentInfo";
 import SDoctorDashboard from "./SuperDoctor/Dashboard";
-import SDoctorLogin from "./SuperDoctor/Getaccess/Login";
 import SDoctorManageDoctors from "./SuperDoctor/ManageDoctors";
 import SDoctorEditDoctors from "./SuperDoctor/EditDoctor";
 import SDoctorManageAssistants from "./SuperDoctor/ManageAssistants";
@@ -58,9 +54,6 @@ import SDoctorAddDoctor from "./SuperDoctor/AddDoctor";
 import SDoctorAddAssistant from "./SuperDoctor/AddAssistant"
 import ProfileSD from "./SuperDoctor/profile";
 import EditProfileSD from "./SuperDoctor/Editprofile";
-import AppointmentcalendarSD from "./SuperDoctor/Appointmentcalendar";
-import ViewConsultationSD from "./SuperDoctor/Viewconsultation";
-
 
 
 function Home() {
@@ -69,8 +62,8 @@ function Home() {
   return (
     <div style={{ padding: "50px", textAlign: "center" }}>
       <h2>Select Role</h2>
-      <button onClick={() => navigate("/super-admin")} style={btnStyle}>Super Admin</button>
-      <button onClick={() => navigate("/Doctor/login")} style={btnStyle}>Doctor</button>
+      <button onClick={() => navigate("/")} style={btnStyle}>Home Page</button>
+      
     </div>
   );
 }
@@ -89,7 +82,6 @@ function App() {
         <Route path="/" element={<Homepage />} />
         <Route path="/Access/Signup" element={<HomeSignup />} />
         <Route path="/Access/Login" element={<HomeLogin />} />
-        <Route path="/Doctor/login" element={<Login />} />
         <Route path="/Doctor/Dashboard" element={<DoctorDashboard />} />
         <Route path="/Doctor/availability" element={<Availability />} />
         <Route path="/Doctor/Medicalrecord" element={<DoctorMedicalRecord />} />
@@ -102,10 +94,6 @@ function App() {
         <Route path="/Doctor/Addconsultation" element={<AddConsultation />} />
         <Route path="/Doctor/profile" element={<ProfileD />} />
         <Route path="/Doctor/edit-profile" element={<Editprofile />} />
-        <Route path="/Doctor/Appointmentcalendar" element={<AppointmentcalendarD />} />
-        <Route path="/Doctor/Viewconsultation/:id" element={<ViewConsultation />} />
-        
-
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />
         <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />
@@ -127,7 +115,6 @@ function App() {
         <Route path="/assistant/appointments/:id/view" element={<AppointmentInfo />} />
         <Route path="/Assistant/PatientsList" element={<assistantpatientsList />} />
         <Route path="/SuperDoctor/Dashboard" element={<SDoctorDashboard />} />
-        <Route path="/SuperDoctor/Getaccess/Login" element={<SDoctorLogin />} />
         <Route path="/SuperDoctor/ManageDoctors" element={<SDoctorManageDoctors/>}/>
         <Route path="/SuperDoctor/EditDoctor" element={<SDoctorEditDoctors/>}/>
         <Route path="/SuperDoctor/ManageAssistants" element={<SDoctorManageAssistants/>}/>
@@ -142,14 +129,9 @@ function App() {
         <Route path="/SuperDoctor/Addpatient" element={<SDoctorAddpatient/>}/>
         <Route path="/SuperDoctor/availability" element={<SDoctorAvailability/>}/>
         <Route path="/SuperDoctor/profile" element={<ProfileSD/>}/>
-
-        <Route path="/SuperDoctor/edit-profile" element={<EditProfileSD/>}/>
-        <Route path="/SuperDoctor/Appointmentcalendar" element={<AppointmentcalendarSD/>}/>
-        <Route path="/SuperDoctor/Viewconsultation/:id" element={<ViewConsultationSD/>}/>
         <Route path="/SuperDoctor/Editprofile" element={<EditProfileSD/>}/>
         <Route path="/SuperDoctor/AddDoctor" element={<SDoctorAddDoctor/>}/>
         <Route path="/SuperDoctor/AddAssistant" element={<SDoctorAddAssistant/>}/>
-
       </Routes>
     </Router>
   );
