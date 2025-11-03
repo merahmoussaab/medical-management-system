@@ -2,6 +2,10 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { HashLink } from 'react-router-hash-link';
 import logo from "./assets/image.png";
+import doc1 from "./assets/doc1.png";
+import doc2 from "./assets/doc2.png";
+import doc3 from "./assets/doc3.png";
+import doc4 from "./assets/doc4.png";
 import "./Home.css";
 
 function Home() {
@@ -47,17 +51,17 @@ function Home() {
 
         <div id="box">
           <h4 id="boxtitle">Our Doctors</h4>
-          <span><p id="boxdescription">we have a group of the best doctors in various medical fields to serve you</p></span>
+          <span><p id="boxdescription">Our medical team consists of highly qualified specialists across multiple fields — including cardiology, pediatrics, neurology, and dermatology — all working together to provide the best possible care with compassion and expertise.</p></span>
+        </div>
+
+        <div id="box">
+          <h4 id="boxtitle">Advanced Technology</h4>
+          <span><p id="boxdescription">Our clinic integrates the latest medical innovations and digital tools to ensure accurate diagnoses, efficient treatments, and a smoother patient experience.</p></span>
         </div>
 
         <div id="box">
           <h4 id="boxtitle">Our Cabinet</h4>
-          <span><p id="boxdescription">the cabinet includes modern medical devices that help in diagnosing the case accurately</p></span>
-        </div>
-
-        <div id="box">
-          <h4 id="boxtitle">Online Appointment</h4>
-          <span><p id="boxdescription">you can book an appointment with one of our doctors online easily and quickly</p></span>
+          <span><p id="boxdescription">Equipped with modern diagnostic tools and advanced medical technology, our cabinet ensures precise evaluations and effective treatments in a clean, comfortable, and patient-friendly environment.</p></span>
         </div>
 
       </div>
@@ -67,27 +71,27 @@ function Home() {
       <div id="docs">
         
         <div id="box">
-          <h4 id="boxtitle">Doc 1</h4>
-          <div id="docpic"><img src={logo}></img> </div>
-          <span><p id="docdescription">A compassionate and skilled medical doctor specializing in patient-centered care, combining clinical expertise and empathy to provide effective diagnoses and treatments that promote overall health and recovery.</p></span>
+          <h4 id="boxtitle">Dr. Adam Bensalem</h4>
+          <div id="docpic"><img src={doc1}></img> </div>
+          <span><p id="docdescription">A dedicated cardiologist committed to diagnosing and treating heart-related conditions with precision and care. Dr. Bensalem combines advanced cardiac knowledge with a calm, reassuring approach, helping patients manage cardiovascular health through preventive care, lifestyle guidance, and innovative treatments.</p></span>
         </div>
       
         <div id="box">
-          <h4 id="boxtitle">Doc 2</h4>
-          <div id="docpic"><img src={logo}></img> </div>
-          <span><p id="docdescription">A compassionate and skilled medical doctor specializing in patient-centered care, combining clinical expertise and empathy to provide effective diagnoses and treatments that promote overall health and recovery.</p></span>
+          <h4 id="boxtitle">Dr. Karim Haddad</h4>
+          <div id="docpic"><img src={doc2}></img> </div>
+          <span><p id="docdescription">A highly analytical neurologist with a passion for understanding the complexities of the human brain and nervous system. Dr. Haddad excels in diagnosing neurological disorders and developing tailored treatment plans that improve patients’ cognitive and physical functions while maintaining dignity and quality of life.</p></span>
         </div>        
       
         <div id="box">
-          <h4 id="boxtitle">Doc 3</h4>
-          <div id="docpic"><img src={logo}></img> </div>
-          <span><p id="docdescription">A compassionate and skilled medical doctor specializing in patient-centered care, combining clinical expertise and empathy to provide effective diagnoses and treatments that promote overall health and recovery.</p></span>
+          <h4 id="boxtitle">Dr. Lina Mokrani</h4>
+          <div id="docpic"><img src={doc3}></img> </div>
+          <span><p id="docdescription">A warm and attentive pediatrician who focuses on the holistic well-being of children. Dr. Mokrani is known for her gentle communication and ability to build trust with both young patients and their families, ensuring that every child receives compassionate, personalized healthcare from infancy through adolescence.</p></span>
         </div>          
       
         <div id="box">
-          <h4 id="boxtitle">Doc 4</h4>
-          <div id="docpic"><img src={logo}></img> </div>
-          <span><p id="docdescription">A compassionate and skilled medical doctor specializing in patient-centered care, combining clinical expertise and empathy to provide effective diagnoses and treatments that promote overall health and recovery.</p></span>
+          <h4 id="boxtitle">Dr. Sarah Amrane</h4>
+          <div id="docpic"><img src={doc4}></img> </div>
+          <span><p id="docdescription">A detail-oriented dermatologist specializing in skin health, aesthetics, and preventive care. Dr. Amrane combines medical expertise with a creative touch, helping patients enhance their confidence through evidence-based treatments that promote healthy, radiant skin and long-term dermatological wellness.</p></span>
         </div>
 
       </div>

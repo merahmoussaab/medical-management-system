@@ -53,7 +53,7 @@ function ProfileSD() {
             <div className="profile-button">
               <button
                 className="edit-btn"
-                onClick={() => navigate("/superdoctor/edit-profile")}
+                onClick={() => navigate("/superdoctor/Editprofile")}
               >
                 <FaEdit /> Edit Profile
               </button>

@@ -21,7 +21,7 @@ function AddAssistant() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("Assistant added successfully!");
+    alert("Assistant added successfully");
   };
 
   return (

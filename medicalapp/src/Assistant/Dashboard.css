@@ -33,12 +33,35 @@
 
 .assistant-action-card h3 {
   font-size: 1.3rem;
-  color: #1d3557;
+  color:  #0077b6;
   margin-bottom: 10px;
 }
 
 .assistant-action-card p {
   font-size: 0.95rem;
   color: #777;
+}
+
+/* Chart section */
+.chart-section {
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.1);
+  padding: 25px;
+  margin-bottom: 30px;
+}
+
+.chart-section h3 {
+  color: #0d9488;
+  margin-bottom: 15px;
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.chart-container {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
 }
 

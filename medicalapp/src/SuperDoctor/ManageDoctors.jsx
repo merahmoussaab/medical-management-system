@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../SuperAdmin/superadmin.css";
-import { FaTrash, FaEdit, FaStar } from "react-icons/fa";
+import { FaTrash, FaEdit, FaPlus } from "react-icons/fa";
 
 function ManageDoctors() {
   const navigate = useNavigate();
@@ -29,7 +29,17 @@ function ManageDoctors() {
       <div className="dashboard-container">
         <h2 className="page-title">Doctors Management</h2>
 
-      <div className="search">
+        <div className="top-actions">
+          <button
+           className="btn btn-add"
+           onClick={() => navigate("/SuperDoctor/AddDoctor")}
+           >
+           <FaPlus className="btn-icon" />
+           Add New Doctor
+          </button>
+        </div>
+
+        <div className="search">
           <input
             type="text"
             placeholder="Search patients by ID, name, or email..."
