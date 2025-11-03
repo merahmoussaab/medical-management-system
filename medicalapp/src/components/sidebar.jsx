@@ -20,19 +20,16 @@ const Sidebar = ({ role }) => {
       { name: "Availability", link: "/Doctor/availability" },
       { name: "Profile", link: "/Doctor/profile" },
       { name: "Logout", link: "/" },
-   
     ],
-    
     superdoctor: [
       { name: "Dashboard", link: "/SuperDoctor/Dashboard" },
       { name: "Manage Doctors", link: "/SuperDoctor/ManageDoctors" },
-      { name: "Manage Assistants", link: "/SuperDoctor/ManageAssistants" },  
+      { name: "Manage Assistants", link: "/SuperDoctor/ManageAssistants" },
       { name: "Manage Patients", link: "/SuperDoctor/Managepatients" },
       { name: "Appointments Calendar", link: "" },
       { name: "Availability", link: "/SuperDoctor/availability" },
       { name: "Profile", link: "/SuperDoctor/profile" },
       { name: "Logout", link: "/" },
-   
     ],
     assistant: [
       { name: "Dashboard", link: "/assistant/dashboard" },
@@ -40,9 +37,17 @@ const Sidebar = ({ role }) => {
       { name: "Add Appointment", link: "/assistant/appointments/add" },
       { name: "Appointment Calendar", link: "/assistant/appointments" },
       { name: "Logout", link: "/" },
-    ]
+    ],
   };
 
+  const handleNavigation = (item) => {
+    if (item.name === "Logout") {
+      const confirmLogout = window.confirm("Are you sure you want to log out?");
+      if (!confirmLogout) return;
+    }
+    navigate(item.link);
+  };
+ 
   return (
     <aside className="sidebar">
       <h2 className="sidebar-role">
@@ -55,7 +60,7 @@ const Sidebar = ({ role }) => {
             <li
               key={index}
               className="sidebar-item"
-              onClick={() => navigate(item.link)}
+              onClick={() => handleNavigation(item)}
             >
               {item.name}
             </li>

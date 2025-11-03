@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { BackButton } from "../components/buttons";
+import { HashLink } from "react-router-hash-link";
 import "./login.css"; 
 
 function Login() {
@@ -66,6 +68,7 @@ function Login() {
           </div>
 
           <div id="btn">
+            <HashLink to="/"><BackButton id="bck" /></HashLink>
             <button type="submit" className="save-btn">
               Login
             </button>

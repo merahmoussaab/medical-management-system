@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../SuperAdmin/superadmin.css";
-import { FaTrash, FaEdit } from "react-icons/fa";
+import { FaTrash, FaEdit , FaPlus } from "react-icons/fa";
 
 function ManageAssistants() {
   const navigate = useNavigate();
@@ -28,6 +28,17 @@ function ManageAssistants() {
 
       <div className="dashboard-container">
         <h2 className="page-title">Assistants Management</h2>
+
+          <div className="top-actions">
+            <button
+              className="btn btn-add"
+              onClick={() => navigate("/SuperDoctor/AddAssistant")}
+              >
+              <FaPlus className="btn-icon" />
+              Add New Assistant
+            </button>
+          </div>
+
 
       <div className="search">
           <input

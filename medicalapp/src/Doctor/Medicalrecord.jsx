@@ -2,8 +2,10 @@ import React, { useState } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { BackButton , SaveButton } from "../components/buttons";
+import { HashLink } from "react-router-hash-link";
 import "../main.css";
 import "./managepatients.css";
+
 function Medicalrecord() {
   const [notes, setNotes] = useState("");
   const [file, setFile] = useState(null);
@@ -19,7 +21,7 @@ function Medicalrecord() {
 
   return (
     <Layout role="doctor">
-      <Navbar title="Patient Medical Folder" username="Dr. John Doe" />
+      <Navbar title="Patient Medical Folder" username="Dr. Rayan" />
 
       <div className="dashboard-container">
         <h2 className="page-title">Patient Medical Folder</h2>

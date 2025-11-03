@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
+import { BackButton , SaveButton } from "../components/buttons";
 import "../Doctor/modifypatient.css";
 
 function Addpatient() {
@@ -61,12 +62,8 @@ function Addpatient() {
             </div>
 
             <div id="btn">
-              <button type="button" className="cancel-btn" onClick={handleCancel}>
-                🔙 Back
-              </button>
-              <button type="submit" className="save-btn">
-                💾 Save
-              </button>
+              <BackButton onClick={handleCancel} />
+              <SaveButton />
             </div>
           </form>
         </div>

@@ -1,18 +1,24 @@
 import React from "react";
+import { useNavigate } from "react-router-dom"; 
 import { HashLink } from "react-router-hash-link";
-import { BackButton} from "../components/buttons";
+import { BackButton } from "../components/buttons";
 import "../Doctor/modifypatient.css";
-import "../main"
+import "../main";
 
 function Signup() {
-  
-  return (
+  const navigate = useNavigate(); 
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    navigate("#");
+  };
+
+  return (
     <div className="modify-container">
       <div className="main">
         <h2 id="modifytitle">Sign up</h2>
 
-        <form id="modifyform">
+        <form id="modifyform" onSubmit={handleSubmit}>
           <div id="grp">
             <label>First Name *</label>
             <input type="text" placeholder="Enter first name" required />
@@ -49,17 +55,12 @@ function Signup() {
           </div>
 
           <div id="btn">
-            <HashLink to="/"><BackButton /></HashLink>
-            <HashLink to="#">
-              <button type="submit" className="save-btn">
-                  Sign up
-              </button>
-            </HashLink>
+            <HashLink to="/"><BackButton id="bck" /></HashLink>
+            <button type="submit" className="save-btn">Sign up</button>
           </div>
         </form>
       </div>
     </div>
-
   );
 }
 
