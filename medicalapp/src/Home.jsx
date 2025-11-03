@@ -25,8 +25,6 @@ function Home() {
               <li><HashLink smooth to="#services">Services</HashLink></li>
               <li><HashLink smooth to="#about">About</HashLink></li>
               <li><HashLink smooth to="#Pricing">Pricing</HashLink></li>
-
-
               <HashLink to="/Access/Login"><button id="login">Login</button></HashLink>
               <HashLink to="/Access/Signup"><button id="signup">Sign Up</button></HashLink>
             </ul>
@@ -141,50 +139,49 @@ function Home() {
     </section>
 
     <section id="Pricing" className="pricing-section">
-  <h2 className="pricing-title">Our Pricing Plans</h2>
-  <p className="pricing-subtitle">
-    Choose the plan that fits your needs. Transparent pricing — no hidden fees.
-  </p>
+      <h2 className="pricing-title">Our Pricing Plans</h2>
+      <p className="pricing-subtitle">
+        Choose the plan that fits your needs. Transparent pricing — no hidden fees.
+      </p>
 
-  <div className="pricing-cards">
+      <div className="pricing-cards">
+        <div className="pricing-card">
+          <h3>Free</h3>
+          <p className="price">$0<span>/month</span></p>
+          <ul>
+            <li>1 Doctor Consultation / month</li>
+            <li>Access to medical reports</li>
+            <li>24/7 chat support</li>
+          </ul>
+          <button className="pricing-btn">Choose Plan</button>
+        </div>
 
-    <div className="pricing-card">
-      <h3>Free</h3>
-      <p className="price">$0<span>/month</span></p>
-      <ul>
-        <li>1 Doctor Consultation / month</li>
-        <li>Access to medical reports</li>
-        <li>24/7 chat support</li>
-      </ul>
-      <button className="pricing-btn">Choose Plan</button>
-    </div>
+        <div className="pricing-card popular">
+          <div className="badge">Most Popular</div>
+          <h3>Standard</h3>
+          <p className="price">$59<span>/month</span></p>
+          <ul>
+            <li>5 Doctor Consultations / month</li>
+            <li>Priority scheduling</li>
+            <li>Medical file uploads</li>
+            <li>24/7 chat & phone support</li>
+          </ul>
+          <button className="pricing-btn">Choose Plan</button>
+        </div>
 
-    <div className="pricing-card popular">
-      <div className="badge">Most Popular</div>
-      <h3>Standard</h3>
-      <p className="price">$59<span>/month</span></p>
-      <ul>
-        <li>5 Doctor Consultations / month</li>
-        <li>Priority scheduling</li>
-        <li>Medical file uploads</li>
-        <li>24/7 chat & phone support</li>
-      </ul>
-      <button className="pricing-btn">Choose Plan</button>
-    </div>
-
-    <div className="pricing-card">
-      <h3>Premium</h3>
-      <p className="price">$99<span>/month</span></p>
-      <ul>
-        <li>Unlimited consultations</li>
-        <li>Dedicated care assistant</li>
-        <li>Advanced diagnostics access</li>
-        <li>Full medical record history</li>
-      </ul>
-      <button className="pricing-btn">Choose Plan</button>
-    </div>
-  </div>
-</section>
+        <div className="pricing-card">
+          <h3>Premium</h3>
+          <p className="price">$99<span>/month</span></p>
+          <ul>
+            <li>Unlimited consultations</li>
+            <li>Dedicated care assistant</li>
+            <li>Advanced diagnostics access</li>
+            <li>Full medical record history</li>
+          </ul>
+          <button className="pricing-btn">Choose Plan</button>
+        </div>
+      </div>
+    </section>
 
     <section id="bottom" className="bottom">
         <footer className="footer">

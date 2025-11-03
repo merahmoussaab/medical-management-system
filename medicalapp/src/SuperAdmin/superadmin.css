@@ -139,14 +139,14 @@
 .checkbox-wrapper {
   display: flex;
   align-items: center;
-  gap: 8px; /* spacing between checkbox and text */
+  gap: 8px; 
   cursor: pointer;
 }
 
 .styled-checkbox {
   appearance: none;
   -webkit-appearance: none;
-  width: 18px;        /* slightly smaller but readable */
+  width: 18px;       
   height: 18px;       
   border: 2px solid #1d3557;
   border-radius: 50%;  
@@ -371,12 +371,12 @@ width: 100%;
   font-size: 1rem;
 }
 
-<<<<<<< HEAD
+
 #confirm{
   display: flex;
   gap: 10px;
 }
-=======
+
 .edit-buttons {
   margin-top: 25px;
   text-align: center;
@@ -400,4 +400,4 @@ width: 100%;
 .btn-edit:hover {
   background-color: #0b7f77;
 }
->>>>>>> 8786d51f62396ef8e98e7920ef376eb8d12f5599
+
