@@ -40,6 +40,17 @@ const Sidebar = ({ role }) => {
       { name: "Appointment Calendar", link: "/assistant/appointments" },
       { name: "Logout", link: "/" },
     ],
+  
+
+  patient: [
+      { name: "Dashboard", link: "/patient/Dashboard" },
+      { name: "My Appointments", link: "/patient/Appointement" },
+      { name: "Medical Records", link: "/Patient/Medicalrecord" },
+      { name: "Consultations", link: "/patient/Consultation" },
+      { name: "Contact Assistant", link: "/patient/ContactAssistant" },
+      { name: "Feedback", link: "/Patient/Feedback" },
+      { name: "Logout", link: "/" },
+    ]
   };
 
   const handleNavigation = (item) => {

@@ -64,6 +64,16 @@ import ViewConsultationSD from "./SuperDoctor/Viewconsultation";
 import ModifyAppointmentSD from "./SuperDoctor/Modifyappointment";
 
 
+import Appointement from "./Patient/Appointement";
+import ConsultationPatient from "./Patient/Consultation";
+import ViewConsultationPatient from "./Patient/Viewconsultation";
+import ContactAssistant from "./Patient/ContactAssistant";
+import Medicalrecord from "./Patient/Medicalrecord";
+import PatientDashboard from "./Patient/Dashboard";
+import Addappointement from "./Patient/Addappointement";
+
+
+import PatientFeedback from "./Patient/Feedback";
 
 function Home() {
   const navigate = useNavigate();
@@ -152,6 +162,17 @@ function App() {
         <Route path="/SuperDoctor/AddDoctor" element={<SDoctorAddDoctor/>}/>
         <Route path="/SuperDoctor/AddAssistant" element={<SDoctorAddAssistant/>}/>
         <Route path="/SuperDoctor/Modifyappointment" element={<ModifyAppointmentSD/>}/>
+
+
+
+        <Route path="/Patient/Appointement" element={<Appointement />} />
+        <Route path="/Patient/Consultation" element={<ConsultationPatient />} />
+        <Route path="/Patient/Viewconsultation/:id" element={<ViewConsultationPatient />} />
+        <Route path="/Patient/ContactAssistant" element={<ContactAssistant />} />
+        <Route path="/Patient/Medicalrecord" element={<Medicalrecord />} />
+        <Route path="/Patient/Dashboard" element={<PatientDashboard />} />
+        <Route path="/Patient/Addappointement" element={<Addappointement />} />
+        <Route path="/Patient/Feedback" element={<PatientFeedback />} />
 
 
       </Routes>
