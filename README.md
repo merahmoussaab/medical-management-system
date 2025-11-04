@@ -1,4 +1,3 @@
-
 # 🏥 Medical Management System
 
 **Home Page** allows you to log in as a  
