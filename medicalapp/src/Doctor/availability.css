@@ -161,3 +161,86 @@
 .save-btn:hover {
   background-color: #16324f;
 }
+
+@media (max-width: 992px) {
+  .main {
+    padding: 30px;
+    max-width: 90%;
+  }
+
+  .time-select {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .select-group select {
+    font-size: 0.95rem;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  .main {
+    padding: 20px;
+    border-radius: 10px;
+    max-height: 90vh;
+  }
+
+  #modifytitle {
+    font-size: 1.3rem;
+  }
+
+  .day-box {
+    padding: 12px;
+  }
+
+  .day-box h3 {
+    font-size: 1.1rem;
+  }
+
+  .checkbox-label {
+    font-size: 0.85rem;
+  }
+
+  .time-select {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  #btn {
+    flex-direction: column;
+  }
+
+  .cancel-btn,
+  .save-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .main {
+    padding: 16px;
+    border-radius: 8px;
+  }
+
+  #modifytitle {
+    font-size: 1.1rem;
+  }
+
+  .day-box {
+    padding: 10px;
+  }
+
+  .select-group select {
+    font-size: 0.85rem;
+  }
+
+  .checkbox-label {
+    font-size: 0.8rem;
+  }
+
+  .cancel-btn,
+  .save-btn {
+    font-size: 0.9rem;
+  }
+}

@@ -134,3 +134,54 @@ button {
 #actions button:hover {
   background-color: #f0f0f0;
 }
+
+@media (max-width: 768px) {
+  .modify-container {
+    height: auto;
+    padding: 20px 10px;
+  }
+
+  .main {
+    width: 100%;
+    height: auto;
+    max-width: 90%;
+    padding: 25px;
+  }
+
+  #modifytitle {
+    font-size: 1.2rem;
+  }
+
+  #modifyform input,
+  #modifyform textarea {
+    font-size: 0.95rem;
+    padding: 8px 10px;
+  }
+
+  #btn {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cancel-btn,
+  .save-btn {
+    width: 100%;
+    font-size: 0.95rem;
+    margin: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .main {
+    padding: 20px;
+  }
+
+  #modifytitle {
+    font-size: 1.1rem;
+  }
+
+  #modifyform input,
+  #modifyform textarea {
+    font-size: 0.9rem;
+  }
+}

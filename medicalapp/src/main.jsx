@@ -31,6 +31,7 @@ import Editprofile from "./Doctor/editprofile";
 import AppointmentcalendarD from "./Doctor/Appointmentcalendar";
 import ViewConsultation from "./Doctor/Viewconsultation";
 import ModifyAppointment from "./Doctor/Modifyappointment";
+import ViewAppointment from "./Doctor/Viewappointment";
 import AssistantDashboard from "./Assistant/Dashboard";
 import PatientsList from "./Assistant/PatientsList";
 import AddPatient from "./Assistant/AddPatient";
@@ -118,6 +119,7 @@ function App() {
         <Route path="/Doctor/Appointmentcalendar" element={<AppointmentcalendarD />} />
         <Route path="/Doctor/Viewconsultation/:id" element={<ViewConsultation />} />
         <Route path="/Doctor/Modifyappointment" element={<ModifyAppointment />} />
+        <Route path="/Doctor/Viewappointment/:id" element={<ViewAppointment />} />
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />
         <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />
