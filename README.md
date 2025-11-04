@@ -187,4 +187,3 @@ When logging in, the system automatically detects the user’s role based on the
 
 [View the Mind Map on Figma](https://www.figma.com/board/fEN7L5nK8X1GWaAY25J5wG/WEB-project?node-id=0-1&p=f&t=YTxoehJBy1Vi1L9H-0)
 > *(Zoom in and explore every detail of the system architecture.)*
-=======
