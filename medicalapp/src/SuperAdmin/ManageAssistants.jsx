@@ -27,16 +27,18 @@ function ManageAssistants() {
       <Navbar title="Assistants Management" username="Super Admin" />
 
       <div className="dashboard-container">
-        <h2 className="page-title">Assistants Management</h2>
+        <div className="dashboard-DA">
+          <h2 className="page-title">Assistants Management</h2>
 
-        <div className="top-actions">
-          <button
-           className="btn btn-add"
-           onClick={() => navigate("/super-admin/add-assistant")}
-           >
-           <FaPlus className="btn-icon" />
-           Add New Assistant
-          </button>
+          <div className="top-actions">
+            <button
+            className="btn btn-add"
+            onClick={() => navigate("/super-admin/add-assistant")}
+            >
+            <FaPlus className="btn-icon" />
+            Add New Assistant
+            </button>
+          </div>
         </div>
 
         <div className="search">

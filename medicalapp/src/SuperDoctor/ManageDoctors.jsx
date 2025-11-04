@@ -23,20 +23,22 @@ function ManageDoctors() {
 
   return (
     <Layout role="superdoctor">
-      <Navbar title="Doctors Management" username="Super Doctor" />
+      <Navbar title="Doctors Management" username="Dr. Mohamed" />
 
 
       <div className="dashboard-container">
-        <h2 className="page-title">Doctors Management</h2>
+        <div className="dashboard-DA">
+            <h2 className="page-title">Doctors Management</h2>
 
-        <div className="top-actions">
-          <button
-           className="btn btn-add"
-           onClick={() => navigate("/SuperDoctor/AddDoctor")}
-           >
-           <FaPlus className="btn-icon" />
-           Add New Doctor
-          </button>
+            <div className="top-actions">
+              <button
+              className="btn btn-add"
+              onClick={() => navigate("/SuperDoctor/AddDoctor")}
+              >
+              <FaPlus className="btn-icon" />
+              Add New Doctor
+              </button>
+            </div>
         </div>
 
         <div className="search">
