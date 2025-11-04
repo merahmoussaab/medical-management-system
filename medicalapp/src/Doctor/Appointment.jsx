@@ -44,7 +44,9 @@ function Appointment() {
               <td>John Doe</td>
               <td><span id="pid">Active</span></td>
               <td id="actions">
-                <button id="modify">✏️</button>
+                <HashLink to="/Doctor/Modifyappointment">
+                  <button id="modify">✏️</button>
+                </HashLink>
               </td>
             </tr>
 

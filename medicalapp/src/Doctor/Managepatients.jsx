@@ -90,20 +90,7 @@ function ManagePatient() {
                 <button id="app" className="btn-icon" onClick={() => navigate("/Doctor/Appointment")}>
 
                   <FaCalendarAlt /> 
-                </button>
-
-                <button id="consult" className="btn-icon" onClick={() => navigate("/Doctor/Consultations")}>
-                  <FaStethoscope />
-                </button>
-
-                <button id="more" className="btn-icon" onClick={() => navigate("/Doctor/Medicalrecord")}>
-                  <FaEye />
-                </button>
-
-                <button className="edit-btn" onClick={() => navigate("/Doctor/Modifypatient")} >
-                  <FaEdit />
-
-                  <FaCalendarAlt title="Appointment Calendar" /> 
+             
                 </button>
 
                 <button id="consult" className="btn-icon" onClick={() => navigate("/Doctor/Consultations")}>
@@ -141,9 +128,8 @@ function ManagePatient() {
                 </button>
 
                 <button id="more" className="btn-icon" onClick={() => navigate("/Doctor/Medicalrecord")}>
-                  <FaEye />
-
                   <FaEye title='Medical Record' />
+
 
                 </button>
 

@@ -28,6 +28,7 @@ import ProfileD from "./Doctor/profile";
 import Editprofile from "./Doctor/editprofile";
 import AppointmentcalendarD from "./Doctor/Appointmentcalendar";
 import ViewConsultation from "./Doctor/Viewconsultation";
+import ModifyAppointment from "./Doctor/Modifyappointment";
 
 import AssistantLogin from "./Assistant/login";
 import AssistantDashboard from "./Assistant/Dashboard";
@@ -60,6 +61,7 @@ import ProfileSD from "./SuperDoctor/profile";
 import EditProfileSD from "./SuperDoctor/Editprofile";
 import AppointmentcalendarSD from "./SuperDoctor/Appointmentcalendar";
 import ViewConsultationSD from "./SuperDoctor/Viewconsultation";
+import ModifyAppointmentSD from "./SuperDoctor/Modifyappointment";
 
 
 
@@ -104,6 +106,7 @@ function App() {
         <Route path="/Doctor/edit-profile" element={<Editprofile />} />
         <Route path="/Doctor/Appointmentcalendar" element={<AppointmentcalendarD />} />
         <Route path="/Doctor/Viewconsultation/:id" element={<ViewConsultation />} />
+        <Route path="/Doctor/Modifyappointment" element={<ModifyAppointment />} />
         
 
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
@@ -149,6 +152,8 @@ function App() {
         <Route path="/SuperDoctor/Editprofile" element={<EditProfileSD/>}/>
         <Route path="/SuperDoctor/AddDoctor" element={<SDoctorAddDoctor/>}/>
         <Route path="/SuperDoctor/AddAssistant" element={<SDoctorAddAssistant/>}/>
+        <Route path="/SuperDoctor/Modifyappointment" element={<ModifyAppointmentSD/>}/>
+
 
       </Routes>
     </Router>
