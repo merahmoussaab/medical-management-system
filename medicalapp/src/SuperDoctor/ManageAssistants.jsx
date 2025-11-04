@@ -23,11 +23,12 @@ function ManageAssistants() {
 
   return (
     <Layout role="superdoctor">
-      <Navbar title="Assistants Management" username="Super Doctor" />
+      <Navbar title="Assistants Management" username="Dr. Mohamed" />
 
 
       <div className="dashboard-container">
-        <h2 className="page-title">Assistants Management</h2>
+        <div className="dashboard-DA">
+          <h2 className="page-title">Assistants Management</h2>
 
           <div className="top-actions">
             <button
@@ -38,6 +39,7 @@ function ManageAssistants() {
               Add New Assistant
             </button>
           </div>
+        </div>
 
 
       <div className="search">

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
+import { BackButton , SaveButton } from "../components/buttons";
 import "./availability.css";
 
 function Availability() {
@@ -67,7 +68,7 @@ function Availability() {
       <Navbar title="Doctor Availability" username="Dr. Rayan" />
 
       <div className="modify-container">
-        <div className="main">
+        <div className={`main ${selectedWeek ? "days-mode" : "week-mode"}`}>
           <h2 id="modifytitle">Doctor Availability</h2>
 
           {!selectedWeek ? (
@@ -83,8 +84,8 @@ function Availability() {
               </div>
 
               <div id="btn">
-                <Link to="/Doctor/Dashboard" className="cancel-btn">
-                  Cancel
+                <Link to="/Doctor/Dashboard">
+                  <BackButton />
                 </Link>
                 <button type="submit" className="save-btn">
                   Go
@@ -148,14 +149,11 @@ function Availability() {
               ))}
 
               <div id="btn">
-                <button className="save-btn" onClick={handleSave}>
-                  Save
+                <button onClick={() => setSelectedWeek(null)} >
+                  <BackButton />
                 </button>
-                <button
-                  className="cancel-btn"
-                  onClick={() => setSelectedWeek(null)}
-                >
-                  Back
+                <button onClick={handleSave}>
+                  <SaveButton />
                 </button>
               </div>
             </>

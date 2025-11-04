@@ -1,19 +1,26 @@
-.modify-container {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  min-height: 100vh;
-  background-color: #f8fafc;
-  padding: 30px 0;
-}
-
 .main {
   background-color: white;
   padding: 40px;
   border-radius: 12px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
   width: 100%;
-  max-width: 600px;
+  max-width: 650px;
+  transition: all 0.4s ease;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.main.week-mode {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-height: 400px;
+}
+
+.main.days-mode {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
 }
 
 #modifytitle {
@@ -23,12 +30,12 @@
 }
 
 #modifyform #grp {
-  margin-bottom: 15px;
+  margin-bottom: 18px;
 }
 
 #modifyform label {
   display: block;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
   font-weight: 500;
 }
 
@@ -51,14 +58,36 @@
   border: 1px solid #e0e0e0;
   border-radius: 10px;
   padding: 15px;
-  margin-top: 20px;
+  margin-top: 18px;
   background-color: #fdfdfd;
+}
+
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
 }
 
 .day-box h3 {
   text-align: center;
   color: #1d3557;
   margin-bottom: 10px;
+}
+
+.checkbox-label {
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #1d3557;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #1d3557;
 }
 
 .time-select {
@@ -130,34 +159,5 @@
 }
 
 .save-btn:hover {
-  background-color: #1d3557;
-}
-
-/* ✅ Added for the checkbox system */
-.day-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.checkbox-label {
-  font-size: 0.9rem;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #1d3557;
-}
-
-.checkbox-label input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-  accent-color: #1d3557;
-}
-
-.time-select select:disabled {
-  background-color: #f0f0f0;
-  color: #999;
-  cursor: not-allowed;
+  background-color: #16324f;
 }

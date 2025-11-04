@@ -2,7 +2,7 @@ import React from 'react';
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { HashLink } from 'react-router-hash-link';
-import { FaTrash, FaEdit } from "react-icons/fa";
+import { FaTrash, FaEdit , FaPlus } from "react-icons/fa";
 import { FaCalendarAlt, FaStethoscope, FaEye } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import "./managepatients.css";
@@ -24,7 +24,7 @@ function ManagePatient() {
           <h2 id="title">Patients List</h2>
           <div className="add-section-right">
             <HashLink to="/Doctor/Addpatient">
-              <button id="add">➕ Add New Patient</button>
+              <button id="add"><FaPlus /> Add New Patient</button>
             </HashLink>
           </div>
         </div>

@@ -1,9 +1,11 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import "../main.css";
 
 const Sidebar = ({ role }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+
 
   const items = {
     superadmin: [
@@ -58,9 +60,11 @@ const Sidebar = ({ role }) => {
         <ul className="sidebar-list">
           {items[role]?.map((item, index) => (
             <li
-              key={index}
-              className="sidebar-item"
-              onClick={() => handleNavigation(item)}
+               key={index}
+                className={`sidebar-item ${
+                  location.pathname === item.link ? "active" : ""
+                }`}
+                onClick={() => handleNavigation(item)}
             >
               {item.name}
             </li>

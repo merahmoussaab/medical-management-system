@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { BackButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
-import "./login.css"; 
+import { BackButton } from "../components/buttons";
+import "./login.css";
 
 function Login() {
   const navigate = useNavigate();
+  
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -18,13 +19,13 @@ function Login() {
     }
 
     const emailPrefix = email.toLowerCase().split("@")[0];
-    
-    if (emailPrefix.startsWith("superad")){
-        alert("Welcome Super Admin!");
-        navigate("/super-admin");
+
+    if (emailPrefix.startsWith("superad")) {
+      alert("Welcome Super Admin!");
+      navigate("/super-admin");
     } else if (emailPrefix.startsWith("superdoc")) {
-        alert("Welcome Super Doctor!");
-        navigate("/SuperDoctor/Dashboard");
+      alert("Welcome Super Doctor!");
+      navigate("/SuperDoctor/Dashboard");
     } else if (emailPrefix.startsWith("doc")) {
       alert("Welcome Doctor!");
       navigate("/Doctor/Dashboard");
@@ -35,46 +36,48 @@ function Login() {
       alert("Welcome Patient!");
       navigate("/Patient/Dashboard");
     }
-    
   };
-  
-  
+
   return (
-    <div className="modify-container">
-      <div className="main">
-        <h2 id="modifytitle">Login</h2>
+    <div className="login-page">
+     
+      <fieldset>
+        <h2 id="modifytitle">Login To Your Account</h2>
+        <form onSubmit={handleSubmit}>
+          <label>Email *</label>
+          <input
+            type="email"
+            placeholder="Enter your email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
 
-        <form id="modifyform" onSubmit={handleSubmit}>
-          <div id="grp">
-            <label>Email *</label>
-            <input
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
+          <label>Password *</label>
+          <input
+            type="password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
 
-          <div id="grp">
-            <label>Password *</label>
-            <input
-              type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <div id="btn">
-            <HashLink to="/"><BackButton id="bck" /></HashLink>
-            <button type="submit" className="save-btn">
+          <div className="btn-row">
+            <HashLink to="/">
+              <BackButton />
+            </HashLink>
+            <button type="submit" className="btn login">
               Login
             </button>
           </div>
         </form>
-      </div>
+        <p className="signup-footer"> 
+          Don't have an account?{" "}
+          <HashLink to="/Access/Signup" className="link">
+            Signup here
+          </HashLink>
+        </p>
+      </fieldset>
     </div>
   );
 }
