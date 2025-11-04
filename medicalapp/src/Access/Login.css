@@ -126,7 +126,7 @@ input:focus {
   overflow: hidden;
   padding-top: 40px;
   padding-bottom: 40px;
-  border: 1px solid #c5cbd3;
+  border: 2px solid #b6d6b9;
 }
 
 .txt{
@@ -149,6 +149,25 @@ input:focus {
 }
 
 .link:hover {
+  color: #16324f;
+  text-decoration: underline;
+}
+
+.forgot-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -6px;
+  margin-bottom: -5px;
+}
+
+.forgot-link {
+  color: #1d3557;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.forgot-link:hover {
   color: #16324f;
   text-decoration: underline;
 }

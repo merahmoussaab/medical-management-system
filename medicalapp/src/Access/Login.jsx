@@ -40,7 +40,6 @@ function Login() {
 
   return (
     <div className="login-page">
-     
       <fieldset>
         <h2 id="modifytitle">Login To Your Account</h2>
         <form onSubmit={handleSubmit}>
@@ -62,6 +61,12 @@ function Login() {
             required
           />
 
+          <div className="forgot-container">
+            <HashLink to="/Access/Verifyemail" className="forgot-link">
+              Forgot Password?
+            </HashLink>
+          </div>
+
           <div className="btn-row">
             <HashLink to="/">
               <BackButton />
@@ -71,6 +76,7 @@ function Login() {
             </button>
           </div>
         </form>
+
         <p className="signup-footer"> 
           Don't have an account?{" "}
           <HashLink to="/Access/Signup" className="link">

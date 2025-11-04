@@ -13,6 +13,9 @@ import AddAssistant from "./SuperAdmin/AddAssistant";
 import Homepage from "./Home";
 import HomeSignup from "./Access/Signup";
 import HomeLogin from "./Access/Login";
+import Resetpass from "./Access/Resetpass";
+import Verifyemail from "./Access/Verifyemail";
+import Verifycode from "./Access/Verifycode";
 import DoctorDashboard from "./Doctor/Dashboard";
 import DoctorMedicalRecord from "./Doctor/Medicalrecord";
 import Availability from "./Doctor/availability";
@@ -28,7 +31,6 @@ import Editprofile from "./Doctor/editprofile";
 import AppointmentcalendarD from "./Doctor/Appointmentcalendar";
 import ViewConsultation from "./Doctor/Viewconsultation";
 import ModifyAppointment from "./Doctor/Modifyappointment";
-
 import AssistantLogin from "./Assistant/login";
 import AssistantDashboard from "./Assistant/Dashboard";
 import PatientsList from "./Assistant/PatientsList";
@@ -89,6 +91,9 @@ function App() {
         <Route path="/" element={<Homepage />} />
         <Route path="/Access/Signup" element={<HomeSignup />} />
         <Route path="/Access/Login" element={<HomeLogin />} />
+        <Route path="/Access/Resetpass" element={<Resetpass />} />
+        <Route path="/Access/Verifyemail" element={<Verifyemail />} />
+        <Route path="/Access/Verifycode" element={<Verifycode />} />
         <Route path="/Doctor/Dashboard" element={<DoctorDashboard />} />
         <Route path="/Doctor/availability" element={<Availability />} />
         <Route path="/Doctor/Medicalrecord" element={<DoctorMedicalRecord />} />
@@ -103,9 +108,7 @@ function App() {
         <Route path="/Doctor/edit-profile" element={<Editprofile />} />
         <Route path="/Doctor/Appointmentcalendar" element={<AppointmentcalendarD />} />
         <Route path="/Doctor/Viewconsultation/:id" element={<ViewConsultation />} />
-
         <Route path="/Doctor/Modifyappointment" element={<ModifyAppointment />} />
-
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />
         <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />
