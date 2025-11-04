@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { HashLink } from "react-router-hash-link";
+import { BackButton } from "../components/buttons";
 import "./forgetpass.css";
 
 function VerifyCode() {
@@ -29,14 +31,19 @@ function VerifyCode() {
             onChange={(e) => setCode(e.target.value)}
             required
           />
+          <Link to="/Access/Verifyemail" className="link small">
+            Resend Code
+          </Link>
 
-
-            <Link to="/Access/Verifyemail" className="link small">
-                Resend Code
-            </Link>
+          <div id="btns">
+            <HashLink to="/Access/Verifyemail">
+              <BackButton />
+            </HashLink>
             <button type="submit" className="btn primary">
-                Verify Code
+              Verify Code
             </button>
+          </div>
+
         </form>
       </fieldset>
     </div>
