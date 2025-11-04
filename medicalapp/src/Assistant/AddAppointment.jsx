@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
+import { HashLink } from "react-router-hash-link";
 import "../main.css";
 import "./assistant.css";
 import { SaveButton, CancelButton } from "../components/buttons";
@@ -113,9 +114,7 @@ function AddAppointment() {
     navigate("/assistant/appointments");
   };
 
-  const handleCancel = () => {
-    navigate("/assistant/appointments");
-  };
+  
 
   return (
     <Layout role="assistant">
@@ -211,14 +210,15 @@ function AddAppointment() {
           </div>
 
           <div className="form-button-center">
-            <CancelButton onClick={handleCancel} />
+            <HashLink to="/assistant/patients"><CancelButton /></HashLink>
+            
             <SaveButton type="submit" text="Save" />
           </div>
         </form>
       </div>
     </Layout>
   );
-}
+}   
 
 export default AddAppointment;
 

@@ -78,11 +78,11 @@ function AddAssistant() {
             </div>
 
             <div className="form-button">
-                         <SaveButton onClick={handleSubmit} />
-                         <HashLink to="/super-admin/manage-assistants">
-                           <BackButton />
-                        </HashLink>
-             </div>
+              <HashLink to="/super-admin/manage-assistants">
+                <BackButton />
+              </HashLink>
+              <SaveButton onClick={handleSubmit} />
+            </div>
 
           </form>
         </div>

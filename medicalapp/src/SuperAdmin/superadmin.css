@@ -404,4 +404,150 @@ width: 100%;
   margin-bottom: 20px;
 }
 
+@media (max-width: 992px) {
+  .dashboard-container {
+    padding: 15px;
+  }
 
+  .stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+  }
+
+  .assistants-table {
+    width: 100%;
+    font-size: 0.95rem;
+  }
+
+  .profile-card,
+  .edit-profile-card {
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .profile-page {
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+}
+
+/* Small screens (phones) */
+@media (max-width: 700px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .dashboard-header,
+  .page-title {
+    font-size: 1.3rem;
+    text-align: center;
+  }
+
+  .assistants-table,
+  .assistants-table thead,
+  .assistants-table tbody,
+  .assistants-table th,
+  .assistants-table td,
+  .assistants-table tr {
+    display: block;
+  }
+
+  .assistants-table thead {
+    display: none;
+  }
+
+  .assistants-table tr {
+    margin-bottom: 15px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    padding: 12px;
+  }
+
+  .assistants-table td {
+    text-align: right;
+    padding: 10px 12px;
+    border: none;
+    position: relative;
+    font-size: 0.95rem;
+  }
+
+  .assistants-table td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 12px;
+    font-weight: 600;
+    color: #1d3557;
+    text-align: left;
+  }
+
+  .assistants-table td:last-child {
+    border-bottom: none;
+  }
+
+  .actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .action-btn,
+  .edit-btn,
+  .delete-btn {
+    font-size: 0.9rem;
+    padding: 6px 10px;
+  }
+
+  .profile-card,
+  .edit-profile-card {
+    width: 100%;
+    padding: 25px 20px;
+  }
+
+  .profile-avatar {
+    width: 90px;
+    height: 90px;
+  }
+
+  .profile-name {
+    font-size: 1.2rem;
+  }
+
+  .edit-form input {
+    font-size: 0.95rem;
+    padding: 8px;
+  }
+
+  .btn,
+  .btn-add,
+  .btn-edit {
+    font-size: 0.9rem;
+    padding: 8px 14px;
+  }
+
+  .dashboard-DA {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+/* Very small screens (<= 400px) */
+@media (max-width: 400px) {
+  .profile-avatar {
+    width: 75px;
+    height: 75px;
+  }
+
+  .page-title {
+    font-size: 1.2rem;
+  }
+
+  .stat-card p {
+    font-size: 20px;
+  }
+
+  .stat-card h3 {
+    font-size: 0.95rem;
+  }
+} 
