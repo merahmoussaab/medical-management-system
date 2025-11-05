@@ -108,6 +108,8 @@ function App() {
         <Route path="/super-admin/edit-profile" element={<EditProfile />} />
         <Route path="/super-admin/add-doctor" element={<AddDoctor />} />
         <Route path="/super-admin/add-assistant" element={<AddAssistant />} />
+        
+
 
         <Route path="/assistant/login" element={<AssistantLogin />} />
         <Route path="/assistant/dashboard" element={<AssistantDashboard />} />

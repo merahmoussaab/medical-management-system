@@ -4,10 +4,11 @@ import { HashLink } from 'react-router-hash-link';
 import logo from "./assets/image.png";
 import "./Home.css";
 
+
 function Home() {
   return (
     <>
-
+    
     <section className="top">
       <div id="navtop">
         <div id="left">

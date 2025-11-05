@@ -5,9 +5,11 @@ import Navbar from "../components/navbar";
 import "../SuperAdmin/superadmin.css";
 import { FaTrash, FaEdit, FaStar } from "react-icons/fa";
 
-function ManageDoctors() {
-  const navigate = useNavigate();
 
+function ManageDoctors() {
+  
+  const navigate = useNavigate();
+  
   const doctors = [
     { id: 1, name: "Dr. Emily Carter", specialty: "Cardiology", contact: "123-456-789"},
     { id: 2, name: "Dr. Ahmed Nour", specialty: "Neurology", contact: "987-654-321"},
