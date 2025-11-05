@@ -1,4 +1,3 @@
-
 # 🏥 Medical Management System
 
 **Home Page** allows you to log in as a  
@@ -164,10 +163,27 @@ Once logged in, you will have access to:
 - Rezzoug Walid → Patient
 ---
 
+## 🧠 Login Page Information
+
+When logging in, the system automatically detects the user’s role based on the **beginning of their email address**:
+
+| Email Starts With | Redirected Role |
+|--------------------|-----------------|
+| `superad` | 🧑‍💼 **Super Admin** |
+| `superdoc` | 👨‍⚕️ **Super Doctor** |
+| `doc` | 👨‍⚕️ **Doctor** |
+| `assist` | 💼 **Assistant** |
+| *(any other prefix)* | 🧍‍♂️ **Patient** |
+
+> 💡 **Example:**  
+> - `superad123@gmail.com` → Super Admin  
+> - `doc.john@example.com` → Doctor  
+> - `user@gmail.com` → Patient
+
+
 
 ## Mind map to summarize the system's user roles and functionalities :
 [![Mind Map](https://github.com/ESSTSup/team1.3/blob/main/Mind%20Map.png?raw=true)](https://www.figma.com/board/fEN7L5nK8X1GWaAY25J5wG/WEB-project?node-id=0-1&p=f&t=YTxoehJBy1Vi1L9H-0)
 
 [View the Mind Map on Figma](https://www.figma.com/board/fEN7L5nK8X1GWaAY25J5wG/WEB-project?node-id=0-1&p=f&t=YTxoehJBy1Vi1L9H-0)
 > *(Zoom in and explore every detail of the system architecture.)*
-=======
