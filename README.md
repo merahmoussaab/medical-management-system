@@ -180,7 +180,16 @@ When logging in, the system automatically detects the user’s role based on the
 > - `doc.john@example.com` → Doctor  
 > - `user@gmail.com` → Patient
 
+## 🛠 How to Run
 
+```bash
+git clone https://github.com/ESSTSup/team1.3.git
+cd medicalapp
+npm install
+npm install react-chartjs-2
+npm install react-router-dom
+npm run dev
+```
 
 ## Mind map to summarize the system's user roles and functionalities :
 [![Mind Map](https://github.com/ESSTSup/team1.3/blob/main/Mind%20Map.png?raw=true)](https://www.figma.com/board/fEN7L5nK8X1GWaAY25J5wG/WEB-project?node-id=0-1&p=f&t=YTxoehJBy1Vi1L9H-0)
