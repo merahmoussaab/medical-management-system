@@ -149,3 +149,84 @@
   flex-direction: row;
   gap: 10px;
 }
+
+.btn-icon {
+  pointer-events: auto;
+  overflow: visible;
+}
+
+@media (max-width: 992px) {
+  .dashtop {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  #add {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .search-input {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard {
+    padding: 10px;
+  }
+
+  #title {
+    font-size: 1.3rem;
+    text-align: center;
+  }
+
+  .patienttable {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+    border-radius: 8px;
+  }
+
+  .patienttable th,
+  .patienttable td {
+    padding: 10px;
+    font-size: 0.9rem;
+  }
+
+  #actions {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #app,
+  #more,
+  #modify,
+  #delete {
+    font-size: 0.9rem;
+    padding: 6px 10px;
+  }
+
+  #add {
+    font-size: 0.95rem;
+    padding: 10px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  #title {
+    font-size: 1.1rem;
+  }
+
+  .patienttable th,
+  .patienttable td {
+    font-size: 0.85rem;
+    padding: 8px;
+  }
+
+  #actions {
+    flex-direction: column;
+    gap: 6px;
+  }
+}

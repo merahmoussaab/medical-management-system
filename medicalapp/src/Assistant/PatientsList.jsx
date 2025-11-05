@@ -10,10 +10,6 @@ function patientsList() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Generate logical patient ID: PT-YYYY-NNNN format
-  // PT = Patient prefix
-  // YYYY = Year of registration
-  // NNNN = Sequential number within that year (starting from 0001)
   const generatePatientId = (year, sequence) => {
     return `PT-${year}-${String(sequence).padStart(4, '0')}`;
   };

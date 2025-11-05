@@ -10,11 +10,12 @@ import Profile from "./SuperAdmin/Profile";
 import EditProfile from "./SuperAdmin/EditProfile";
 import AddDoctor from "./SuperAdmin/AddDoctor";
 import AddAssistant from "./SuperAdmin/AddAssistant";
-
 import Homepage from "./Home";
-import HomeSignup from "./Access/Signup"
-import HomeLogin from "./Access/Login"
-import Login from "./Doctor/login";
+import HomeSignup from "./Access/Signup";
+import HomeLogin from "./Access/Login";
+import Resetpass from "./Access/Resetpass";
+import Verifyemail from "./Access/Verifyemail";
+import Verifycode from "./Access/Verifycode";
 import DoctorDashboard from "./Doctor/Dashboard";
 
 import DoctorMedicalRecord from "./Doctor/Medicalrecord";
@@ -28,8 +29,10 @@ import Consultation from "./Doctor/Consultations";
 import AddConsultation from "./Doctor/Addconsultation";
 import ProfileD from "./Doctor/profile";
 import Editprofile from "./Doctor/editprofile";
-
-import AssistantLogin from "./Assistant/login";
+import AppointmentcalendarD from "./Doctor/Appointmentcalendar";
+import ViewConsultation from "./Doctor/Viewconsultation";
+import ModifyAppointment from "./Doctor/Modifyappointment";
+import ViewAppointment from "./Doctor/Viewappointment";
 import AssistantDashboard from "./Assistant/Dashboard";
 import PatientsList from "./Assistant/PatientsList";
 import AddPatient from "./Assistant/AddPatient";
@@ -37,28 +40,42 @@ import EditPatient from "./Assistant/EditPatient";
 import PatientMedicalRecord from "./Assistant/PatientMedicalRecord";
 import AddAppointment from "./Assistant/AddAppointment";
 import AppointmentCalendar from "./Assistant/AppointmentCalendar";
-import assistantpatientsList from "./Assistant/PatientsList";
 import EditAppointment from "./Assistant/EditAppointment";
 import AppointmentInfo from "./Assistant/AppointmentInfo";
 import SDoctorDashboard from "./SuperDoctor/Dashboard";
-import SDoctorLogin from "./SuperDoctor/Getaccess/Login";
-import SDoctorManageDoctors from "./SuperDoctor/ManageDoctors"
-import SDoctorEditDoctors from "./SuperDoctor/EditDoctor"
-import SDoctorManageAssistants from "./SuperDoctor/ManageAssistants"
-import SDoctorEditAssistants from "./SuperDoctor/EditAssistant"
-import SDoctorManagepatients from "./SuperDoctor/Managepatients"
-import SDoctorAppointment from "./SuperDoctor/Appointment"
-import SDoctorAddappointment from "./SuperDoctor/Addappointment"
-import SDoctorConsultations from "./SuperDoctor/Consultations"
-import SDoctorAddConsultation from "./SuperDoctor/Addconsultation"
-import SDoctorMedicalrecord from "./SuperDoctor/Medicalrecord"
-import SDoctorModifypatient from "./SuperDoctor/Modifypatient"
-import SDoctorAddpatient from "./SuperDoctor/Addpatient"
-import SDoctorAvailability from "./SuperDoctor/availability"
+import SDoctorManageDoctors from "./SuperDoctor/ManageDoctors";
+import SDoctorEditDoctors from "./SuperDoctor/EditDoctor";
+import SDoctorManageAssistants from "./SuperDoctor/ManageAssistants";
+import SDoctorEditAssistants from "./SuperDoctor/EditAssistant";
+import SDoctorManagepatients from "./SuperDoctor/Managepatients";
+import SDoctorAppointment from "./SuperDoctor/Appointment";
+import SDoctorAddappointment from "./SuperDoctor/Addappointment";
+import SDoctorConsultations from "./SuperDoctor/Consultations";
+import SDoctorAddConsultation from "./SuperDoctor/Addconsultation";
+import SDoctorMedicalrecord from "./SuperDoctor/Medicalrecord";
+import SDoctorModifypatient from "./SuperDoctor/Modifypatient";
+import SDoctorAddpatient from "./SuperDoctor/Addpatient";
+import SDoctorAvailability from "./SuperDoctor/availability";
+import SDoctorAddDoctor from "./SuperDoctor/AddDoctor";
+import SDoctorAddAssistant from "./SuperDoctor/AddAssistant"
 import ProfileSD from "./SuperDoctor/profile";
 import EditProfileSD from "./SuperDoctor/Editprofile";
-import profile from "./Doctor/profile";
+import AppointmentcalendarSD from "./SuperDoctor/Appointmentcalendar";
+import ViewConsultationSD from "./SuperDoctor/Viewconsultation";
+import ModifyAppointmentSD from "./SuperDoctor/Modifyappointment";
+import ViewAppointmentSD from "./SuperDoctor/Viewappointment";
 
+
+import Appointement from "./Patient/Appointement";
+import ConsultationPatient from "./Patient/Consultation";
+import ViewConsultationPatient from "./Patient/Viewconsultation";
+import ContactAssistant from "./Patient/ContactAssistant";
+import Medicalrecord from "./Patient/Medicalrecord";
+import PatientDashboard from "./Patient/Dashboard";
+import Addappointement from "./Patient/Addappointement";
+
+
+import PatientFeedback from "./Patient/Feedback";
 
 function Home() {
   const navigate = useNavigate();
@@ -86,7 +103,9 @@ function App() {
         <Route path="/" element={<Homepage />} />
         <Route path="/Access/Signup" element={<HomeSignup />} />
         <Route path="/Access/Login" element={<HomeLogin />} />
-        <Route path="/Doctor/login" element={<Login />} />
+        <Route path="/Access/Resetpass" element={<Resetpass />} />
+        <Route path="/Access/Verifyemail" element={<Verifyemail />} />
+        <Route path="/Access/Verifycode" element={<Verifycode />} />
         <Route path="/Doctor/Dashboard" element={<DoctorDashboard />} />
         <Route path="/Doctor/availability" element={<Availability />} />
         <Route path="/Doctor/Medicalrecord" element={<DoctorMedicalRecord />} />
@@ -99,6 +118,10 @@ function App() {
         <Route path="/Doctor/Addconsultation" element={<AddConsultation />} />
         <Route path="/Doctor/profile" element={<ProfileD />} />
         <Route path="/Doctor/edit-profile" element={<Editprofile />} />
+        <Route path="/Doctor/Appointmentcalendar" element={<AppointmentcalendarD />} />
+        <Route path="/Doctor/Viewconsultation/:id" element={<ViewConsultation />} />
+        <Route path="/Doctor/Modifyappointment" element={<ModifyAppointment />} />
+        <Route path="/Doctor/Viewappointment/:id" element={<ViewAppointment />} />
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />
         <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />
@@ -108,10 +131,7 @@ function App() {
         <Route path="/super-admin/edit-profile" element={<EditProfile />} />
         <Route path="/super-admin/add-doctor" element={<AddDoctor />} />
         <Route path="/super-admin/add-assistant" element={<AddAssistant />} />
-        
 
-
-        <Route path="/assistant/login" element={<AssistantLogin />} />
         <Route path="/assistant/dashboard" element={<AssistantDashboard />} />
         <Route path="/assistant/patients" element={<PatientsList />} />
         <Route path="/assistant/patients/add" element={<AddPatient />} />
@@ -123,7 +143,6 @@ function App() {
         <Route path="/assistant/appointments/:id/view" element={<AppointmentInfo />} />
         <Route path="/Assistant/PatientsList" element={<assistantpatientsList />} />
         <Route path="/SuperDoctor/Dashboard" element={<SDoctorDashboard />} />
-        <Route path="/SuperDoctor/Getaccess/Login" element={<SDoctorLogin />} />
         <Route path="/SuperDoctor/ManageDoctors" element={<SDoctorManageDoctors/>}/>
         <Route path="/SuperDoctor/EditDoctor" element={<SDoctorEditDoctors/>}/>
         <Route path="/SuperDoctor/ManageAssistants" element={<SDoctorManageAssistants/>}/>
@@ -138,7 +157,27 @@ function App() {
         <Route path="/SuperDoctor/Addpatient" element={<SDoctorAddpatient/>}/>
         <Route path="/SuperDoctor/availability" element={<SDoctorAvailability/>}/>
         <Route path="/SuperDoctor/profile" element={<ProfileSD/>}/>
+
         <Route path="/SuperDoctor/edit-profile" element={<EditProfileSD/>}/>
+        <Route path="/SuperDoctor/Appointmentcalendar" element={<AppointmentcalendarSD/>}/>
+        <Route path="/SuperDoctor/Viewconsultation/:id" element={<ViewConsultationSD/>}/>
+        <Route path="/SuperDoctor/Editprofile" element={<EditProfileSD/>}/>
+        <Route path="/SuperDoctor/AddDoctor" element={<SDoctorAddDoctor/>}/>
+        <Route path="/SuperDoctor/AddAssistant" element={<SDoctorAddAssistant/>}/>
+        <Route path="/SuperDoctor/Modifyappointment" element={<ModifyAppointmentSD/>}/>
+        <Route path="/SuperDoctor/Viewappointment/:id" element={<ViewAppointmentSD/>}/>
+
+
+
+        <Route path="/Patient/Appointement" element={<Appointement />} />
+        <Route path="/Patient/Consultation" element={<ConsultationPatient />} />
+        <Route path="/Patient/Viewconsultation/:id" element={<ViewConsultationPatient />} />
+        <Route path="/Patient/ContactAssistant" element={<ContactAssistant />} />
+        <Route path="/Patient/Medicalrecord" element={<Medicalrecord />} />
+        <Route path="/Patient/Dashboard" element={<PatientDashboard />} />
+        <Route path="/Patient/Addappointement" element={<Addappointement />} />
+        <Route path="/Patient/Feedback" element={<PatientFeedback />} />
+
 
       </Routes>
     </Router>

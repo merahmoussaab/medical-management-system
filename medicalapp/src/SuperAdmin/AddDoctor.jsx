@@ -102,10 +102,10 @@ function AddDoctor() {
             </div>
 
             <div className="form-button">
-                        <SaveButton onClick={handleSubmit} />
-                        <HashLink to="/super-admin/manage-doctors">
-                          <BackButton />
-                        </HashLink>
+              <HashLink to="/super-admin/manage-doctors">
+                <BackButton />
+              </HashLink>
+              <SaveButton onClick={handleSubmit} />
              </div>
           </form>
         </div>

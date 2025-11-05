@@ -44,7 +44,9 @@ function Appointment() {
               <td>John Doe</td>
               <td><span id="pid">Active</span></td>
               <td id="actions">
+               <HashLink to="/SuperDoctor/Modifyappointment">
                 <button id="modify">✏️</button>
+              </HashLink>
               </td>
             </tr>
 
@@ -55,7 +57,9 @@ function Appointment() {
               <td>Jane Smith</td>
               <td><span id="pid">Completed</span></td>
               <td id="actions">
-                <button id="more">➡️</button>
+                   <HashLink to="/SuperDoctor/Viewappointment/A001">
+                  <button id="more">➡️</button>
+                </HashLink>
               </td>
             </tr>
 
@@ -66,7 +70,9 @@ function Appointment() {
               <td>Robert Johnson</td>
               <td><span id="pid">Completed</span></td>
               <td id="actions">
-                <button id="more">➡️</button>
+                <HashLink to="/SuperDoctor/Viewappointment/A002">
+                  <button id="more">➡️</button>
+                </HashLink>
               </td>
             </tr>
 
@@ -77,7 +83,9 @@ function Appointment() {
               <td>Alice Brown</td>
               <td><span id="pid">Completed</span></td>
               <td id="actions">
-                <button id="more">➡️</button>
+                  <HashLink to="/SuperDoctor/Viewappointment/A003">
+                  <button id="more">➡️</button>
+                </HashLink>
               </td>
             </tr>
           </tbody>

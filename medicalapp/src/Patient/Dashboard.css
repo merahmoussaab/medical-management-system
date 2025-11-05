@@ -1,0 +1,145 @@
+.patient-dashboard {
+  padding: 40px 60px;
+  background: linear-gradient(135deg, #f8fafc 40%, #e0f2fe);
+  min-height: 100vh;
+}
+
+.page-title {
+  font-size: 2rem;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 40px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 25px;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e2e8f0;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.card h3 {
+  color: #075985;
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+}
+
+.card p {
+  color: #334155;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.view-btn {
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.view-btn:hover {
+  background: linear-gradient(135deg, #0369a1, #0284c7);
+}
+
+.appointment-card {
+  background: linear-gradient(145deg, #e0f2fe, #ffffff);
+}
+
+.help-card {
+  background: linear-gradient(145deg, #f0f9ff, #ffffff);
+}
+
+@media (max-width: 1024px) {
+  .patient-dashboard {
+    padding: 30px 40px;
+  }
+
+  .page-title {
+    font-size: 1.8rem;
+    margin-bottom: 30px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .patient-dashboard {
+    padding: 25px 30px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .page-title {
+    font-size: 1.6rem;
+    text-align: center;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .card h3 {
+    font-size: 1.2rem;
+  }
+
+  .card p {
+    font-size: 0.95rem;
+  }
+
+  .view-btn {
+    width: 100%;
+    padding: 10px;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .patient-dashboard {
+    padding: 20px;
+  }
+
+  .page-title {
+    font-size: 1.4rem;
+    margin-bottom: 25px;
+  }
+
+  .card {
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .card h3 {
+    font-size: 1.1rem;
+  }
+
+  .card p {
+    font-size: 0.9rem;
+  }
+
+  .view-btn {
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
+}

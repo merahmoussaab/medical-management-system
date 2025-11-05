@@ -34,4 +34,10 @@ export const SaveButton = ({ text = "Save Changes", onClick, type = "button" }) 
   </button>
 );
 
+export const EditButton = ({ text = "Edit", onClick, type = "button" }) => (
+  <button className="btn btn-edit" type={type} onClick={onClick}>
+    {text}
+  </button>
+);
+
 

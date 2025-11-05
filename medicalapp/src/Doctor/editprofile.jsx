@@ -120,10 +120,12 @@ function Editprofile() {
               </div>
             </div>
 
-            <SaveButton onClick={handleSubmit} />
-            <HashLink to="/Doctor/profile">
-              <BackButton />
-            </HashLink>
+            <div id="confirm">
+              <HashLink to="/Doctor/profile">
+                <BackButton />
+              </HashLink>
+              <SaveButton onClick={handleSubmit} />
+            </div>
           </form>
         </div>
       </div>

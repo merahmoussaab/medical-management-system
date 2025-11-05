@@ -2,7 +2,7 @@ import React from 'react';
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { HashLink } from 'react-router-hash-link';
-import { FaTrash, FaEdit } from "react-icons/fa";
+import { FaTrash, FaEdit , FaPlus } from "react-icons/fa";
 import { FaCalendarAlt, FaStethoscope, FaEye } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import "../Doctor/managepatients.css";
@@ -18,14 +18,14 @@ function ManagePatient() {
 
   return (
     <Layout role="superdoctor">
-      <Navbar title="Super Doctor Dashboard" username="Dr. Mohamed" />
+      <Navbar title="Patients Management" username="Dr. Mohamed" />
 
       <div className="dashboard">
         <div className="dashtop">
           <h2 id="title">Patients List</h2>
           <div className="add-section-right">
             <HashLink to="/SuperDoctor/Addpatient">
-              <button id="add">➕ Add New Patient</button>
+              <button id="add"><FaPlus /> Add New Patient</button>
             </HashLink>
           </div>
         </div>
@@ -59,23 +59,23 @@ function ManagePatient() {
               <td id="actions">
 
                 <button id="app" className="btn-icon" onClick={() => navigate("/SuperDoctor/Appointment")}>
-                  <FaCalendarAlt /> 
+                  <FaCalendarAlt title='Appointment calendar' /> 
                 </button>
 
                 <button id="consult" className="btn-icon" onClick={() => navigate("/SuperDoctor/Consultations")}>
-                  <FaStethoscope />
+                  <FaStethoscope title='Consultation' />
                 </button>
 
                 <button id="more" className="btn-icon" onClick={() => navigate("/SuperDoctor/Medicalrecord")}>
-                  <FaEye />
+                  <FaEye title='Medical record' />
                 </button>
 
                 <button className="edit-btn" onClick={() => navigate("/SuperDoctor/Modifypatient")} >
-                  <FaEdit />
+                  <FaEdit title='Modify patient' />
                 </button>
           
                 <button className="delete-btn" onClick={() => handleDelete()}>
-                  <FaTrash />
+                  <FaTrash title='Delete patient' />
                 </button>
               </td>
             </tr>
@@ -89,23 +89,23 @@ function ManagePatient() {
               <td id="actions">
 
                 <button id="app" className="btn-icon" onClick={() => navigate("/SuperDoctor/Appointment")}>
-                  <FaCalendarAlt /> 
+                  <FaCalendarAlt title='Appointment calendar' /> 
                 </button>
 
                 <button id="consult" className="btn-icon" onClick={() => navigate("/SuperDoctor/Consultations")}>
-                  <FaStethoscope />
+                  <FaStethoscope title='Consultation' />
                 </button>
 
                 <button id="more" className="btn-icon" onClick={() => navigate("/SuperDoctor/Medicalrecord")}>
-                  <FaEye />
+                  <FaEye title='Medical record' />
                 </button>
 
                 <button className="edit-btn" onClick={() => navigate("/SuperDoctor/Modifypatient")} >
-                  <FaEdit />
+                  <FaEdit title='Modify patient' />
                 </button>
           
                 <button className="delete-btn" onClick={() => handleDelete()}>
-                  <FaTrash />
+                  <FaTrash title='Delete patient' />
                 </button>
               </td>
             </tr>
@@ -119,23 +119,23 @@ function ManagePatient() {
               <td id="actions">
 
                 <button id="app" className="btn-icon" onClick={() => navigate("/SuperDoctor/Appointment")}>
-                  <FaCalendarAlt /> 
+                  <FaCalendarAlt title='Appointment calendar' /> 
                 </button>
 
                 <button id="consult" className="btn-icon" onClick={() => navigate("/SuperDoctor/Consultations")}>
-                  <FaStethoscope />
+                  <FaStethoscope title='Consultation' />
                 </button>
 
                 <button id="more" className="btn-icon" onClick={() => navigate("/SuperDoctor/Medicalrecord")}>
-                  <FaEye />
+                  <FaEye title='Medical record' />
                 </button>
 
                 <button className="edit-btn" onClick={() => navigate("/SuperDoctor/Modifypatient")} >
-                  <FaEdit />
+                  <FaEdit title='Modify patient' />
                 </button>
           
                 <button className="delete-btn" onClick={() => handleDelete()}>
-                  <FaTrash />
+                  <FaTrash title='Delete patient' />
                 </button>
               </td>
             </tr>

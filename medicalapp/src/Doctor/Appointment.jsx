@@ -11,17 +11,12 @@ function Appointment() {
       <Navbar title="Doctor Dashboard" username="Dr. Rayan" />
 
       <div className="dashboard">
-
         <div className="dashtop">
           <h2 id="title">Appointments</h2>
         </div>
 
         <div className="search">
-          <input
-            type="text"
-            placeholder="Search ..."
-            className="search-input"
-          />
+          <input type="text" placeholder="Search ..." className="search-input" />
         </div>
 
         <table className="patienttable">
@@ -37,6 +32,7 @@ function Appointment() {
           </thead>
 
           <tbody>
+       
             <tr id="row">
               <td>Current Appointment</td>
               <td>2025-11-01</td>
@@ -44,10 +40,13 @@ function Appointment() {
               <td>John Doe</td>
               <td><span id="pid">Active</span></td>
               <td id="actions">
-                <button id="modify">✏️</button>
+                <HashLink to="/Doctor/Modifyappointment">
+                  <button id="modify">✏️</button>
+                </HashLink>
               </td>
             </tr>
 
+           
             <tr>
               <td>Past Appointment</td>
               <td>2025-10-28</td>
@@ -55,10 +54,13 @@ function Appointment() {
               <td>Jane Smith</td>
               <td><span id="pid">Completed</span></td>
               <td id="actions">
-                <button id="more">➡️</button>
+                <HashLink to="/Doctor/Viewappointment/A001">
+                  <button id="more">➡️</button>
+                </HashLink>
               </td>
             </tr>
 
+         
             <tr>
               <td>Past Appointment</td>
               <td>2025-10-20</td>
@@ -66,10 +68,13 @@ function Appointment() {
               <td>Robert Johnson</td>
               <td><span id="pid">Completed</span></td>
               <td id="actions">
-                <button id="more">➡️</button>
+                <HashLink to="/Doctor/Viewappointment/A002">
+                  <button id="more">➡️</button>
+                </HashLink>
               </td>
             </tr>
 
+            
             <tr>
               <td>Past Appointment</td>
               <td>2025-10-12</td>
@@ -77,7 +82,9 @@ function Appointment() {
               <td>Alice Brown</td>
               <td><span id="pid">Completed</span></td>
               <td id="actions">
-                <button id="more">➡️</button>
+                <HashLink to="/Doctor/Viewappointment/A003">
+                  <button id="more">➡️</button>
+                </HashLink>
               </td>
             </tr>
           </tbody>
@@ -87,11 +94,10 @@ function Appointment() {
           <HashLink to="/Doctor/Managepatients">
             <BackButton />
           </HashLink>
-            <HashLink to="/Doctor/Addappointment">
-          <button id="add">Add Appointment ➕</button>
-            </HashLink>
+          <HashLink to="/Doctor/Addappointment">
+            <button id="add">Add Appointment ➕</button>
+          </HashLink>
         </div>
-
       </div>
     </Layout>
   );

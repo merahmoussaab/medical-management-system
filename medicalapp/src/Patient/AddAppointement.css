@@ -1,0 +1,168 @@
+.patient-layout {
+  display: flex;
+  height: 100vh;
+  background-color: #f8fafc;
+}
+
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 60px 40px 40px;
+  color: #000;
+  position: relative;
+  z-index: 1;
+}
+
+.appointment-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px 60px;
+  background: #f8fafc;
+  border-radius: 12px;
+  font-family: "Poppins", sans-serif;
+}
+
+.page-title {
+  font-size: 2rem;
+  font-weight: 600;
+  color: #1e293b;
+  text-align: left;
+  padding-bottom: 10px;
+  position: relative;
+}
+
+.page-title::after {
+  content: "";
+  width: 60px;
+  height: 4px;
+  background: linear-gradient(90deg, #3b82f6, #06b6d4);
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 2px;
+}
+
+.page-subtitle {
+  color: #475569;
+  font-size: 1rem;
+  margin: 20px 0 20px 60px;
+  padding-left: 10px;
+}
+
+.appointment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: #2c3e50;
+  font-size: 0.95rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid #c5cbd3;
+  font-size: 1rem;
+  outline: none;
+  background-color: #ffffff;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 6px rgba(59, 130, 246, 0.15);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.button-group {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.submit-btn,
+.cancel-btn {
+  flex: 1;
+  max-width: 200px;
+  padding: 12px 0;
+  border: none;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+.submit-btn {
+  background: linear-gradient(135deg, #3b82f6, #06b6d4);
+  color: white;
+}
+
+.submit-btn:hover {
+  transform: scale(1.05);
+  background: linear-gradient(135deg, #2563eb, #0891b2);
+}
+
+.cancel-btn {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.cancel-btn:hover {
+  transform: scale(1.05);
+  background: #cbd5e1;
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    padding: 50px 20px 20px;
+  }
+
+  .appointment-container {
+    padding: 30px 20px;
+  }
+
+  .page-title {
+    font-size: 1.75rem;
+  }
+
+  .button-group {
+    flex-direction: column;
+  }
+
+  .submit-btn,
+  .cancel-btn {
+    width: 100%;
+    max-width: none;
+  }
+
+  .page-title::after {
+    left: 50%;
+  }
+}
+
+input,
+select,
+textarea,
+button {
+  transition: all 0.25s ease-in-out;
+}

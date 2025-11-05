@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
+import { BackButton ,SaveButton } from "../components/buttons";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 
@@ -54,8 +55,8 @@ function ModifyPatient (){
               </div>
 
               <div id="btn">
-                <HashLink to="/SuperDoctor/Managepatients"><button type="button" className="cancel-btn">Cancel</button></HashLink>
-                <button type="submit" className="save-btn">💾 Save</button>
+                <HashLink to="/SuperDoctor/Managepatients"><BackButton /></HashLink>
+                <SaveButton />
                 
               </div>
             </form>

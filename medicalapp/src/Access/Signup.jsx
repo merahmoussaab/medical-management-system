@@ -1,18 +1,28 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
-import { BackButton} from "../components/buttons";
-import "../Doctor/modifypatient.css";
-import "../main"
+import { BackButton } from "../components/buttons";
+import "./login.css";
 
 function Signup() {
-  
+  const navigate = useNavigate();
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    alert("Account created successfully!");
+    navigate("#");
+  };
+
   return (
-
     <div className="modify-container">
-      <div className="main">
-        <h2 id="modifytitle">Sign up</h2>
+      <div className="main ">
+       
+        <h2 id="modifytitle">Create Your Account</h2>
+        <p className="txt">
+          Join our medical community and access your dashboard instantly.
+        </p>
 
-        <form id="modifyform">
+        <form id="modifyform" onSubmit={handleSubmit}>
           <div id="grp">
             <label>First Name *</label>
             <input type="text" placeholder="Enter first name" required />
@@ -49,17 +59,23 @@ function Signup() {
           </div>
 
           <div id="btn">
-            <HashLink to="/"><BackButton /></HashLink>
-            <HashLink to="#">
-              <button type="submit" className="save-btn">
-                  Sign up
-              </button>
+            <HashLink to="/">
+              <BackButton />
             </HashLink>
+            <button type="submit" className="save-btn">
+              Sign up
+            </button>
           </div>
         </form>
+
+        <p className="signup-footer"> 
+          Already have an account?{" "}
+          <HashLink to="/Access/Login" className="link">
+            Login here
+          </HashLink>
+        </p>
       </div>
     </div>
-
   );
 }
 
