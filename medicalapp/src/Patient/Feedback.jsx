@@ -7,27 +7,87 @@ import "../main.css";
 import "../Doctor/managepatients.css";
 import "./feedback.css";
 
+
+const criteriaLabels = [
+  "Cost / Fees",
+  "Experience",
+  "Equipment",
+  "Reception",
+  "Punctuality",
+  "Hygiene",
+  "Competence",
+];
+
+function StarRating({ value = 0, max = 5, onChange, name, index }) {
+  const stars = [];
+  for (let i = 1; i <= max; i++) {
+    const filled = i <= value;
+    stars.push(
+      <button
+        key={i}
+        type="button"
+        aria-label={`${name || "rating"}-${index ?? ""}-star-${i}`}
+        onClick={() => onChange && onChange(i)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") onChange && onChange(i);
+        }}
+        style={{
+          cursor: "pointer",
+          background: "transparent",
+          border: "none",
+          padding: "2px 4px",
+          fontSize: "22px",
+          lineHeight: 1,
+        }}
+      >
+        <span
+          style={{
+            color: filled ? "#f5b301" : "#cfcfcf",
+            fontSize: "22px",
+          }}
+        >
+          {filled ? "★" : "☆"}
+        </span>
+      </button>
+    );
+  }
+  return <div className="star-rating">{stars}</div>;
+}
+
 function Feedback() {
   const [form, setForm] = useState({
     doctor: "",
     speciality: "",
+    criteria: Array(criteriaLabels.length).fill(3),
     satisfaction: 5,
     recommend: 5,
     comments: "",
   });
 
-  const handleChange = (e) => {
+  const handleInputChange = (e) => {
     const { name, value, type } = e.target;
     setForm((prev) => ({
       ...prev,
-      [name]: type === "range" ? Number(value) : value,
+      [name]: type === "number" ? Number(value) : value,
     }));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    alert("Thank you! Your feedback has been submitted.");
+  const handleStarChange = (field, val, idx = null) => {
+    if (field === "criteria") {
+      setForm((prev) => {
+        const newCriteria = [...prev.criteria];
+        newCriteria[idx] = val;
+        return { ...prev, criteria: newCriteria };
+      });
+    } else {
+      setForm((prev) => ({ ...prev, [field]: val }));
+    }
   };
+
+ const handleSubmit = (e) => {
+  e.preventDefault();
+  alert("Thank you! Your feedback has been submitted.");
+};
 
   return (
     <Layout role="patient">
@@ -37,63 +97,30 @@ function Feedback() {
         <form className="feedback-form" onSubmit={handleSubmit}>
           <div className="form-group">
             <label>Select Your Doctor:</label>
-            <select
-              name="doctor"
-              value={form.doctor}
-              onChange={handleChange}
-              required
-            >
+            <select name="doctor" value={form.doctor} onChange={handleInputChange} required>
               <option value="">-- Choose Doctor --</option>
-              <option value="Dr. Ahmed">Dr. Ahmed</option>
-              <option value="Dr. Yasmine">Dr. Yasmine</option>
-              <option value="Dr. Walid">Dr. Walid</option>
+              <option value="Dr. Ahmed">Dr. Ahmed / Cardiology</option>
+              <option value="Dr. Yasmine">Dr. Yasmine / ORL</option>
+              <option value="Dr. Walid">Dr. Walid / Dentist</option>
             </select>
-          </div>
-
-          <div className="form-group">
-            <label>Doctor Speciality:</label>
-            <input
-              type="text"
-              name="speciality"
-              placeholder="Ex: Cardiologist, Dentist..."
-              value={form.speciality}
-              onChange={handleChange}
-            />
           </div>
 
           <h3 className="section-title">Criteria of Choice</h3>
           <div className="criteria-grid">
-            {[
-              "Cost / Fees",
-              "Distance / Location",
-              "Experience",
-              "Patients’ Opinions",
-              "Equipment",
-              "Reception",
-              "Punctuality",
-              "Hygiene",
-              "Competence",
-            ].map((label, index) => (
+            {criteriaLabels.map((label, index) => (
               <div key={index} className="criteria-item">
                 <label>{label}</label>
-                <input
-                  type="range"
-                  min="1"
-                  max="5"
-                  name={`criteria-${index}`}
-                  value={form[`criteria-${index}`] || 3}
-                  onChange={handleChange}
+                <StarRating
+                  value={form.criteria[index]}
+                  max={5}
+                  name="criteria"
+                  index={index}
+                  onChange={(val) => handleStarChange("criteria", val, index)}
                 />
               </div>
             ))}
           </div>
-
-          <h3 className="section-title">Search Preferences</h3>
-          <div className="form-group">
-            <label>Speciality Searched:</label>
-            <input type="text" placeholder="Ex: General Practitioner..." />
-          </div>
-
+          
           <div className="form-group">
             <label>Availability:</label>
             <select>
@@ -107,25 +134,21 @@ function Feedback() {
           <h3 className="section-title">Overall Experience</h3>
           <div className="form-group">
             <label>Overall Satisfaction:</label>
-            <input
-              type="range"
-              min="1"
-              max="10"
-              name="satisfaction"
+            <StarRating
               value={form.satisfaction}
-              onChange={handleChange}
+              max={5}
+              name="satisfaction"
+              onChange={(val) => handleStarChange("satisfaction", val)}
             />
           </div>
 
           <div className="form-group">
             <label>Would you recommend this doctor?</label>
-            <input
-              type="range"
-              min="1"
-              max="10"
-              name="recommend"
+            <StarRating
               value={form.recommend}
-              onChange={handleChange}
+              max={5}
+              name="recommend"
+              onChange={(val) => handleStarChange("recommend", val)}
             />
           </div>
 
@@ -136,7 +159,7 @@ function Feedback() {
               placeholder="Write your feedback or suggestions..."
               name="comments"
               value={form.comments}
-              onChange={handleChange}
+              onChange={handleInputChange}
             ></textarea>
           </div>
 
@@ -144,7 +167,7 @@ function Feedback() {
             <HashLink to="/Patient/Dashboard">
               <BackButton />
             </HashLink>
-            <SaveButton />
+            <SaveButton type="submit" />
           </div>
         </form>
       </div>
