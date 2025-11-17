@@ -9,8 +9,21 @@ function Signup() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    const form = e.target;
+    const Firstname = form.firstname.value.trim();
+    const Lastname = form.lastname.value.trim();
+    const Email = form.email.value.trim();
+    const PhoneNumber = form.phonenumber.value.trim();
+    const Birthdate = form.birthdate.value.trim();
+    const Password = form.password.value.trim();
+
+   if(!Firstname || !Lastname || !Email || !PhoneNumber || !Birthdate || !Password) {
+      alert("Please fill in all required fields.");
+      return;
+    }
     alert("Account created successfully!");
-    navigate("#");
+    navigate("/Patient/Dashboard");
   };
 
   return (
@@ -25,41 +38,41 @@ function Signup() {
         <form id="modifyform" onSubmit={handleSubmit}>
           <div id="grp">
             <label>First Name *</label>
-            <input type="text" placeholder="Enter first name" required />
+            <input type="text" name="firstname" placeholder="Enter first name" required />
           </div>
 
           <div id="grp">
             <label>Last Name *</label>
-            <input type="text" placeholder="Enter last name" required />
+            <input type="text" name="lastname" placeholder="Enter last name" required />
           </div>
 
           <div id="grp">
             <label>Email *</label>
-            <input type="email" placeholder="Enter email address" required />
+            <input type="email" name="email" placeholder="Enter email address" required />
           </div>
 
           <div id="grp">
             <label>Phone Number *</label>
-            <input type="tel" placeholder="Enter phone number" required />
+            <input type="tel" name="phonenumber" placeholder="Enter phone number" required />
           </div>
 
           <div id="grp">
             <label>Address</label>
-            <input type="text" placeholder="Enter address (optional)" />
+            <input type="text" name="address" placeholder="Enter address (optional)" />
           </div>
 
           <div id="grp">
             <label>Birthdate *</label>
-            <input type="date" required />
+            <input type="date" name="birthdate" required />
           </div>
 
           <div id="grp">
             <label>Password *</label>
-            <input type="password" placeholder="Create password" required />
+            <input type="password" name="password" placeholder="Create password" required />
           </div>
 
           <div id="btn">
-            <HashLink to="/">
+            <HashLink to="/"> 
               <BackButton />
             </HashLink>
             <button type="submit" className="save-btn">
