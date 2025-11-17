@@ -8,7 +8,6 @@ import "./Consultation.css";
 function ConsultationPatient() {
   const navigate = useNavigate();
 
-  
   const consultations = [
     {
       id: "C101",
@@ -16,6 +15,8 @@ function ConsultationPatient() {
       diagnosis: "Allergic Rhinitis",
       prescription: "Cetirizine 10mg",
       notes: "Follow-up in 2 weeks",
+      doctorId: "D101",
+      doctorName: "Dr. Alice Smith",
     },
     {
       id: "C099",
@@ -23,6 +24,8 @@ function ConsultationPatient() {
       diagnosis: "Sore Throat",
       prescription: "Amoxicillin",
       notes: "Condition improved",
+      doctorId: "D102",
+      doctorName: "Dr. Bob Johnson",
     },
     {
       id: "C098",
@@ -30,6 +33,8 @@ function ConsultationPatient() {
       diagnosis: "Fever and Cough",
       prescription: "Paracetamol",
       notes: "Rest and hydration",
+      doctorId: "D103",
+      doctorName: "Dr. Clara Lee",
     },
   ];
 
@@ -56,6 +61,7 @@ function ConsultationPatient() {
                 <th>Date</th>
                 <th>Diagnosis</th>
                 <th>Prescription</th>
+                <th>Doctor</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -67,12 +73,14 @@ function ConsultationPatient() {
                   <td>{c.date}</td>
                   <td>{c.diagnosis}</td>
                   <td>{c.prescription}</td>
+                  <td>{c.doctorName}</td>
                   <td id="actions">
+                    {/* View Consultation Details */}
                     <button
                       id="more"
                       className="btn-icon"
                       title="View Consultation Details"
-                      onClick={() => navigate(`/Patient/Viewconsultation/${c.id}`)}
+                      onClick={() => navigate(`/Patient/ViewConsultation/${c.id}`)}
                     >
                       <FaEye />
                     </button>

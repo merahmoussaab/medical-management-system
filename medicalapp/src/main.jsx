@@ -76,6 +76,7 @@ import Addappointement from "./Patient/Addappointement";
 
 
 import PatientFeedback from "./Patient/Feedback";
+import RateDoctor from "./Patient/RateDoctor";
 
 function Home() {
   const navigate = useNavigate();
@@ -177,6 +178,8 @@ function App() {
         <Route path="/Patient/Dashboard" element={<PatientDashboard />} />
         <Route path="/Patient/Addappointement" element={<Addappointement />} />
         <Route path="/Patient/Feedback" element={<PatientFeedback />} />
+        <Route path="/Patient/RateDoctor/:doctorId" element={<RateDoctor />} />   
+
 
 
       </Routes>
