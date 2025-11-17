@@ -17,6 +17,7 @@ import Resetpass from "./Access/Resetpass";
 import Verifyemail from "./Access/Verifyemail";
 import Verifycode from "./Access/Verifycode";
 import DoctorDashboard from "./Doctor/Dashboard";
+
 import DoctorMedicalRecord from "./Doctor/Medicalrecord";
 import Availability from "./Doctor/availability";
 import ManagePatients from "./Doctor/Managepatients";
@@ -130,6 +131,7 @@ function App() {
         <Route path="/super-admin/edit-profile" element={<EditProfile />} />
         <Route path="/super-admin/add-doctor" element={<AddDoctor />} />
         <Route path="/super-admin/add-assistant" element={<AddAssistant />} />
+
         <Route path="/assistant/dashboard" element={<AssistantDashboard />} />
         <Route path="/assistant/patients" element={<PatientsList />} />
         <Route path="/assistant/patients/add" element={<AddPatient />} />

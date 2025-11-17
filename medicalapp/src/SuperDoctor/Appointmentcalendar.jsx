@@ -9,10 +9,10 @@ function AppointmentcalendarSD() {
 
   const assignedDoctor = {
     id: 1,
-    name: "Dr. Mohammed",
+    name: "Dr. Mohamed",
     specialty: "pediatrics",
     phone: "123-456-789",
-    email: "mohammed.doe@hospital.com",
+    email: "mohamed.doe@hospital.com",
     image: "https://cdn-icons-png.flaticon.com/512/387/387561.png",
   };
 

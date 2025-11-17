@@ -7,10 +7,11 @@ import doc3 from "./assets/doc3.png";
 import doc4 from "./assets/doc4.png";
 import "./Home.css";
 
+
 function Home() {
   return (
     <>
-
+    
     <section className="top">
       <div id="navtop">
         <div id="left">
