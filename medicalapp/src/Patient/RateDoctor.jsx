@@ -8,7 +8,6 @@ import "../main.css";
 import "../Doctor/managepatients.css";
 import "./feedback.css";
 
-// ✅ Doctor-specific criteria
 const criteriaLabels = [
   "Experience",
   "Punctuality",
@@ -51,14 +50,17 @@ function StarRating({ value = 0, max = 5, onChange, name, index }) {
 function RateDoctor() {
   const { doctorId } = useParams();
   const navigate = useNavigate();
+  
+  // Start with empty stars
   const [form, setForm] = useState({
-    criteria: Array(criteriaLabels.length).fill(3),
-    overall: 5,
-    recommend: 5,
+    criteria: Array(criteriaLabels.length).fill(0),
+    overall: 0,
+    recommend: 0,
     comments: "",
   });
 
   useEffect(() => {
+    // Load previous rating if it exists
     const stored = JSON.parse(localStorage.getItem("doctorRatings")) || {};
     if (stored[doctorId]) setForm(stored[doctorId]);
   }, [doctorId]);
@@ -83,7 +85,7 @@ function RateDoctor() {
     }
   };
 
-  const consultationId = "C101"; 
+  const consultationId = "C101"; // example, replace with real if needed
 
   return (
     <Layout role="patient">
