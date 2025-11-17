@@ -7,7 +7,6 @@ import "../main.css";
 import "../Doctor/managepatients.css";
 import "./feedback.css";
 
-
 const criteriaLabels = [
   "Cost / Fees",
   "Experience",
@@ -56,8 +55,6 @@ function StarRating({ value = 0, max = 5, onChange, name, index }) {
 
 function Feedback() {
   const [form, setForm] = useState({
-    doctor: "",
-    speciality: "",
     criteria: Array(criteriaLabels.length).fill(3),
     satisfaction: 5,
     recommend: 5,
@@ -84,10 +81,10 @@ function Feedback() {
     }
   };
 
- const handleSubmit = (e) => {
-  e.preventDefault();
-  alert("Thank you! Your feedback has been submitted.");
-};
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    alert("Thank you! Your feedback has been submitted.");
+  };
 
   return (
     <Layout role="patient">
@@ -95,15 +92,6 @@ function Feedback() {
       <div className="dashboard-container feedback-container">
         <h2 className="page-title">Share Your Feedback</h2>
         <form className="feedback-form" onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Select Your Doctor:</label>
-            <select name="doctor" value={form.doctor} onChange={handleInputChange} required>
-              <option value="">-- Choose Doctor --</option>
-              <option value="Dr. Ahmed">Dr. Ahmed / Cardiology</option>
-              <option value="Dr. Yasmine">Dr. Yasmine / ORL</option>
-              <option value="Dr. Walid">Dr. Walid / Dentist</option>
-            </select>
-          </div>
 
           <h3 className="section-title">Criteria of Choice</h3>
           <div className="criteria-grid">
@@ -120,7 +108,7 @@ function Feedback() {
               </div>
             ))}
           </div>
-          
+
           <div className="form-group">
             <label>Availability:</label>
             <select>
@@ -132,6 +120,7 @@ function Feedback() {
           </div>
 
           <h3 className="section-title">Overall Experience</h3>
+
           <div className="form-group">
             <label>Overall Satisfaction:</label>
             <StarRating
