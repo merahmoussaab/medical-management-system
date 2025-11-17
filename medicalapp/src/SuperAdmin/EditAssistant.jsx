@@ -20,17 +20,53 @@ function EditAssistant() {
     setAssistant({ ...assistant, [name]: value });
   };
 
+  const validateEmail = (email) => {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+  };
+
+  const validatePhone = (phone) => {
+    const re = /^[0-9+\s-]{7,15}$/;
+    return re.test(phone);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (!assistant.firstName.trim()) {
+      alert("Please enter the first name.");
+      return;
+    }
+
+    if (!assistant.lastName.trim()) {
+      alert("Please enter the last name.");
+      return;
+    }
+
+    if (!assistant.email.trim() || !validateEmail(assistant.email)) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+
+    if (!assistant.phone.trim() || !validatePhone(assistant.phone)) {
+      alert("Please enter a valid phone number.");
+      return;
+    }
+
+    if (!assistant.department.trim()) {
+      alert("Please enter the department.");
+      return;
+    }
+
+    console.log(assistant);
     alert("Assistant information updated successfully!");
   };
 
   return (
     <Layout role="superadmin">
+      <Navbar title="Edit Assistant" username="Super Admin" />
 
-       <Navbar title="Edit Assistant" username="Super Admin" />
-
-       <div className="dashboard-container">
+      <div className="dashboard-container">
         <h2 className="page-title">Edit Assistant Details</h2>
 
         <form className="edit-form" onSubmit={handleSubmit}>
@@ -41,6 +77,7 @@ function EditAssistant() {
               name="firstName"
               value={assistant.firstName}
               onChange={handleChange}
+              placeholder="First Name"
             />
           </div>
 
@@ -51,6 +88,7 @@ function EditAssistant() {
               name="lastName"
               value={assistant.lastName}
               onChange={handleChange}
+              placeholder="Last Name"
             />
           </div>
 
@@ -61,6 +99,7 @@ function EditAssistant() {
               name="phone"
               value={assistant.phone}
               onChange={handleChange}
+              placeholder="Phone Number"
             />
           </div>
 
@@ -71,6 +110,7 @@ function EditAssistant() {
               name="email"
               value={assistant.email}
               onChange={handleChange}
+              placeholder="Email Address"
             />
           </div>
 
@@ -81,15 +121,16 @@ function EditAssistant() {
               name="department"
               value={assistant.department}
               onChange={handleChange}
+              placeholder="Department"
             />
           </div>
 
-         <div className="form-button">
-             <SaveButton onClick={handleSubmit} />
-             <HashLink to="/super-admin/manage-assistants">
-               <BackButton />
-              </HashLink>
-        </div>    
+          <div className="form-button">
+            <SaveButton onClick={handleSubmit} />
+            <HashLink to="/super-admin/manage-assistants">
+              <BackButton />
+            </HashLink>
+          </div>
         </form>
       </div>
     </Layout>

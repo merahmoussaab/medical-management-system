@@ -19,15 +19,39 @@ function EditProfile() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [errors, setErrors] = useState({}); 
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
   };
 
+  const validateForm = () => {
+    let tempErrors = {};
+
+    if (!form.password) {
+      tempErrors.password = "Current password cannot be empty";
+    } else if (form.password.length < 6) {
+      tempErrors.password = "Current password must be at least 6 characters";
+    }
+
+    if (!form.newPassword) {
+      tempErrors.newPassword = "New password cannot be empty";
+    } else if (form.newPassword.length < 6) {
+      tempErrors.newPassword = "New password must be at least 6 characters";
+    }
+
+    setErrors(tempErrors);
+
+    return Object.keys(tempErrors).length === 0;
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("Profile updated successfully!");
+    if (validateForm()) {
+      alert("Profile updated successfully!");
+      console.log("Form data:", form);
+    }
   };
 
   return (
@@ -98,9 +122,11 @@ function EditProfile() {
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
                 </span>
               </div>
+              {errors.password && (
+                <small className="error-msg">{errors.password}</small>
+              )}
             </div>
 
-      
             <div className="form-group password-group">
               <label>New Password</label>
               <div className="password-wrapper">
@@ -118,6 +144,9 @@ function EditProfile() {
                   {showNewPassword ? <FaEyeSlash /> : <FaEye />}
                 </span>
               </div>
+              {errors.newPassword && (
+                <small className="error-msg">{errors.newPassword}</small>
+              )}
             </div>
 
             <div id="confirm">

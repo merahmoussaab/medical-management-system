@@ -19,8 +19,25 @@ function AddAssistant() {
     setAssistant({ ...assistant, [name]: value });
   };
 
+   const validateEmail = (email) => {
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; //regex
+    return regex.test(email);
+  };
+
+
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (!assistant.name || !assistant.email || !assistant.phone || !assistant.password) {
+      alert("Please fill in all fields!");
+      return;
+    }
+
+    if (!validateEmail(assistant.email)) {
+      alert("Please enter a valid email address!");
+      return;
+    }
+
     alert("Assistant added successfully");
   };
 

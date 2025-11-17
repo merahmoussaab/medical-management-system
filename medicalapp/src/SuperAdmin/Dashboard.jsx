@@ -36,8 +36,10 @@ function SuperAdminDashboard() {
       <Navbar title="Super Admin Dashboard" username="Super Admin" />
 
       <div className="dashboard-container">
-        <h2 className="dashboard-header">Hospital Overview</h2>
-
+        <div className="dashboard-DA">
+        <h2 className="page-title">Hospital Overview</h2>
+      </div>
+      
         <div className="stats-grid">
 
           <div className="stat-card doctors">

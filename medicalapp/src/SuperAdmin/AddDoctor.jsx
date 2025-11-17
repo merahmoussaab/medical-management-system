@@ -21,8 +21,50 @@ function AddDoctor() {
     setDoctor({ ...doctor, [name]: value });
   };
 
+  const validateEmail = (email) => {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+  };
+
+  const validatePhone = (phone) => {
+    const re = /^[0-9+\s]{7,15}$/;
+    return re.test(phone);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (!doctor.name.trim()) {
+      alert("Please enter the full name.");
+      return;
+    }
+
+    if (!doctor.email.trim() || !validateEmail(doctor.email)) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+
+    if (!doctor.phone.trim() || !validatePhone(doctor.phone)) {
+      alert("Please enter a valid phone number.");
+      return;
+    }
+
+    if (!doctor.specialization.trim()) {
+      alert("Please enter the specialization.");
+      return;
+    }
+
+    if (!doctor.experience || isNaN(doctor.experience) || doctor.experience < 0) {
+      alert("Please enter valid years of experience.");
+      return;
+    }
+
+    if (!doctor.password.trim() || doctor.password.length < 6) {
+      alert("Password must be at least 6 characters.");
+      return;
+    }
+
+    console.log(doctor);
     alert("Doctor added successfully!");
   };
 
@@ -42,7 +84,7 @@ function AddDoctor() {
                 name="name"
                 value={doctor.name}
                 onChange={handleChange}
-                required
+                placeholder="Full Name"
               />
             </div>
 
@@ -53,7 +95,7 @@ function AddDoctor() {
                 name="email"
                 value={doctor.email}
                 onChange={handleChange}
-                required
+                placeholder="Email Address"
               />
             </div>
 
@@ -64,7 +106,7 @@ function AddDoctor() {
                 name="phone"
                 value={doctor.phone}
                 onChange={handleChange}
-                required
+                placeholder="Phone Number"
               />
             </div>
 
@@ -75,7 +117,7 @@ function AddDoctor() {
                 name="specialization"
                 value={doctor.specialization}
                 onChange={handleChange}
-                required
+                placeholder="Specialization"
               />
             </div>
 
@@ -86,7 +128,7 @@ function AddDoctor() {
                 name="experience"
                 value={doctor.experience}
                 onChange={handleChange}
-                required
+                placeholder="Years of Experience"
               />
             </div>
 
@@ -97,7 +139,7 @@ function AddDoctor() {
                 name="password"
                 value={doctor.password}
                 onChange={handleChange}
-                required
+                placeholder="Password"
               />
             </div>
 
@@ -106,7 +148,7 @@ function AddDoctor() {
                 <BackButton />
               </HashLink>
               <SaveButton onClick={handleSubmit} />
-             </div>
+            </div>
           </form>
         </div>
       </div>
