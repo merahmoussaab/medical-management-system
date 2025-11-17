@@ -55,9 +55,9 @@ function StarRating({ value = 0, max = 5, onChange, name, index }) {
 
 function Feedback() {
   const [form, setForm] = useState({
-    criteria: Array(criteriaLabels.length).fill(3),
-    satisfaction: 5,
-    recommend: 5,
+    criteria: Array(criteriaLabels.length).fill(0), // start empty
+    satisfaction: 0, // start empty
+    recommend: 0,   // start empty
     comments: "",
   });
 
@@ -92,7 +92,6 @@ function Feedback() {
       <div className="dashboard-container feedback-container">
         <h2 className="page-title">Share Your Feedback</h2>
         <form className="feedback-form" onSubmit={handleSubmit}>
-
           <h3 className="section-title">Criteria of Choice</h3>
           <div className="criteria-grid">
             {criteriaLabels.map((label, index) => (
