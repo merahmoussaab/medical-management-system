@@ -130,7 +130,7 @@ function Feedback() {
               onChange={(val) => handleStarChange("satisfaction", val)}
             />
           </div>
-
+            
           <div className="form-group">
             <label>Would you recommend this doctor?</label>
             <StarRating
@@ -140,7 +140,7 @@ function Feedback() {
               onChange={(val) => handleStarChange("recommend", val)}
             />
           </div>
-
+            
           <div className="form-group">
             <label>Additional Comments:</label>
             <textarea
@@ -151,7 +151,7 @@ function Feedback() {
               onChange={handleInputChange}
             ></textarea>
           </div>
-
+            
           <div className="button-group">
             <HashLink to="/Patient/Dashboard">
               <BackButton />
