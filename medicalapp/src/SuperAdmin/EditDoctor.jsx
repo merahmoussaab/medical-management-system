@@ -24,8 +24,41 @@ function EditDoctor() {
     });
   };
 
+  const validateEmail = (email) => {
+    // Simple regex for email validation
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    // JS validation
+    if (!doctor.firstName.trim()) {
+      alert("Please enter the first name.");
+      return;
+    }
+    if (!doctor.lastName.trim()) {
+      alert("Please enter the last name.");
+      return;
+    }
+    if (!doctor.phone.trim()) {
+      alert("Please enter the phone number.");
+      return;
+    }
+    if (!doctor.email.trim()) {
+      alert("Please enter the email address.");
+      return;
+    }
+    if (!validateEmail(doctor.email)) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+    if (!doctor.specialty.trim()) {
+      alert("Please enter the specialty.");
+      return;
+    }
+
     alert(
       `Doctor information updated successfully!\nSuper Doctor: ${
         doctor.isSuperDoctor ? "Yes" : "No"
@@ -39,8 +72,6 @@ function EditDoctor() {
 
       <div className="dashboard-container">
         <h2 className="page-title">Edit Doctor Details</h2>
-
-    
 
         <form className="edit-form" onSubmit={handleSubmit}>
           <div className="form-group">
@@ -76,7 +107,7 @@ function EditDoctor() {
           <div className="form-group">
             <label>Email:</label>
             <input
-              type="email"
+              type="text"
               name="email"
               value={doctor.email}
               onChange={handleChange}
@@ -106,7 +137,6 @@ function EditDoctor() {
             </label>
           </div>
 
-
           <div className="form-button">
             <HashLink to="/super-admin/manage-doctors">
               <BackButton />
@@ -118,6 +148,5 @@ function EditDoctor() {
     </Layout>
   );
 }
-
 
 export default EditDoctor;

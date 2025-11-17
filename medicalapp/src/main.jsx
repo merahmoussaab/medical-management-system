@@ -10,6 +10,10 @@ import Profile from "./SuperAdmin/Profile";
 import EditProfile from "./SuperAdmin/EditProfile";
 import AddDoctor from "./SuperAdmin/AddDoctor";
 import AddAssistant from "./SuperAdmin/AddAssistant";
+import Cabinets from "./SuperAdmin/Cabinets";
+import AddCabinet from "./SuperAdmin/AddCabinet";
+import EditCabinet from "./SuperAdmin/EditCabinet";
+
 import Homepage from "./Home";
 import HomeSignup from "./Access/Signup";
 import HomeLogin from "./Access/Login";
@@ -123,6 +127,7 @@ function App() {
         <Route path="/Doctor/Viewconsultation/:id" element={<ViewConsultation />} />
         <Route path="/Doctor/Modifyappointment" element={<ModifyAppointment />} />
         <Route path="/Doctor/Viewappointment/:id" element={<ViewAppointment />} />
+
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />
         <Route path="/super-admin/manage-assistants" element={<ManageAssistants />} />
@@ -132,7 +137,10 @@ function App() {
         <Route path="/super-admin/edit-profile" element={<EditProfile />} />
         <Route path="/super-admin/add-doctor" element={<AddDoctor />} />
         <Route path="/super-admin/add-assistant" element={<AddAssistant />} />
-
+        <Route path="/super-admin/cabinets" element={<Cabinets />} />
+        <Route path="/super-admin/add-cabinet" element={<AddCabinet />} />
+        <Route path="/super-admin/edit-cabinet" element={<EditCabinet />} />
+        
         <Route path="/assistant/dashboard" element={<AssistantDashboard />} />
         <Route path="/assistant/patients" element={<PatientsList />} />
         <Route path="/assistant/patients/add" element={<AddPatient />} />
