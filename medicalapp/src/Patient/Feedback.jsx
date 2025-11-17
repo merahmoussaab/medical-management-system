@@ -15,6 +15,9 @@ const criteriaLabels = [
   "Punctuality",
   "Hygiene",
   "Competence",
+  "Disponibilité",
+  "Distance",
+  "L’endroit"
 ];
 
 function StarRating({ value = 0, max = 5, onChange, name, index }) {
@@ -55,9 +58,9 @@ function StarRating({ value = 0, max = 5, onChange, name, index }) {
 
 function Feedback() {
   const [form, setForm] = useState({
-    criteria: Array(criteriaLabels.length).fill(0), // start empty
-    satisfaction: 0, // start empty
-    recommend: 0,   // start empty
+    criteria: Array(criteriaLabels.length).fill(0),
+    satisfaction: 0,
+    recommend: 0,
     comments: "",
   });
 
@@ -129,7 +132,7 @@ function Feedback() {
               onChange={(val) => handleStarChange("satisfaction", val)}
             />
           </div>
-            
+
           <div className="form-group">
             <label>Would you recommend this doctor?</label>
             <StarRating
@@ -139,7 +142,7 @@ function Feedback() {
               onChange={(val) => handleStarChange("recommend", val)}
             />
           </div>
-            
+
           <div className="form-group">
             <label>Additional Comments:</label>
             <textarea
@@ -150,7 +153,7 @@ function Feedback() {
               onChange={handleInputChange}
             ></textarea>
           </div>
-            
+
           <div className="button-group">
             <HashLink to="/Patient/Dashboard">
               <BackButton />
