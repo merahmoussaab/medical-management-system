@@ -5,12 +5,15 @@ import { BackButton } from "../components/buttons";
 import "./forgetpass.css";
 
 function VerifyCode() {
-  const [code, setCode] = useState("");
   const navigate = useNavigate();
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (code.trim() === "") return alert("Please enter the verification code");
+    
+    const form = e.target;
+    const code = form.code.value.trim();
+
+    if (!code) return alert("Please enter the verification code");
     alert("Code verified successfully!");
     navigate("/Access/Resetpass");
   };
@@ -27,9 +30,7 @@ function VerifyCode() {
           <input
             type="text"
             placeholder="Enter your code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            required
+            name="code"
           />
           <Link to="/Access/Verifyemail" className="link small">
             Resend Code

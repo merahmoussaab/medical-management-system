@@ -7,21 +7,23 @@ import { SaveButton, BackButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
 
 function AddAssistant() {
-  const [assistant, setAssistant] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    password: "",
-  });
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setAssistant({ ...assistant, [name]: value });
-  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("Assistant added successfully!");
+
+    const form = e.target;
+    const email = form.email.value.trim();
+    const name = form.name.value.trim();
+    const phone = form.phone.value.trim();
+    const password = form.password.value.trim();
+
+    if (!email || !name || !phone || !password) {
+      alert("Please fill in all required fields.");
+    }else{
+      alert("Assistant added successfully!");
+
+    }
+
   };
 
   return (
@@ -38,9 +40,6 @@ function AddAssistant() {
               <input
                 type="text"
                 name="name"
-                value={assistant.name}
-                onChange={handleChange}
-                required
               />
             </div>
 
@@ -49,20 +48,14 @@ function AddAssistant() {
               <input
                 type="email"
                 name="email"
-                value={assistant.email}
-                onChange={handleChange}
-                required
               />
             </div>
 
             <div className="form-group">
               <label>Phone Number</label>
               <input
-                type="text"
+                type="tel"
                 name="phone"
-                value={assistant.phone}
-                onChange={handleChange}
-                required
               />
             </div>
 
@@ -71,9 +64,6 @@ function AddAssistant() {
               <input
                 type="password"
                 name="password"
-                value={assistant.password}
-                onChange={handleChange}
-                required
               />
             </div>
 
@@ -81,7 +71,7 @@ function AddAssistant() {
                 <HashLink to="/SuperDoctor/ManageAssistants">
                     <BackButton />
                 </HashLink>
-                <SaveButton onClick={handleSubmit} />
+                <SaveButton type="submit" />
             </div>
 
           </form>

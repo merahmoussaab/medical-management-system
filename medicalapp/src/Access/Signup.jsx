@@ -19,7 +19,7 @@ function Signup() {
     const Password = form.password.value.trim();
 
    if(!Firstname || !Lastname || !Email || !PhoneNumber || !Birthdate || !Password) {
-      alert("Please fill in all required fields.");
+      alert("Please fill in all fields.");
       return;
     }
     alert("Account created successfully!");
@@ -38,22 +38,22 @@ function Signup() {
         <form id="modifyform" onSubmit={handleSubmit}>
           <div id="grp">
             <label>First Name *</label>
-            <input type="text" name="firstname" placeholder="Enter first name" required />
+            <input type="text" name="firstname" placeholder="Enter first name"  />
           </div>
 
           <div id="grp">
             <label>Last Name *</label>
-            <input type="text" name="lastname" placeholder="Enter last name" required />
+            <input type="text" name="lastname" placeholder="Enter last name"  />
           </div>
 
           <div id="grp">
             <label>Email *</label>
-            <input type="email" name="email" placeholder="Enter email address" required />
+            <input type="email" name="email" placeholder="Enter email address"  />
           </div>
 
           <div id="grp">
             <label>Phone Number *</label>
-            <input type="tel" name="phonenumber" placeholder="Enter phone number" required />
+            <input type="tel" name="phonenumber" placeholder="Enter phone number"  />
           </div>
 
           <div id="grp">
@@ -63,12 +63,12 @@ function Signup() {
 
           <div id="grp">
             <label>Birthdate *</label>
-            <input type="date" name="birthdate" required />
+            <input type="date" name="birthdate"  />
           </div>
 
           <div id="grp">
             <label>Password *</label>
-            <input type="password" name="password" placeholder="Create password" required />
+            <input type="password" name="password" placeholder="Create password"  />
           </div>
 
           <div id="btn">

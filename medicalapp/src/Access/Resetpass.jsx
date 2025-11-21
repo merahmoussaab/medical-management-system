@@ -3,15 +3,18 @@ import { useNavigate, Link } from "react-router-dom";
 import "./forgetpass.css";
 
 function ResetPassword() {
-  const [newPass, setNewPass] = useState("");
-  const [confirmPass, setConfirmPass] = useState("");
   const navigate = useNavigate();
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const form = e.target;
+
+    const newPass = form.newPass.value.trim();
+    const confirmPass = form.confirmPass.value.trim();
+
     if (!newPass || !confirmPass) return alert("Please fill all fields");
-    if (newPass !== confirmPass)
-      return alert("Passwords do not match");
+    if (newPass !== confirmPass) return alert("Passwords do not match");
+    
     alert("Password reset successful!");
     navigate("/Access/Login");
   };
@@ -28,18 +31,14 @@ function ResetPassword() {
           <input
             type="password"
             placeholder="Enter new password"
-            value={newPass}
-            onChange={(e) => setNewPass(e.target.value)}
-            required
+            name="newPass"
           />
 
           <label>Confirm Password *</label>
           <input
             type="password"
             placeholder="Confirm new password"
-            value={confirmPass}
-            onChange={(e) => setConfirmPass(e.target.value)}
-            required
+            name="confirmPass"
           />
 
             <Link to="/Access/Login" className="link small">

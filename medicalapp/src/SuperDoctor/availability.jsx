@@ -6,7 +6,6 @@ import "../Doctor/availability.css";
 import { BackButton, SaveButton } from "../components/buttons";
 
 function Availability() {
-  const [weekId, setWeekId] = useState("");
   const [selectedWeek, setSelectedWeek] = useState(null);
 
   const days = [
@@ -40,6 +39,9 @@ function Availability() {
 
   const handleWeekSubmit = (e) => {
     e.preventDefault();
+    const form = e.target;
+    const weekId = form.week.value.trim();
+
     if (!weekId) return alert("Please select a week.");
     setSelectedWeek(weekId);
   };
@@ -77,9 +79,7 @@ function Availability() {
                 <label>Select your week</label>
                 <input
                   type="week"
-                  value={weekId}
-                  onChange={(e) => setWeekId(e.target.value)}
-                  required
+                  name="week"
                 />
               </div>
 
@@ -163,5 +163,4 @@ function Availability() {
     </Layout>
   );
 }
-
 export default Availability;

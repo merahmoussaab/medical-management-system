@@ -8,7 +8,6 @@ import "../Doctor/managepatients.css";
 import "./feedback.css";
 
 const criteriaLabels = [
-  "Cost / Fees",
   "Experience",
   "Equipment",
   "Reception",

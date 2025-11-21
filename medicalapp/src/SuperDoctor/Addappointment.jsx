@@ -8,7 +8,19 @@ import "../main"
 function Addappointment() {
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("✅ Appointment added successfully!");
+
+    const form = e.target;
+    const patientName = form.patientName.value.trim();
+    const doctorName = form.doctorName.value.trim();
+    const date = form.date.value.trim();
+    const time = form.time.value.trim();
+
+    if (!patientName || !doctorName || !date || !time) {
+      alert("Please fill in all required fields.");
+    }else{
+      alert("✅ Appointment added successfully!");
+
+    }
   };
 
   return (
@@ -22,22 +34,22 @@ function Addappointment() {
           <form id="modifyform" onSubmit={handleSubmit}>
             <div id="grp">
               <label>Patient Name *</label>
-              <input type="text" placeholder="Enter patient name" required />
+              <input type="text" placeholder="Enter patient name"  name="patientName" />
             </div>
 
             <div id="grp">
               <label>Doctor *</label>
-              <input type="text" placeholder="Enter doctor name" required />
+              <input type="text" placeholder="Enter doctor name"  name="doctorName" />
             </div>
 
             <div id="grp">
               <label>Date *</label>
-              <input type="date" required />
+              <input type="date"  name="date" />
             </div>
 
             <div id="grp">
               <label>Time *</label>
-              <input type="time" required />
+              <input type="time"  name="time" />
             </div>
 
             <div id="grp">
@@ -49,7 +61,7 @@ function Addappointment() {
               <HashLink to="/SuperDoctor/Appointment">
                 <BackButton />
               </HashLink>
-              <SaveButton />
+              <SaveButton type="submit" />
             </div>
           </form>
         </div>

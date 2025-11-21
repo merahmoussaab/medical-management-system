@@ -15,14 +15,23 @@ function EditAssistant() {
     department: "Cardiology",
   });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setAssistant({ ...assistant, [name]: value });
-  };
+ 
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("Assistant information updated successfully!");
+
+    const form = e.target;
+    const firstName = form.firstName.value.trim();
+    const lastName = form.lastName.value.trim();
+    const phone = form.phone.value.trim();
+    const email = form.email.value.trim();
+    const department = form.department.value.trim();
+
+    if (!firstName || !lastName || !phone || !email || !department) {
+      alert("Please fill in all fields.");
+    }else{
+      alert("Assistant information updated successfully!");
+    }
   };
 
   return (
@@ -39,8 +48,7 @@ function EditAssistant() {
             <input
               type="text"
               name="firstName"
-              value={assistant.firstName}
-              onChange={handleChange}
+              
             />
           </div>
 
@@ -49,8 +57,7 @@ function EditAssistant() {
             <input
               type="text"
               name="lastName"
-              value={assistant.lastName}
-              onChange={handleChange}
+              
             />
           </div>
 
@@ -59,8 +66,7 @@ function EditAssistant() {
             <input
               type="text"
               name="phone"
-              value={assistant.phone}
-              onChange={handleChange}
+              
             />
           </div>
 
@@ -69,8 +75,6 @@ function EditAssistant() {
             <input
               type="email"
               name="email"
-              value={assistant.email}
-              onChange={handleChange}
             />
           </div>
 
@@ -79,8 +83,6 @@ function EditAssistant() {
             <input
               type="text"
               name="department"
-              value={assistant.department}
-              onChange={handleChange}
             />
           </div>
 
@@ -88,7 +90,7 @@ function EditAssistant() {
           <HashLink to="/SuperDoctor/ManageAssistants">
             <BackButton />
           </HashLink>
-          <SaveButton onClick={handleSubmit} />
+          <SaveButton type="submit" />
              
         </div>    
         </form>

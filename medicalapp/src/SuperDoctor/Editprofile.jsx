@@ -10,7 +10,7 @@ import { HashLink } from "react-router-hash-link";
 function Editprofile() {
   const [form, setForm] = useState({
     name: "SDr Mohammed",
-    email: "Mohammed@hospital.com",
+    email: "Mohamed@hospital.com",
     phone: "+213 555 789 123",
     hospital: "ESST Hospital",
     password: "",
@@ -20,14 +20,26 @@ function Editprofile() {
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
-  };
+ 
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("Profile updated successfully!");
+
+    const form = e.target;
+    const name = form.name.value.trim();
+    const email = form.email.value.trim();
+    const phone = form.phone.value.trim();
+    const hospital = form.hospital.value.trim();
+    const password = form.password.value.trim();
+    const newPassword = form.newPassword.value.trim();
+
+    if (!name || !email || !phone || !hospital) {
+      alert("Please fill in all required fields.");
+    }else{
+      alert("Profile updated successfully!");
+
+    }
+
   };
 
   return (
@@ -46,8 +58,7 @@ function Editprofile() {
               <input
                 type="text"
                 name="name"
-                value={form.name}
-                onChange={handleChange}
+                
               />
             </div>
 
@@ -56,8 +67,6 @@ function Editprofile() {
               <input
                 type="email"
                 name="email"
-                value={form.email}
-                onChange={handleChange}
               />
             </div>
 
@@ -66,8 +75,6 @@ function Editprofile() {
               <input
                 type="text"
                 name="phone"
-                value={form.phone}
-                onChange={handleChange}
               />
             </div>
 
@@ -76,8 +83,6 @@ function Editprofile() {
               <input
                 type="text"
                 name="hospital"
-                value={form.hospital}
-                onChange={handleChange}
               />
             </div>
 
@@ -87,8 +92,6 @@ function Editprofile() {
                 <input
                   type={showPassword ? "text" : "password"}
                   name="password"
-                  value={form.password}
-                  onChange={handleChange}
                   placeholder="••••••••"
                 />
                 <span
@@ -107,8 +110,6 @@ function Editprofile() {
                 <input
                   type={showNewPassword ? "text" : "password"}
                   name="newPassword"
-                  value={form.newPassword}
-                  onChange={handleChange}
                   placeholder="••••••••"
                 />
                 <span
@@ -124,7 +125,7 @@ function Editprofile() {
             <HashLink to="/SuperDoctor/profile">
               <BackButton />
             </HashLink>
-              <SaveButton onClick={handleSubmit} />
+              <SaveButton type="submit" />
             </div>
           </form>
         </div>

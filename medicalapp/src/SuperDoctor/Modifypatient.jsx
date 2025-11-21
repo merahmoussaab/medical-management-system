@@ -12,7 +12,20 @@ function ModifyPatient (){
   
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("✅ Patient information saved successfully!");
+    const form = e.target;
+    const firstName = form.firstName.value.trim();
+    const lastName = form.lastName.value.trim();
+    const email = form.email.value.trim();
+    const phone = form.phone.value.trim();
+    const birthdate = form.birthdate.value.trim();
+
+    if (!firstName || !lastName || !email || !phone || !birthdate) {
+      alert(" Please fill in all required fields.");
+    }else{
+      alert("✅ Patient information saved successfully!");
+    }
+
+    
   };
   return (
     <Layout role="superdoctor">
@@ -26,22 +39,22 @@ function ModifyPatient (){
 
               <div id="grp">
                 <label>Name *</label>
-                <input type="text" defaultValue="John" />
+                <input type="text" name="firstName" defaultValue="John" />
               </div>
 
               <div id="grp">
                 <label>Last Name *</label>
-                <input type="text" defaultValue="Doe" />
+                <input type="text" name="lastName" defaultValue="Doe" />
               </div>
 
               <div id="grp">
                 <label>Email *</label>
-                <input type="email" defaultValue="john.doe@email.com" />
+                <input type="email" name="email"  defaultValue="john.doe@email.com" />
               </div>
 
               <div id="grp">
                 <label>Phone Number *</label>
-                <input type="text" defaultValue="123-456-7890" />
+                <input type="text" name="phone" defaultValue="123-456-7890" />
               </div>
 
               <div id="grp">
@@ -51,12 +64,12 @@ function ModifyPatient (){
 
               <div id="grp">
                 <label>Birthdate *</label>
-                <input type="date" defaultValue="1990-01-15" />
+                <input type="date" name="birthdate" defaultValue="1990-01-15" />
               </div>
 
               <div id="btn">
                 <HashLink to="/SuperDoctor/Managepatients"><BackButton /></HashLink>
-                <SaveButton />
+                <SaveButton type="submit" />
                 
               </div>
             </form>

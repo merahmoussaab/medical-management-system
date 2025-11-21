@@ -6,16 +6,22 @@ import "../main.css";
 import "../Doctor/managepatients.css";
 import { HashLink } from "react-router-hash-link";
 function Medicalrecord() {
-  const [notes, setNotes] = useState("");
-  const [file, setFile] = useState(null);
-
-  const handleFileChange = (e) => {
-    setFile(e.target.files[0]);
-  };
+ 
+  
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("Patient data saved successfully!");
+
+    const form = e.target;
+    const file = form.file.files[0];
+    const notes = form.notes.value.trim();
+    
+    if (!file || !notes) {
+      alert("Please upload a file and add notes.");
+    }else{
+      alert("Patient data saved successfully!");
+    }
+
   };
 
   return (
@@ -30,8 +36,9 @@ function Medicalrecord() {
             <label>Upload Patient Report (PDF):</label>
             <input
               type="file"
+              name="file"
               accept="application/pdf"
-              onChange={handleFileChange}
+            
             />
             {file && <p className="file-name">Selected: {file.name}</p>}
           </div>
@@ -41,8 +48,7 @@ function Medicalrecord() {
             <textarea
               rows="5"
               placeholder="Write your notes here..."
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              name="notes"
             ></textarea>
           </div>
 
@@ -50,7 +56,7 @@ function Medicalrecord() {
             <HashLink to= "/SuperDoctor/Managepatients">
               <BackButton />
             </HashLink>
-            <SaveButton />
+            <SaveButton type="submit" />
           </div>
         </form>
       </div>

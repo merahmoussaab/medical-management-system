@@ -7,23 +7,24 @@ import { SaveButton, BackButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
 
 function AddDoctor() {
-  const [doctor, setDoctor] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    specialization: "",
-    experience: "",
-    password: "",
-  });
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setDoctor({ ...doctor, [name]: value });
-  };
+ 
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("Doctor added successfully!");
+
+    const form = e.target;
+    const name = form.name.value.trim();
+    const email = form.email.value.trim();
+    const phone = form.phone.value.trim();
+    const specialization = form.specialization.value.trim();
+    const experience = form.experience.value.trim();
+    const password = form.password.value.trim();
+
+    if (!name || !email || !phone || !specialization || !experience || !password) {
+      alert("Please fill in all required fields.");
+    }else{
+      alert("Doctor added successfully!");
+    }
   };
 
   return (
@@ -40,9 +41,6 @@ function AddDoctor() {
               <input
                 type="text"
                 name="name"
-                value={doctor.name}
-                onChange={handleChange}
-                required
               />
             </div>
 
@@ -51,9 +49,6 @@ function AddDoctor() {
               <input
                 type="email"
                 name="email"
-                value={doctor.email}
-                onChange={handleChange}
-                required
               />
             </div>
 
@@ -62,9 +57,6 @@ function AddDoctor() {
               <input
                 type="text"
                 name="phone"
-                value={doctor.phone}
-                onChange={handleChange}
-                required
               />
             </div>
 
@@ -73,9 +65,6 @@ function AddDoctor() {
               <input
                 type="text"
                 name="specialization"
-                value={doctor.specialization}
-                onChange={handleChange}
-                required
               />
             </div>
 
@@ -84,9 +73,6 @@ function AddDoctor() {
               <input
                 type="number"
                 name="experience"
-                value={doctor.experience}
-                onChange={handleChange}
-                required
               />
             </div>
 
@@ -95,9 +81,6 @@ function AddDoctor() {
               <input
                 type="password"
                 name="password"
-                value={doctor.password}
-                onChange={handleChange}
-                required
               />
             </div>
 
@@ -105,7 +88,7 @@ function AddDoctor() {
                 <HashLink to="/SuperDoctor/ManageDoctors">
                     <BackButton />
                 </HashLink>
-                <SaveButton onClick={handleSubmit} />
+                <SaveButton type="submit" />
              </div>
           </form>
         </div>

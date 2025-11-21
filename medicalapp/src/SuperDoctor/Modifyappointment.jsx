@@ -17,16 +17,20 @@ function ModifyAppointmentSD() {
     notes: "Follow-up required next week",
   };
 
-  const [formData, setFormData] = useState(appointment);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
-  };
-
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    const form = e.target;
+    const type = form.type.value.trim();
+    const date = form.date.value.trim();
+    const time = form.time.value.trim();
+    const patient = form.patient.value.trim();
+    const status = form.status.value.trim();
+    if (!type || !date || !time || !patient || !status) {
+      alert("Please fill in all required fields.");
+    }else{
     alert("✅ Appointment details saved successfully!");
+    }
   };
 
   return (
@@ -43,8 +47,7 @@ function ModifyAppointmentSD() {
               <label>Appointment Type *</label>
               <select
                 name="type"
-                value={formData.type}
-                onChange={handleChange}
+                
               >
                 <option value="Current Appointment">🩺 Current Appointment</option>
                 <option value="Past Appointment">📅 Past Appointment</option>
@@ -58,8 +61,6 @@ function ModifyAppointmentSD() {
               <input
                 type="date"
                 name="date"
-                value={formData.date}
-                onChange={handleChange}
               />
             </div>
 
@@ -69,8 +70,6 @@ function ModifyAppointmentSD() {
               <input
                 type="time"
                 name="time"
-                value={formData.time}
-                onChange={handleChange}
               />
             </div>
 
@@ -80,8 +79,6 @@ function ModifyAppointmentSD() {
               <input
                 type="text"
                 name="patient"
-                value={formData.patient}
-                onChange={handleChange}
               />
             </div>
 
@@ -90,8 +87,6 @@ function ModifyAppointmentSD() {
               <label>Status *</label>
               <select
                 name="status"
-                value={formData.status}
-                onChange={handleChange}
               >
                 <option value="Active">🟢 Active</option>
                 <option value="Completed">🔵 Completed</option>
@@ -105,8 +100,6 @@ function ModifyAppointmentSD() {
               <textarea
                 name="notes"
                 rows="3"
-                value={formData.notes}
-                onChange={handleChange}
                 placeholder="Enter additional notes..."
               />
             </div>
@@ -115,7 +108,7 @@ function ModifyAppointmentSD() {
               <HashLink to="/SuperDoctor/Appointment">
                 <BackButton />
               </HashLink>
-             <SaveButton onClick={handleSubmit} />
+             <SaveButton type="submit" />
             </div>
           </form>
         </div>

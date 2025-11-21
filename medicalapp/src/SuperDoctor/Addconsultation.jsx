@@ -10,7 +10,20 @@ import "../main"
 function AddConsultation() {
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("✅ Consultation added successfully!");
+
+    const form = e.target;
+    const name = form.name.value.trim();
+    const date = form.date.value.trim();
+    const diagnosis = form.diagnosis.value.trim();
+    const prescription = form.prescription.value.trim();
+
+    if (!name || !date || !diagnosis || !prescription) {
+      alert("Please fill in all required fields.");
+    }else{
+      alert("✅ Consultation added successfully!");
+
+    }
+
   };
 
   return (
@@ -24,22 +37,22 @@ function AddConsultation() {
           <form id="modifyform" onSubmit={handleSubmit}>
             <div id="grp">
               <label>Patient Name *</label>
-              <input type="text" placeholder="Enter patient name" />
+              <input type="text" name="name" placeholder="Enter patient name" />
             </div>
 
             <div id="grp">
               <label>Date *</label>
-              <input type="date" />
+              <input type="date" name="date" />
             </div>
 
             <div id="grp">
               <label>Diagnosis *</label>
-              <input type="text" placeholder="Enter diagnosis" />
+              <input type="text" name="diagnosis" placeholder="Enter diagnosis" />
             </div>
 
             <div id="grp">
               <label>Prescription *</label>
-              <textarea placeholder="Enter prescribed medications..." />
+              <textarea name="prescription" placeholder="Enter prescribed medications..." />
             </div>
 
             <div id="grp">
@@ -53,7 +66,7 @@ function AddConsultation() {
               <HashLink to="/SuperDoctor/Consultations" >
                   <BackButton />
               </HashLink>
-              <SaveButton />
+              <SaveButton type="submit" />
             </div>
           </form>
         </div>

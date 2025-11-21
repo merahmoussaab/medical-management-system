@@ -15,19 +15,27 @@ function EditDoctor() {
     isSuperDoctor: true,
   });
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setDoctor({
-      ...doctor,
-      [name]: type === "checkbox" ? checked : value,
-    });
-  };
+ 
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert(
-      `Doctor information updated successfully!`
-    );
+
+    const form = e.target;
+    const firstName = form.firstName.value.trim();
+    const lastName = form.lastName.value.trim();
+    const phone = form.phone.value.trim();
+    const email = form.email.value.trim();
+    const specialty = form.specialty.value.trim();
+
+    if (!firstName || !lastName || !phone || !email || !specialty) {
+      alert("Please fill in all required fields");
+    }else{
+      alert(
+        `Doctor information updated successfully!`
+      );
+
+    }
+
   };
 
   return (
@@ -45,8 +53,6 @@ function EditDoctor() {
             <input
               type="text"
               name="firstName"
-              value={doctor.firstName}
-              onChange={handleChange}
             />
           </div>
 
@@ -55,8 +61,6 @@ function EditDoctor() {
             <input
               type="text"
               name="lastName"
-              value={doctor.lastName}
-              onChange={handleChange}
             />
           </div>
 
@@ -65,8 +69,6 @@ function EditDoctor() {
             <input
               type="text"
               name="phone"
-              value={doctor.phone}
-              onChange={handleChange}
             />
           </div>
 
@@ -75,8 +77,6 @@ function EditDoctor() {
             <input
               type="email"
               name="email"
-              value={doctor.email}
-              onChange={handleChange}
             />
           </div>
 
@@ -85,8 +85,6 @@ function EditDoctor() {
             <input
               type="text"
               name="specialty"
-              value={doctor.specialty}
-              onChange={handleChange}
             />
           </div>
 
@@ -96,7 +94,7 @@ function EditDoctor() {
             <HashLink to="/SuperDoctor/ManageDoctors">
               <BackButton />
             </HashLink>
-            <SaveButton onClick={handleSubmit} />
+            <SaveButton type="submit" />
             
           </div>
         </form>

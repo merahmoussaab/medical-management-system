@@ -4,13 +4,16 @@ import "./forgetpass.css";
 import { BackButton } from "../components/buttons";
 
 function Verifyemail() {
-  const [email, setEmail] = useState("");
   const navigate = useNavigate();
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!email) return alert("Please enter your email");
-    alert(`A verification code has been sent to ${email}`);
+
+    const form = e.target;
+    const Email = form.email.value.trim();
+
+    if (!Email) return alert("Please enter your email");
+    alert(`A verification code has been sent to ${Email}`);
     navigate("/Access/Verifycode");
   };
 
@@ -26,11 +29,8 @@ function Verifyemail() {
           <input
             type="email"
             placeholder="Enter your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
+            name="email"
           />
-
 
           <div id="btns">
             <Link to="/Access/Login">

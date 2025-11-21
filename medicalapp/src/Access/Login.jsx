@@ -7,11 +7,14 @@ import "./login.css";
 function Login() {
   const navigate = useNavigate();
   
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    const form = e.target;
+    const email = form.email.value.trim();
+    const password = form.password.value.trim();
 
     if (!email || !password) {
       alert("Please enter both email and password");
@@ -47,18 +50,14 @@ function Login() {
           <input
             type="email"
             placeholder="Enter your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
+            name="email"
           />
 
           <label>Password *</label>
           <input
             type="password"
             placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
+            name="password"
           />
 
           <div className="forgot-container">

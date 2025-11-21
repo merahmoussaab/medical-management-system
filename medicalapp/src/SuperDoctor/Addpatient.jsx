@@ -10,7 +10,22 @@ function Addpatient() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("✅ Patient added successfully!");
+
+    const form = e.target;
+    const firstname = form.firstname.value.trim();
+    const lastname = form.lastname.value.trim();
+    const email = form.email.value.trim();
+    const phone = form.phone.value.trim();
+    const birthdate = form.birthdate.value.trim();
+    const password = form.password.value.trim();
+
+    if (!firstname || !lastname || !email || !phone || !birthdate || !password) {
+      alert("Please fill in all required fields.");
+    }else{
+      alert("✅ Patient added successfully!");
+
+    }
+
   };
 
   const handleCancel = () => {
@@ -28,22 +43,22 @@ function Addpatient() {
           <form id="modifyform" onSubmit={handleSubmit}>
             <div id="grp">
               <label>First Name *</label>
-              <input type="text" placeholder="Enter first name" required />
+              <input type="text" name="firstname" placeholder="Enter first name"  />
             </div>
 
             <div id="grp">
               <label>Last Name *</label>
-              <input type="text" placeholder="Enter last name" required />
+              <input type="text" name="lastname" placeholder="Enter last name"  />
             </div>
 
             <div id="grp">
               <label>Email *</label>
-              <input type="email" placeholder="Enter email address" required />
+              <input type="email" name="email" placeholder="Enter email address"  />
             </div>
 
             <div id="grp">
               <label>Phone Number *</label>
-              <input type="tel" placeholder="Enter phone number" required />
+              <input type="tel" name="phone" placeholder="Enter phone number"  />
             </div>
 
             <div id="grp">
@@ -53,17 +68,17 @@ function Addpatient() {
 
             <div id="grp">
               <label>Birthdate *</label>
-              <input type="date" required />
+              <input type="date" name="birthdate" placeholder="Enter Birthdate"  />
             </div>
 
             <div id="grp">
               <label>Password *</label>
-              <input type="password" placeholder="Create password" required />
+              <input type="password" name="password" placeholder="Create password"  />
             </div>
 
             <div id="btn">
               <BackButton onClick={handleCancel} />
-              <SaveButton />
+              <SaveButton type="submit" />
             </div>
           </form>
         </div>
@@ -71,5 +86,4 @@ function Addpatient() {
     </Layout>
   );
 }
-
 export default Addpatient;
