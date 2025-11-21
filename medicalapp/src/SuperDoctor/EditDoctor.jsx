@@ -28,13 +28,13 @@ function EditDoctor() {
     const specialty = form.specialty.value.trim();
 
     if (!firstName || !lastName || !phone || !email || !specialty) {
-      alert("Please fill in all required fields");
-    }else{
-      alert(
-        `Doctor information updated successfully!`
-      );
-
+      return alert("Please fill in all required fields");
     }
+    alert(
+      `Doctor information updated successfully!`
+    );
+
+    
 
   };
 

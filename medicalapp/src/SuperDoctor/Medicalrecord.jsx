@@ -17,10 +17,9 @@ function Medicalrecord() {
     const notes = form.notes.value.trim();
     
     if (!file || !notes) {
-      alert("Please upload a file and add notes.");
-    }else{
-      alert("Patient data saved successfully!");
+       return alert("Please upload a file and add notes.");
     }
+    alert("Patient data saved successfully!");
 
   };
 

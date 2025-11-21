@@ -18,11 +18,11 @@ function AddAssistant() {
     const password = form.password.value.trim();
 
     if (!email || !name || !phone || !password) {
-      alert("Please fill in all required fields.");
-    }else{
-      alert("Assistant added successfully!");
-
+      return alert("Please fill in all required fields.");
     }
+     alert("Assistant added successfully!");
+
+    
 
   };
 

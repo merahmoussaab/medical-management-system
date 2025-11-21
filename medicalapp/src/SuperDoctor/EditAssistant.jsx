@@ -28,10 +28,9 @@ function EditAssistant() {
     const department = form.department.value.trim();
 
     if (!firstName || !lastName || !phone || !email || !department) {
-      alert("Please fill in all fields.");
-    }else{
-      alert("Assistant information updated successfully!");
+      return alert("Please fill in all fields.");
     }
+    alert("Assistant information updated successfully!");
   };
 
   return (

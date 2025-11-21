@@ -19,11 +19,12 @@ function Signup() {
     const Password = form.password.value.trim();
 
    if(!Firstname || !Lastname || !Email || !PhoneNumber || !Birthdate || !Password) {
-      alert("Please fill in all fields.");
-      return;
+      return alert("Please fill in all fields.");
+    }else{
+      alert("Account created successfully!");
+      navigate("/Patient/Dashboard");
     }
-    alert("Account created successfully!");
-    navigate("/Patient/Dashboard");
+    
   };
 
   return (

@@ -12,9 +12,12 @@ function Verifyemail() {
     const form = e.target;
     const Email = form.email.value.trim();
 
-    if (!Email) return alert("Please enter your email");
-    alert(`A verification code has been sent to ${Email}`);
-    navigate("/Access/Verifycode");
+    if (!Email) {
+      return alert("Please enter your email");
+    }else{
+      alert(`A verification code has been sent to ${Email}`);
+      navigate("/Access/Verifycode");
+    }
   };
 
   return (

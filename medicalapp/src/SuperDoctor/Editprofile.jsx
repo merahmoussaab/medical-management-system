@@ -34,12 +34,11 @@ function Editprofile() {
     const newPassword = form.newPassword.value.trim();
 
     if (!name || !email || !phone || !hospital) {
-      alert("Please fill in all required fields.");
-    }else{
-      alert("Profile updated successfully!");
-
+      return  alert("Please fill in all required fields.");
     }
+    alert("Profile updated successfully!");
 
+    
   };
 
   return (

@@ -12,11 +12,18 @@ function ResetPassword() {
     const newPass = form.newPass.value.trim();
     const confirmPass = form.confirmPass.value.trim();
 
-    if (!newPass || !confirmPass) return alert("Please fill all fields");
-    if (newPass !== confirmPass) return alert("Passwords do not match");
+    if (!newPass || !confirmPass){
+      return alert("Please fill all fields");
+    }else{
+      if (newPass !== confirmPass) {
+        return alert("Passwords do not match");
+      }else{
+        alert("Password reset successful!");
+        navigate("/Access/Login");
+      }
+    }
     
-    alert("Password reset successful!");
-    navigate("/Access/Login");
+    
   };
 
   return (

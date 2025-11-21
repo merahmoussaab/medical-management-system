@@ -13,9 +13,12 @@ function VerifyCode() {
     const form = e.target;
     const code = form.code.value.trim();
 
-    if (!code) return alert("Please enter the verification code");
-    alert("Code verified successfully!");
-    navigate("/Access/Resetpass");
+    if (!code) {
+      return alert("Please enter the verification code");
+    }else{
+      alert("Code verified successfully!");
+      navigate("/Access/Resetpass");
+    }
   };
 
   return (

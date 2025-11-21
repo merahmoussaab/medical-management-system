@@ -27,10 +27,9 @@ function ModifyAppointmentSD() {
     const patient = form.patient.value.trim();
     const status = form.status.value.trim();
     if (!type || !date || !time || !patient || !status) {
-      alert("Please fill in all required fields.");
-    }else{
-    alert("✅ Appointment details saved successfully!");
+      return alert("Please fill in all required fields.");
     }
+    alert("✅ Appointment details saved successfully!");
   };
 
   return (

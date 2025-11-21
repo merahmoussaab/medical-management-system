@@ -17,10 +17,10 @@ function Addappointment() {
 
     if (!patientName || !doctorName || !date || !time) {
       alert("Please fill in all required fields.");
-    }else{
-      alert("✅ Appointment added successfully!");
-
+      return;
     }
+    alert("✅ Appointment added successfully!");
+    return;
   };
 
   return (

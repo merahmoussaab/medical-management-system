@@ -20,11 +20,10 @@ function Addpatient() {
     const password = form.password.value.trim();
 
     if (!firstname || !lastname || !email || !phone || !birthdate || !password) {
-      alert("Please fill in all required fields.");
-    }else{
-      alert("✅ Patient added successfully!");
-
+      return alert("Please fill in all required fields.");
     }
+    alert("✅ Patient added successfully!");
+
 
   };
 

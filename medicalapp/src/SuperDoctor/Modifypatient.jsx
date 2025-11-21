@@ -20,10 +20,10 @@ function ModifyPatient (){
     const birthdate = form.birthdate.value.trim();
 
     if (!firstName || !lastName || !email || !phone || !birthdate) {
-      alert(" Please fill in all required fields.");
-    }else{
-      alert("✅ Patient information saved successfully!");
+      return alert(" Please fill in all required fields.");
     }
+    alert("✅ Patient information saved successfully!");
+    
 
     
   };

@@ -18,11 +18,10 @@ function AddConsultation() {
     const prescription = form.prescription.value.trim();
 
     if (!name || !date || !diagnosis || !prescription) {
-      alert("Please fill in all required fields.");
-    }else{
-      alert("✅ Consultation added successfully!");
-
+      return alert("Please fill in all required fields.");
     }
+    alert("✅ Consultation added successfully!");
+
 
   };
 
