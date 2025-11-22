@@ -1,71 +1,116 @@
-import React, { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { BackButton,SaveButton } from "../components/buttons";
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { BackButton, SaveButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "./modifypatient.css"
+import "./modifypatient.css";
 
-function ModifyPatient (){
+function ModifyPatient() {
+  const navigate = useNavigate();
 
-  
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("✅ Patient information saved successfully!");
+
+    const form = e.target;
+
+    const FirstName = form.firstname.value.trim();
+    const LastName = form.lastname.value.trim();
+    const Email = form.email.value.trim();
+    const Phone = form.phone.value.trim();
+    const Address = form.address.value.trim();
+    const Birthdate = form.birthdate.value.trim();
+
+    
+    if (!FirstName || !LastName || !Email || !Phone || !Birthdate) {
+      alert("Please fill in all required fields.");
+      return;
+    }
+
+    alert("Patient information saved successfully!");
   };
+
   return (
     <Layout role="doctor">
-      <Navbar title="Doctor Dashboard" username='Dr. Rayan' />
+      <Navbar title="Doctor Dashboard" username="Dr. Rayan" />
 
-        <div className="modify-container">
-          <div className="main">
-            <h2 id="modifytitle">Modify Patient Information</h2>
+      <div className="modify-container">
+        <div className="main">
+          <h2 id="modifytitle">Modify Patient Information</h2>
 
-            <form id="modifyform" onSubmit={handleSubmit}>
+          <form id="modifyform" onSubmit={handleSubmit}>
+            <div id="grp">
+              <label>First Name *</label>
+              <input
+                type="text"
+                name="firstname"
+                defaultValue="John"
+                placeholder="Enter first name"
+              />
+            </div>
 
-              <div id="grp">
-                <label>Name *</label>
-                <input type="text" defaultValue="John" />
-              </div>
+            <div id="grp">
+              <label>Last Name *</label>
+              <input
+                type="text"
+                name="lastname"
+                defaultValue="Doe"
+                placeholder="Enter last name"
+              />
+            </div>
 
-              <div id="grp">
-                <label>Last Name *</label>
-                <input type="text" defaultValue="Doe" />
-              </div>
+            <div id="grp">
+              <label>Email *</label>
+              <input
+                type="email"
+                name="email"
+                defaultValue="john.doe@email.com"
+                placeholder="Enter email"
+              />
+            </div>
 
-              <div id="grp">
-                <label>Email *</label>
-                <input type="email" defaultValue="john.doe@email.com" />
-              </div>
+            <div id="grp">
+              <label>Phone Number *</label>
+              <input
+                type="text"
+                name="phone"
+                defaultValue="123-456-7890"
+                placeholder="Enter phone number"
+              />
+            </div>
 
-              <div id="grp">
-                <label>Phone Number *</label>
-                <input type="text" defaultValue="123-456-7890" />
-              </div>
+            <div id="grp">
+              <label>Address</label>
+              <input
+                type="text"
+                name="address"
+                defaultValue="123 Main St"
+                placeholder="Enter address (optional)"
+              />
+            </div>
 
-              <div id="grp">
-                <label>Address</label>
-                <input type="text" defaultValue="123 Main St" />
-              </div>
+            <div id="grp">
+              <label>Birthdate *</label>
+              <input
+                type="date"
+                name="birthdate"
+                defaultValue="1990-01-15"
+              />
+            </div>
 
-              <div id="grp">
-                <label>Birthdate *</label>
-                <input type="date" defaultValue="1990-01-15" />
-              </div>
+            <div id="btn">
+              <HashLink to="/Doctor/Managepatients">
+                <BackButton />
+              </HashLink>
 
-              <div id="btn">
-                <HashLink to="/Doctor/Managepatients"><BackButton /></HashLink>
-                <SaveButton />
-                
-              </div>
-            </form>
+              
+              <SaveButton type="submit" />
+            </div>
+          </form>
         </div>
       </div>
-
     </Layout>
-  
-);
-
-};
+  );
+}
 
 export default ModifyPatient;

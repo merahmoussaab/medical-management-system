@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { useLocation } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import Layout from "../components/layout";
@@ -8,6 +8,7 @@ import "./modifypatient.css";
 
 function ModifyAppointment() {
   const location = useLocation();
+
   const appointment = location.state || {
     type: "Current Appointment",
     date: "2025-11-01",
@@ -17,16 +18,25 @@ function ModifyAppointment() {
     notes: "Follow-up required next week",
   };
 
-  const [formData, setFormData] = useState(appointment);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
-  };
-
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("✅ Appointment details saved successfully!");
+
+    const form = e.target;
+
+    const Type = form.type.value.trim();
+    const DateVal = form.date.value.trim();
+    const Time = form.time.value.trim();
+    const Patient = form.patient.value.trim();
+    const Status = form.status.value.trim();
+    const Notes = form.notes.value.trim();
+
+    
+    if (!Type || !DateVal || !Time || !Patient || !Status) {
+      alert("Please fill in all required fields.");
+      return;
+    }
+
+    alert("Appointment details saved successfully!");
   };
 
   return (
@@ -38,61 +48,46 @@ function ModifyAppointment() {
           <h2 id="modifytitle">Modify Appointment</h2>
 
           <form id="modifyform" onSubmit={handleSubmit}>
-
             <div id="grp">
               <label>Appointment Type *</label>
-              <select
-                name="type"
-                value={formData.type}
-                onChange={handleChange}
-              >
+              <select name="type" defaultValue={appointment.type}>
                 <option value="Current Appointment">🩺 Current Appointment</option>
                 <option value="Past Appointment">📅 Past Appointment</option>
                 <option value="Follow-up Appointment">🔁 Follow-up Appointment</option>
               </select>
             </div>
 
-     
             <div id="grp">
               <label>Date *</label>
               <input
                 type="date"
                 name="date"
-                value={formData.date}
-                onChange={handleChange}
+                defaultValue={appointment.date}
               />
             </div>
-
 
             <div id="grp">
               <label>Time *</label>
               <input
                 type="time"
                 name="time"
-                value={formData.time}
-                onChange={handleChange}
+                defaultValue={appointment.time}
               />
             </div>
 
-         
             <div id="grp">
               <label>Patient *</label>
               <input
                 type="text"
                 name="patient"
-                value={formData.patient}
-                onChange={handleChange}
+                defaultValue={appointment.patient}
+                placeholder="Enter patient name"
               />
             </div>
 
-
             <div id="grp">
               <label>Status *</label>
-              <select
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-              >
+              <select name="status" defaultValue={appointment.status}>
                 <option value="Active">🟢 Active</option>
                 <option value="Completed">🔵 Completed</option>
                 <option value="Cancelled">🔴 Cancelled</option>
@@ -105,8 +100,7 @@ function ModifyAppointment() {
               <textarea
                 name="notes"
                 rows="3"
-                value={formData.notes}
-                onChange={handleChange}
+                defaultValue={appointment.notes}
                 placeholder="Enter additional notes..."
               />
             </div>
@@ -115,7 +109,9 @@ function ModifyAppointment() {
               <HashLink to="/Doctor/Appointment">
                 <BackButton />
               </HashLink>
-                <SaveButton onClick={handleSubmit} />
+
+           
+              <SaveButton type="submit" />
             </div>
           </form>
         </div>

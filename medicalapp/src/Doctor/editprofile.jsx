@@ -25,8 +25,27 @@ function Editprofile() {
     setForm({ ...form, [name]: value });
   };
 
+ 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    const { name, email, phone, hospital, password, newPassword } = form;
+
+    if (!name.trim() || !email.trim() || !phone.trim() || !hospital.trim()) {
+      alert("Please fill in all required fields.");
+      return;
+    }
+
+    if (!password.trim()) {
+      alert("Please enter your current password.");
+      return;
+    }
+
+    if (!newPassword.trim()) {
+      alert("Please enter a new password.");
+      return;
+    }
+
     alert("Profile updated successfully!");
   };
 
@@ -41,48 +60,54 @@ function Editprofile() {
           </h2>
 
           <form className="edit-form" onSubmit={handleSubmit}>
+
             <div className="form-group">
-              <label>Full Name</label>
+              <label>Full Name *</label>
               <input
                 type="text"
                 name="name"
                 value={form.name}
                 onChange={handleChange}
+                placeholder="Enter full name"
               />
             </div>
 
             <div className="form-group">
-              <label>Email Address</label>
+              <label>Email Address *</label>
               <input
                 type="email"
                 name="email"
                 value={form.email}
                 onChange={handleChange}
+                placeholder="Enter email address"
               />
             </div>
 
             <div className="form-group">
-              <label>Phone Number</label>
+              <label>Phone Number *</label>
               <input
                 type="text"
                 name="phone"
                 value={form.phone}
                 onChange={handleChange}
+                placeholder="Enter phone number"
               />
             </div>
 
             <div className="form-group">
-              <label>Hospital</label>
+              <label>Hospital *</label>
               <input
                 type="text"
                 name="hospital"
                 value={form.hospital}
                 onChange={handleChange}
+                placeholder="Enter hospital name"
               />
             </div>
 
+     
             <div className="form-group password-group">
-              <label>Current Password</label>
+              <label>Current Password *</label>
               <div className="password-wrapper">
                 <input
                   type={showPassword ? "text" : "password"}
@@ -100,9 +125,9 @@ function Editprofile() {
               </div>
             </div>
 
-      
+    
             <div className="form-group password-group">
-              <label>New Password</label>
+              <label>New Password *</label>
               <div className="password-wrapper">
                 <input
                   type={showNewPassword ? "text" : "password"}
@@ -120,11 +145,14 @@ function Editprofile() {
               </div>
             </div>
 
+   
             <div id="confirm">
               <HashLink to="/Doctor/profile">
                 <BackButton />
               </HashLink>
-              <SaveButton onClick={handleSubmit} />
+
+      
+              <SaveButton type="submit" />
             </div>
           </form>
         </div>

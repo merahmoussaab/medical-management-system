@@ -2,14 +2,29 @@ import React from "react";
 import { Link } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "./modifypatient.css"; 
+import "./modifypatient.css";
 import { HashLink } from "react-router-hash-link";
 import { BackButton, SaveButton } from "../components/buttons";
 
 function AddConsultation() {
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("✅ Consultation added successfully!");
+
+    const form = e.target;
+
+    const PatientName = form.patientname.value.trim();
+    const DateValue = form.date.value.trim();
+    const Diagnosis = form.diagnosis.value.trim();
+    const Prescription = form.prescription.value.trim();
+    const Notes = form.notes.value.trim();
+
+  
+    if (!PatientName || !DateValue || !Diagnosis || !Prescription) {
+      alert("Please fill in all required fields.");
+      return;
+    }
+
+    alert("Consultation added successfully!");
   };
 
   return (
@@ -23,34 +38,50 @@ function AddConsultation() {
           <form id="modifyform" onSubmit={handleSubmit}>
             <div id="grp">
               <label>Patient Name *</label>
-              <input type="text" placeholder="Enter patient name" />
+              <input
+                type="text"
+                name="patientname"
+                placeholder="Enter patient name"
+              />
             </div>
 
             <div id="grp">
               <label>Date *</label>
-              <input type="date" />
+              <input type="date" name="date" />
             </div>
 
             <div id="grp">
               <label>Diagnosis *</label>
-              <input type="text" placeholder="Enter diagnosis" />
+              <input
+                type="text"
+                name="diagnosis"
+                placeholder="Enter diagnosis"
+              />
             </div>
 
             <div id="grp">
               <label>Prescription *</label>
-              <textarea placeholder="Enter prescribed medications..." />
+              <textarea
+                name="prescription"
+                placeholder="Enter prescribed medications..."
+              />
             </div>
 
             <div id="grp">
               <label>Notes</label>
-              <textarea placeholder="Additional notes (optional)" />
+              <textarea
+                name="notes"
+                placeholder="Additional notes (optional)"
+              />
             </div>
 
             <div id="btn">
-              <HashLink to="/Doctor/Consultations" >
-                  <BackButton />
+              <HashLink to="/Doctor/Consultations">
+                <BackButton />
               </HashLink>
-              <SaveButton />
+
+           
+              <SaveButton type="submit" />
             </div>
           </form>
         </div>

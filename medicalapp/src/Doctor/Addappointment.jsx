@@ -8,7 +8,22 @@ import "./modifypatient.css";
 function Addappointment() {
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("✅ Appointment added successfully!");
+
+    const form = e.target;
+
+    const PatientName = form.patientname.value.trim();
+    const DoctorName = form.doctorname.value.trim();
+    const DateValue = form.date.value.trim();
+    const TimeValue = form.time.value.trim();
+    const Notes = form.notes.value.trim();
+
+   
+    if (!PatientName || !DoctorName || !DateValue || !TimeValue) {
+      alert("Please fill in all required fields.");
+      return;
+    }
+
+    alert("Appointment added successfully!");
   };
 
   return (
@@ -22,34 +37,47 @@ function Addappointment() {
           <form id="modifyform" onSubmit={handleSubmit}>
             <div id="grp">
               <label>Patient Name *</label>
-              <input type="text" placeholder="Enter patient name" required />
+              <input
+                type="text"
+                name="patientname"
+                placeholder="Enter patient name"
+              />
             </div>
 
             <div id="grp">
               <label>Doctor *</label>
-              <input type="text" placeholder="Enter doctor name" required />
+              <input
+                type="text"
+                name="doctorname"
+                placeholder="Enter doctor name"
+              />
             </div>
 
             <div id="grp">
               <label>Date *</label>
-              <input type="date" required />
+              <input type="date" name="date" />
             </div>
 
             <div id="grp">
               <label>Time *</label>
-              <input type="time" required />
+              <input type="time" name="time" />
             </div>
 
             <div id="grp">
               <label>Reason / Notes</label>
-              <textarea placeholder="Enter reason for appointment (optional)" />
+              <textarea
+                name="notes"
+                placeholder="Enter reason for appointment (optional)"
+              />
             </div>
 
             <div id="btn">
               <HashLink to="/Doctor/Appointment">
                 <BackButton />
               </HashLink>
-              <SaveButton />
+
+            
+              <SaveButton type="submit" />
             </div>
           </form>
         </div>
