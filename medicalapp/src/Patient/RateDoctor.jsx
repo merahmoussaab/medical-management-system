@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { HashLink } from "react-router-hash-link"; 
+import { useParams } from "react-router-dom";
+import { HashLink } from "react-router-hash-link";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { SaveButton, BackButton } from "../components/buttons";
@@ -27,9 +27,6 @@ function StarRating({ value = 0, max = 5, onChange, name, index }) {
         type="button"
         aria-label={`${name || "rating"}-${index ?? ""}-star-${i}`}
         onClick={() => onChange && onChange(i)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") onChange && onChange(i);
-        }}
         style={{
           cursor: "pointer",
           background: "transparent",
@@ -38,7 +35,7 @@ function StarRating({ value = 0, max = 5, onChange, name, index }) {
           fontSize: "22px",
         }}
       >
-        <span style={{ color: filled ? "#f5b301" : "#cfcfcf", fontSize: "22px" }}>
+        <span style={{ color: filled ? "#f5b301" : "#cfcfcf" }}>
           {filled ? "★" : "☆"}
         </span>
       </button>
@@ -49,9 +46,10 @@ function StarRating({ value = 0, max = 5, onChange, name, index }) {
 
 function RateDoctor() {
   const { doctorId } = useParams();
+
   const navigate = useNavigate();
   
-  
+
   const [form, setForm] = useState({
     criteria: Array(criteriaLabels.length).fill(0),
     overall: 0,
@@ -60,7 +58,7 @@ function RateDoctor() {
   });
 
   useEffect(() => {
-   
+
     const stored = JSON.parse(localStorage.getItem("doctorRatings")) || {};
     if (stored[doctorId]) setForm(stored[doctorId]);
   }, [doctorId]);
@@ -84,6 +82,7 @@ function RateDoctor() {
       setForm((prev) => ({ ...prev, [field]: val }));
     }
   };
+
 
   const handleSubmit = () => {
     const { criteria, overall, recommend, comments } = form;
@@ -109,6 +108,7 @@ function RateDoctor() {
 
   const consultationId = "C101"; 
 
+
   return (
     <Layout role="patient">
       <Navbar title="Rate Doctor" username="Patient" />
@@ -120,8 +120,9 @@ function RateDoctor() {
         <div style={{ width: "100%", maxWidth: "800px" }}>
           <h2 className="page-title">Rate Doctor {doctorId}</h2>
 
-          <form className="feedback-form">
+          <form className="feedback-form" onSubmit={handleSubmit}>
             <h3 className="section-title">Criteria of Doctor</h3>
+
             <div className="criteria-grid">
               {criteriaLabels.map((label, index) => (
                 <div key={index} className="criteria-item">
@@ -138,6 +139,7 @@ function RateDoctor() {
             </div>
 
             <h3 className="section-title">Overall Experience</h3>
+
             <div className="form-group">
               <label>Overall Satisfaction:</label>
               <StarRating
@@ -171,13 +173,20 @@ function RateDoctor() {
 
             <div
               className="button-group"
-              style={{ display: "flex", justifyContent: "space-between", marginTop: "25px" }}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginTop: "25px",
+              }}
             >
+         
               <HashLink smooth to={`/Patient/ViewConsultation/${consultationId}`}>
                 <BackButton />
               </HashLink>
 
-              <SaveButton type="button" onClick={handleSubmit} />
+
+              
+                <SaveButton type="submit" />
             </div>
           </form>
         </div>

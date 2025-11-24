@@ -3,13 +3,23 @@ import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../main.css";
 import "./superadmin.css";
-import { SaveButton, BackButton } from "../components/buttons";
+import { SaveButton, BackButton, UnlinkButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 function EditCabinet() {
   const location = useLocation();
+  const navigate = useNavigate();
   const selectedCabinet = location.state?.cabinet || {};
+
+  // Temporary static doctors list (replace with API)
+  const allDoctors = [
+    { id: 1, name: "Dr. Ahmed", specialty: "Dermatologist", avatar: "../assets/doc1.png" },
+    { id: 2, name: "Dr. Sara", specialty: "Cardiologist", avatar: "../assets/doc3.png" },
+    { id: 3, name: "Dr. Malik", specialty: "Dentist", avatar: "../assets/doc2.png" },
+    { id: 4, name: "Dr. Lina", specialty: "Neurologist", avatar: "../assets/doc4.png" },
+    { id: 5, name: "Dr. Youcef", specialty: "General Medicine", avatar: "../assets/image.png" },
+  ];
 
   const defaultWorkingDays = {
     Monday: { active: false, from: "", to: "" },
@@ -24,14 +34,19 @@ function EditCabinet() {
   const [cabinet, setCabinet] = useState({
     name: selectedCabinet.name || "",
     location: selectedCabinet.location || "",
+    doctors: selectedCabinet.doctors || [],
     workingDays: selectedCabinet.workingDays || defaultWorkingDays,
   });
 
+  const [selectedDoctorId, setSelectedDoctorId] = useState("");
+
+  // Form change
   const handleChange = (e) => {
     const { name, value } = e.target;
     setCabinet({ ...cabinet, [name]: value });
   };
 
+  // Working day logic
   const handleDayChange = (day, field, value) => {
     setCabinet((prev) => ({
       ...prev,
@@ -42,30 +57,59 @@ function EditCabinet() {
     }));
   };
 
+  // Add doctor
+  const addDoctor = () => {
+    if (!selectedDoctorId) return;
+
+    if (cabinet.doctors.length >= 5) {
+      alert("Maximum 5 doctors per cabinet.");
+      return;
+    }
+
+    const doctor = allDoctors.find((d) => d.id === Number(selectedDoctorId));
+    if (!doctor) return;
+
+    if (cabinet.doctors.some((d) => d.id === doctor.id)) {
+      alert("Doctor already assigned.");
+      return;
+    }
+
+    setCabinet((prev) => ({
+      ...prev,
+      doctors: [...prev.doctors, doctor],
+    }));
+
+    setSelectedDoctorId("");
+  };
+
+  // Remove doctor
+  const removeDoctor = (id) => {
+    setCabinet((prev) => ({
+      ...prev,
+      doctors: prev.doctors.filter((d) => d.id !== id),
+    }));
+  };
+
+  // Add new doctor navigation
+  const addNewDoctor = () => {
+    navigate("/super-admin/add-doctor", {
+      state: { assignToCabinet: true, cabinetId: selectedCabinet.id },
+    });
+  };
+
+  // Submit
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!cabinet.name.trim()) {
-      alert("Please enter the cabinet name.");
+    if (!cabinet.name.trim() || !cabinet.location.trim()) {
+      alert("Please fill all fields.");
       return;
     }
 
-    if (!cabinet.location.trim()) {
-      alert("Please enter the location.");
-      return;
-    }
-
-    // Validate working hours
     for (const [day, info] of Object.entries(cabinet.workingDays)) {
-      if (info.active) {
-        if (!info.from || !info.to) {
-          alert(`Please select both start and end times for ${day}.`);
-          return;
-        }
-        if (info.from >= info.to) {
-          alert(`Start time must be earlier than end time for ${day}.`);
-          return;
-        }
+      if (info.active && (!info.from || !info.to || info.from >= info.to)) {
+        alert(`Invalid working hours for ${day}`);
+        return;
       }
     }
 
@@ -78,8 +122,63 @@ function EditCabinet() {
       <Navbar title="Edit Cabinet" username="Super Admin" />
 
       <div className="dashboard-container">
+
+        {/* =======================
+            ASSIGNED DOCTORS SECTION
+        ======================== */}
         <div className="edit-profile-card">
-          <h2 className="edit-title">Edit Cabinet</h2>
+          <h2 className="edit-title">Assigned Doctors</h2>
+
+          {/* --- Doctors List --- */}
+          <div className="doctor-list">
+            {cabinet.doctors.length === 0 ? (
+              <p className="no-doctors-text">No doctors assigned yet.</p>
+            ) : (
+              cabinet.doctors.map((doc) => (
+                <div className="doctor-item" key={doc.id}>
+                  <div className="doctor-left">
+                    <img className="doctor-avatar" src={doc.avatar} alt={doc.name} />
+                    <div className="doctor-info">
+                      <span className="doctor-name">{doc.name}</span>
+                      <span className="doctor-spec">{doc.specialty}</span>
+                    </div>
+                  </div>
+
+                  <UnlinkButton onClick={() => removeDoctor(doc.id)} />
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* --- Assign existing doctor --- */}
+          <div className="doctor-select-row">
+            <select
+              value={selectedDoctorId}
+              onChange={(e) => setSelectedDoctorId(e.target.value)}
+            >
+              <option value="">-- Select Doctor --</option>
+              {allDoctors.map((doc) => (
+                <option key={doc.id} value={doc.id}>
+                  {doc.name} ({doc.specialty})
+                </option>
+              ))}
+            </select>
+            <button className="assign-doctor-btn" onClick={addDoctor}>
+              Assign Doctor
+            </button>
+          </div>
+
+          {/* --- Add new doctor --- */}
+          <button className="add-new-doctor-btn" onClick={addNewDoctor}>
+            + Add New Doctor
+          </button>
+        </div>
+
+        {/* =======================
+            CABINET FORM SECTION
+        ======================== */}
+        <div className="edit-profile-card">
+          <h2 className="edit-title">Edit Cabinet Details</h2>
 
           <form className="edit-form" onSubmit={handleSubmit}>
             <div className="form-group">
@@ -104,6 +203,7 @@ function EditCabinet() {
               />
             </div>
 
+            {/* Working Days */}
             <div className="form-group">
               <label>Working Days & Hours</label>
               <div className="working-days-container">
@@ -119,6 +219,7 @@ function EditCabinet() {
                       />
                       {day}
                     </label>
+
                     {info.active && (
                       <div className="time-inputs">
                         <input
