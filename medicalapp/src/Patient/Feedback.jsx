@@ -8,15 +8,13 @@ import "../Doctor/managepatients.css";
 import "./feedback.css";
 
 const criteriaLabels = [
-  "Experience",
   "Equipment",
   "Reception",
   "Punctuality",
   "Hygiene",
   "Competence",
-  "Disponibilité",
-  "Distance",
-  "L’endroit"
+  "Disponibility",
+  "Place"
 ];
 
 function StarRating({ value = 0, max = 5, onChange, name, index }) {
@@ -132,15 +130,7 @@ function Feedback() {
             />
           </div>
 
-          <div className="form-group">
-            <label>Would you recommend this doctor?</label>
-            <StarRating
-              value={form.recommend}
-              max={5}
-              name="recommend"
-              onChange={(val) => handleStarChange("recommend", val)}
-            />
-          </div>
+         
 
           <div className="form-group">
             <label>Additional Comments:</label>
