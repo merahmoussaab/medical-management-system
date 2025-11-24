@@ -5,6 +5,7 @@ import "./AddAppointement.css";
 import "../main.css";
 import { HashLink } from "react-router-hash-link";
 import { BackButton } from "../components/buttons";
+import { useNavigate } from "react-router-dom";
 
 function Addappointement() {
   const [formData, setFormData] = useState({
@@ -14,18 +15,26 @@ function Addappointement() {
     reason: "",
   });
 
-  const handleChange = (e) => {
+   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
+ 
 
+ const navigate = useNavigate();
   const handleSubmit = (e) => {
-    e.preventDefault();
-    alert(
-      `Appointment requested with ${formData.doctor} on ${formData.date} at ${formData.time}`
-    );
-    setFormData({ doctor: "", date: "", time: "", reason: "" });
-  };
-
+      e.preventDefault();
+      const form = e.target;
+      const doctor = form.doctor.value.trim();
+      const date = form.date.value.trim();
+      const time = form.time.value.trim();
+      const reason = form.reason.value.trim();
+      if (!doctor || !date || !time || !reason) {
+        alert("Please upload before saving.");
+        return;
+      }
+      alert("Your data saved successfully!");
+      navigate("/Patient/Appointement");
+    };
   return (
     <div className="patient-layout">
       <Sidebar role="patient" />

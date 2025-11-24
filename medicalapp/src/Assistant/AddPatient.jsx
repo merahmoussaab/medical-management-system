@@ -25,11 +25,18 @@ function AddPatient() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Validate required fields
-    if (!patient.name || !patient.lastName || !patient.email || !patient.phoneNumber || !patient.birthdate || !patient.password) {
+    form = e.target;
+    const name = form.name.value.trim();
+    const lastName = form.lastName.value.trim();
+    const email = form.email.value.trim();
+    const phoneNumber = form.phoneNumber.value.trim();
+    const birthdate = form.birthdate.value.trim();
+    const password = form.password.value.trim();
+    
+    if (!name || !lastName || !phoneNumber || !birthdate || !password) {
       return alert("Please fill all required fields.");
     }
-    if (!patient.email.includes("@")) {
+    if (!email.includes("@")) {
       return alert("Invalid email address.");
     }
     alert("Patient added successfully!");
