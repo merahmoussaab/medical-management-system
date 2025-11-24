@@ -75,7 +75,6 @@ function ConsultationPatient() {
                   <td>{c.prescription}</td>
                   <td>{c.doctorName}</td>
                   <td id="actions">
-                    {/* View Consultation Details */}
                     <button
                       id="more"
                       className="btn-icon"
