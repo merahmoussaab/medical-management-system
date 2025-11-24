@@ -188,6 +188,7 @@ cd medicalapp
 npm install
 npm install react-chartjs-2
 npm install react-router-dom
+npm install leaflet react-leaflet
 npm run dev
 ```
 
