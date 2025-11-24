@@ -35,7 +35,11 @@ function EditAppointment() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!appointment.selectedDoctor || !appointment.date || !appointment.timeSlot) {
+    form = e.target;
+    const selectedDoctor = form.selectedDoctor.value.trim();
+    const date = form.date.value.trim();
+    const timeSlot = form.timeSlot.value.trim();
+    if (!selectedDoctor || !date || !timeSlot) {
       return alert("Please fill all required fields.");
     }
     alert("Appointment updated successfully!");

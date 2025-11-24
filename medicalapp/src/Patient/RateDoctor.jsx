@@ -51,7 +51,7 @@ function RateDoctor() {
   const { doctorId } = useParams();
   const navigate = useNavigate();
   
-  // Start with empty stars
+  
   const [form, setForm] = useState({
     criteria: Array(criteriaLabels.length).fill(0),
     overall: 0,
@@ -60,7 +60,7 @@ function RateDoctor() {
   });
 
   useEffect(() => {
-    // Load previous rating if it exists
+   
     const stored = JSON.parse(localStorage.getItem("doctorRatings")) || {};
     if (stored[doctorId]) setForm(stored[doctorId]);
   }, [doctorId]);
@@ -85,7 +85,29 @@ function RateDoctor() {
     }
   };
 
-  const consultationId = "C101"; // example, replace with real if needed
+  const handleSubmit = () => {
+    const { criteria, overall, recommend, comments } = form;
+    const hasAnyCriterion = Array.isArray(criteria) && criteria.some((c) => c > 0);
+
+    if (overall === 0 || recommend === 0) {
+      alert("Veuillez renseigner la satisfaction globale et la recommandation avant d'enregistrer.");
+      return;
+    }
+
+    if (!hasAnyCriterion) {
+      alert("Veuillez noter au moins un critère avant d'enregistrer.");
+      return;
+    }
+
+    const stored = JSON.parse(localStorage.getItem("doctorRatings")) || {};
+    stored[doctorId] = form;
+    localStorage.setItem("doctorRatings", JSON.stringify(stored));
+
+    alert("Votre évaluation a été envoyée avec succès !");
+    navigate(`/patient/Consultation`);
+  };
+
+  const consultationId = "C101"; 
 
   return (
     <Layout role="patient">
@@ -155,18 +177,7 @@ function RateDoctor() {
                 <BackButton />
               </HashLink>
 
-              <SaveButton
-                type="button"
-                onClick={() => {
-                  const stored = JSON.parse(localStorage.getItem("doctorRatings")) || {};
-                  stored[doctorId] = form;
-                  localStorage.setItem("doctorRatings", JSON.stringify(stored));
-
-                  alert("Your rating has been submitted successfully!");
-
-                  navigate(`/Patient/ViewDoctor/${doctorId}`);
-                }}
-              />
+              <SaveButton type="button" onClick={handleSubmit} />
             </div>
           </form>
         </div>

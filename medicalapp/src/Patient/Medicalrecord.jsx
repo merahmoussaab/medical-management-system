@@ -5,6 +5,8 @@ import { BackButton , SaveButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
 import "../main.css";
 import "../Doctor/managepatients.css";
+import { useNavigate } from "react-router-dom";
+
 
 function Medicalrecord() {
   const [notes, setNotes] = useState("");
@@ -14,9 +16,18 @@ function Medicalrecord() {
     setFile(e.target.files[0]);
   };
 
+  const navigate = useNavigate();
   const handleSubmit = (e) => {
     e.preventDefault();
+    const form = e.target;
+    const file = form.file.files[0];
+    const notes = form.notes.value.trim();
+    if (!file || !notes) {
+      alert("Please upload before saving.");
+      return;
+    }
     alert("Your data saved successfully!");
+    navigate("/Patient/Dashboard");
   };
 
   return (
@@ -33,6 +44,7 @@ function Medicalrecord() {
               type="file"
               accept="application/pdf"
               onChange={handleFileChange}
+              name="file"
             />
             {file && <p className="file-name">Selected: {file.name}</p>}
           </div>
@@ -44,6 +56,7 @@ function Medicalrecord() {
               placeholder="Write your notes here..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
+              name="notes"
             ></textarea>
           </div>
 
@@ -51,7 +64,7 @@ function Medicalrecord() {
             <HashLink to= "/Patient/Dashboard">
               <BackButton />
             </HashLink>
-            <SaveButton onClick={handleSubmit} />
+            <SaveButton type="submit" />
           </div>
         </form>
       </div>
