@@ -4,7 +4,8 @@ import Navbar from "../components/navbar";
 import "./superadmin.css";
 import { SaveButton, BackButton, UnlinkButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
-import MapPicker from "../components/mappicker"; 
+import { useNavigate } from "react-router-dom";
+import MapPicker from "../components/mappicker";
 
 function AddCabinet() {
   const daysOfWeek = [
@@ -12,7 +13,6 @@ function AddCabinet() {
     "Thursday", "Friday", "Saturday", "Sunday"
   ];
 
-  // Temporary static doctors list
   const allDoctors = [
     { id: 1, name: "Dr. Ahmed", specialty: "Dermatologist", avatar: "../assets/doc1.png" },
     { id: 2, name: "Dr. Sara", specialty: "Cardiologist", avatar: "../assets/doc3.png" },
@@ -40,27 +40,38 @@ function AddCabinet() {
     setCabinet({ ...cabinet, [name]: value });
   };
 
-  const handleDayToggle = (day) => {
-    setCabinet({
-      ...cabinet,
-      workingHours: {
-        ...cabinet.workingHours,
-        [day]: {
-          ...cabinet.workingHours[day],
-          active: !cabinet.workingHours[day].active
-        }
+  const updateMapFromAddress = async (address) => {
+    if (address.length < 3) return;
+
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${address}`
+      );
+      const data = await res.json();
+      if (data.length > 0) {
+        const { lat, lon, display_name } = data[0];
+
+        setCoordinates({ lat, lng: lon });
+        setCabinet(prev => ({ ...prev, location: display_name }));
       }
-    });
+    } catch (err) {
+      console.log("Location search error:", err);
+    }
   };
 
-  const handleTimeChange = (day, type, value) => {
-    setCabinet({
-      ...cabinet,
-      workingHours: {
-        ...cabinet.workingHours,
-        [day]: { ...cabinet.workingHours[day], [type]: value }
+  const updateAddressFromMap = async (lat, lng) => {
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
+      );
+      const data = await res.json();
+
+      if (data && data.display_name) {
+        setCabinet(prev => ({ ...prev, location: data.display_name }));
       }
-    });
+    } catch (err) {
+      console.log("Reverse geocode error:", err);
+    }
   };
 
   const searchLocations = async (query) => {
@@ -68,6 +79,7 @@ function AddCabinet() {
       setSuggestions([]);
       return;
     }
+
     const res = await fetch(
       `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${query}`
     );
@@ -81,7 +93,6 @@ function AddCabinet() {
     setSuggestions([]);
   };
 
-  // Assign doctor
   const addDoctor = () => {
     if (!selectedDoctorId) return;
 
@@ -113,9 +124,12 @@ function AddCabinet() {
     }));
   };
 
+  const navigate = useNavigate();
+
   const addNewDoctor = () => {
-    alert("Navigate to Add Doctor page"); // Replace with navigation logic if needed
+    navigate("/super-admin/add-doctor");
   };
+
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -123,24 +137,6 @@ function AddCabinet() {
     if (!cabinet.name.trim() || !cabinet.location.trim()) {
       alert("Please enter both Cabinet Name and Location.");
       return;
-    }
-
-    const activeDays = daysOfWeek.filter(d => cabinet.workingHours[d].active);
-    if (activeDays.length === 0) {
-      alert("Please select at least one working day.");
-      return;
-    }
-
-    for (let day of activeDays) {
-      const { startTime, endTime } = cabinet.workingHours[day];
-      if (!startTime || !endTime) {
-        alert(`Please enter start and end time for ${day}.`);
-        return;
-      }
-      if (startTime >= endTime) {
-        alert(`End time must be after start time for ${day}.`);
-        return;
-      }
     }
 
     console.log("Submitting Cabinet:", cabinet, coordinates);
@@ -153,13 +149,9 @@ function AddCabinet() {
 
       <div className="dashboard-container">
 
-        {/* =======================
-            ASSIGNED DOCTORS SECTION
-        ======================== */}
         <div className="edit-profile-card">
           <h2 className="edit-title">Assign Doctors</h2>
 
-          {/* Doctor List */}
           <div className="doctor-list">
             {cabinet.doctors.length === 0 ? (
               <p className="no-doctors-text">No doctors assigned yet.</p>
@@ -173,14 +165,12 @@ function AddCabinet() {
                       <span className="doctor-spec">{doc.specialty}</span>
                     </div>
                   </div>
-
                   <UnlinkButton onClick={() => removeDoctor(doc.id)} />
                 </div>
               ))
             )}
           </div>
 
-          {/* Assign existing doctor */}
           <div className="doctor-select-row">
             <select
               value={selectedDoctorId}
@@ -198,15 +188,11 @@ function AddCabinet() {
             </button>
           </div>
 
-          {/* Add new doctor */}
           <button className="add-new-doctor-btn" onClick={addNewDoctor}>
             + Add New Doctor
           </button>
         </div>
 
-        {/* =======================
-            CABINET FORM SECTION
-        ======================== */}
         <div className="edit-profile-card">
           <h2 className="edit-title">Add Cabinet Details</h2>
 
@@ -231,10 +217,13 @@ function AddCabinet() {
                 onChange={(e) => {
                   handleChange(e);
                   searchLocations(e.target.value);
+
+                  updateMapFromAddress(e.target.value);
                 }}
-                placeholder="Enter street, city, etc."
+                placeholder="Enter street, city,…"
                 autoComplete="off"
               />
+
               {suggestions.length > 0 && (
                 <div className="autocomplete-box">
                   {suggestions.map(item => (
@@ -262,43 +251,15 @@ function AddCabinet() {
 
             <MapPicker
               coordinates={coordinates}
-              setCoordinates={setCoordinates}
-              setAddress={addr => setCabinet({ ...cabinet, location: addr })}
+              setCoordinates={(coords) => {
+                setCoordinates(coords);
+
+                updateAddressFromMap(coords.lat, coords.lng);
+              }}
+              setAddress={(addr) =>
+                setCabinet(prev => ({ ...prev, location: addr }))
+              }
             />
-
-            <div className="form-group">
-              <label>Working Days & Hours</label>
-              <div className="working-days-container">
-                {daysOfWeek.map(day => (
-                  <div key={day} className="day-hour-card">
-                    <label className="day-checkbox">
-                      <input
-                        type="checkbox"
-                        checked={cabinet.workingHours[day].active}
-                        onChange={() => handleDayToggle(day)}
-                      />
-                      {day}
-                    </label>
-
-                    {cabinet.workingHours[day].active && (
-                      <div className="time-inputs">
-                        <input
-                          type="time"
-                          value={cabinet.workingHours[day].startTime}
-                          onChange={e => handleTimeChange(day, "startTime", e.target.value)}
-                        />
-                        <span>to</span>
-                        <input
-                          type="time"
-                          value={cabinet.workingHours[day].endTime}
-                          onChange={e => handleTimeChange(day, "endTime", e.target.value)}
-                        />
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
 
             <div className="form-button">
               <HashLink to="/super-admin/cabinets">
