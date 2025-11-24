@@ -13,7 +13,7 @@ function EditDoctor() {
     phone: "123-456-789",
     email: "emily.carter@hospital.com",
     specialty: "Cardiology",
-    startDate: "2018-05", // YYYY-MM
+    startDate: "2018-05", 
     experience: { years: 0, months: 0 },
     isSuperDoctor: true,
   });
@@ -27,7 +27,7 @@ function EditDoctor() {
   };
 
   const handleStartDateChange = (e) => {
-    const startDate = e.target.value; // format YYYY-MM
+    const startDate = e.target.value; 
     setDoctor(prev => {
       const [year, month] = startDate.split("-").map(Number);
       const today = new Date();

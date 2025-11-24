@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../main.css";
@@ -6,13 +6,13 @@ import "./superadmin.css";
 import { SaveButton, BackButton, UnlinkButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
 import { useLocation, useNavigate } from "react-router-dom";
+import MapPicker from "../components/mappicker";
 
 function EditCabinet() {
   const location = useLocation();
   const navigate = useNavigate();
   const selectedCabinet = location.state?.cabinet || {};
 
-  // Temporary static doctors list (replace with API)
   const allDoctors = [
     { id: 1, name: "Dr. Ahmed", specialty: "Dermatologist", avatar: "../assets/doc1.png" },
     { id: 2, name: "Dr. Sara", specialty: "Cardiologist", avatar: "../assets/doc3.png" },
@@ -36,17 +36,59 @@ function EditCabinet() {
     location: selectedCabinet.location || "",
     doctors: selectedCabinet.doctors || [],
     workingDays: selectedCabinet.workingDays || defaultWorkingDays,
+    lat: selectedCabinet.lat || "",
+    lng: selectedCabinet.lng || "",
   });
 
   const [selectedDoctorId, setSelectedDoctorId] = useState("");
 
-  // Form change
+  useEffect(() => {
+    if (cabinet.location.length < 3) return;
+
+    const fetchCoords = async () => {
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${cabinet.location}`
+        );
+        const data = await res.json();
+        if (data[0]) {
+          setCabinet((prev) => ({
+            ...prev,
+            lat: data[0].lat,
+            lng: data[0].lon,
+          }));
+        }
+      } catch (err) {
+        console.log("Location search error:", err);
+      }
+    };
+
+    fetchCoords();
+  }, [cabinet.location]);
+
+  const updateLocationFromMap = async (lat, lng) => {
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
+      );
+      const data = await res.json();
+
+      setCabinet((prev) => ({
+        ...prev,
+        lat,
+        lng,
+        location: data.display_name || prev.location,
+      }));
+    } catch (err) {
+      console.log("Reverse geocode error:", err);
+    }
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setCabinet({ ...cabinet, [name]: value });
   };
 
-  // Working day logic
   const handleDayChange = (day, field, value) => {
     setCabinet((prev) => ({
       ...prev,
@@ -57,12 +99,11 @@ function EditCabinet() {
     }));
   };
 
-  // Add doctor
   const addDoctor = () => {
     if (!selectedDoctorId) return;
 
     if (cabinet.doctors.length >= 5) {
-      alert("Maximum 5 doctors per cabinet.");
+      alert("Maximum 5 doctors allowed");
       return;
     }
 
@@ -70,7 +111,7 @@ function EditCabinet() {
     if (!doctor) return;
 
     if (cabinet.doctors.some((d) => d.id === doctor.id)) {
-      alert("Doctor already assigned.");
+      alert("Already assigned");
       return;
     }
 
@@ -82,7 +123,6 @@ function EditCabinet() {
     setSelectedDoctorId("");
   };
 
-  // Remove doctor
   const removeDoctor = (id) => {
     setCabinet((prev) => ({
       ...prev,
@@ -90,31 +130,29 @@ function EditCabinet() {
     }));
   };
 
-  // Add new doctor navigation
   const addNewDoctor = () => {
     navigate("/super-admin/add-doctor", {
       state: { assignToCabinet: true, cabinetId: selectedCabinet.id },
     });
   };
 
-  // Submit
   const handleSubmit = (e) => {
     e.preventDefault();
 
     if (!cabinet.name.trim() || !cabinet.location.trim()) {
-      alert("Please fill all fields.");
+      alert("Fill all fields");
       return;
     }
 
     for (const [day, info] of Object.entries(cabinet.workingDays)) {
       if (info.active && (!info.from || !info.to || info.from >= info.to)) {
-        alert(`Invalid working hours for ${day}`);
+        alert(`Invalid hours for ${day}`);
         return;
       }
     }
 
     console.log("Updated Cabinet:", cabinet);
-    alert("Cabinet updated successfully!");
+    alert("Cabinet updated!");
   };
 
   return (
@@ -123,13 +161,9 @@ function EditCabinet() {
 
       <div className="dashboard-container">
 
-        {/* =======================
-            ASSIGNED DOCTORS SECTION
-        ======================== */}
         <div className="edit-profile-card">
           <h2 className="edit-title">Assigned Doctors</h2>
 
-          {/* --- Doctors List --- */}
           <div className="doctor-list">
             {cabinet.doctors.length === 0 ? (
               <p className="no-doctors-text">No doctors assigned yet.</p>
@@ -143,14 +177,12 @@ function EditCabinet() {
                       <span className="doctor-spec">{doc.specialty}</span>
                     </div>
                   </div>
-
                   <UnlinkButton onClick={() => removeDoctor(doc.id)} />
                 </div>
               ))
             )}
           </div>
 
-          {/* --- Assign existing doctor --- */}
           <div className="doctor-select-row">
             <select
               value={selectedDoctorId}
@@ -163,20 +195,17 @@ function EditCabinet() {
                 </option>
               ))}
             </select>
+
             <button className="assign-doctor-btn" onClick={addDoctor}>
               Assign Doctor
             </button>
           </div>
 
-          {/* --- Add new doctor --- */}
           <button className="add-new-doctor-btn" onClick={addNewDoctor}>
             + Add New Doctor
           </button>
         </div>
 
-        {/* =======================
-            CABINET FORM SECTION
-        ======================== */}
         <div className="edit-profile-card">
           <h2 className="edit-title">Edit Cabinet Details</h2>
 
@@ -199,13 +228,31 @@ function EditCabinet() {
                 name="location"
                 value={cabinet.location}
                 onChange={handleChange}
-                placeholder="Location"
+                placeholder="Street, city..."
               />
             </div>
 
-            {/* Working Days */}
+            <div className="form-group">
+              <label>Latitude</label>
+              <input type="text" value={cabinet.lat} disabled />
+            </div>
+
+            <div className="form-group">
+              <label>Longitude</label>
+              <input type="text" value={cabinet.lng} disabled />
+            </div>
+
+            <MapPicker
+              coordinates={{ lat: cabinet.lat, lng: cabinet.lng }}
+              setCoordinates={(coords) => updateLocationFromMap(coords.lat, coords.lng)}
+              setAddress={(addr) =>
+                setCabinet((prev) => ({ ...prev, location: addr }))
+              }
+            />
+
             <div className="form-group">
               <label>Working Days & Hours</label>
+
               <div className="working-days-container">
                 {Object.entries(cabinet.workingDays).map(([day, info]) => (
                   <div key={day} className="day-hour-card">
