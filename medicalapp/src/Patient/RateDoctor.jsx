@@ -171,7 +171,7 @@ function RateDoctor() {
                   alert("Your rating has been submitted successfully!");
                 }}
               >
-                <SaveButton type="button" />
+                <SaveButton type="sumbit" />
               </HashLink>
             </div>
           </form>
