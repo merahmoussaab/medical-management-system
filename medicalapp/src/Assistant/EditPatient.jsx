@@ -25,10 +25,16 @@ function EditPatient() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!patient.name || !patient.lastName || !patient.email || !patient.phoneNumber || !patient.birthdate) {
+    const form = e.target;
+    const name = form.name.value.trim();
+    const lastName = form.lastName.value.trim();
+    const email = form.email.value.trim();
+    const phoneNumber = form.phoneNumber.value.trim();
+    const birthdate = form.birthdate.value.trim();
+    if (!name || !lastName  || !phoneNumber || !birthdate) {
       return alert("Please fill all required fields.");
     }
-    if (!patient.email.includes("@")) {
+    if (!email.includes("@")) {
       return alert("Invalid email address.");
     }
     alert("Patient information updated successfully!");

@@ -6,7 +6,7 @@ import { HashLink } from "react-router-hash-link";
 import "../main.css";
 import "../Doctor/managepatients.css";
 import "./feedback.css";
-
+import { useNavigate } from "react-router-dom";
 const criteriaLabels = [
   "Equipment",
   "Reception",
@@ -54,37 +54,50 @@ function StarRating({ value = 0, max = 5, onChange, name, index }) {
 }
 
 function Feedback() {
-  const [form, setForm] = useState({
-    criteria: Array(criteriaLabels.length).fill(0),
-    satisfaction: 0,
-    recommend: 0,
-    comments: "",
-  });
+    const [form, setForm] = useState({
+      criteria: Array(criteriaLabels.length).fill(0),
+      satisfaction: 0,
+      recommend: 0,
+      comments: "",
+    });
 
-  const handleInputChange = (e) => {
-    const { name, value, type } = e.target;
-    setForm((prev) => ({
-      ...prev,
-      [name]: type === "number" ? Number(value) : value,
-    }));
-  };
+    const handleInputChange = (e) => {
+      const { name, value, type } = e.target;
+      setForm((prev) => ({
+        ...prev,
+        [name]: type === "number" ? Number(value) : value,
+      }));
+    };
 
-  const handleStarChange = (field, val, idx = null) => {
-    if (field === "criteria") {
-      setForm((prev) => {
-        const newCriteria = [...prev.criteria];
-        newCriteria[idx] = val;
-        return { ...prev, criteria: newCriteria };
-      });
-    } else {
-      setForm((prev) => ({ ...prev, [field]: val }));
-    }
-  };
+    const handleStarChange = (field, val, idx = null) => {
+      if (field === "criteria") {
+        setForm((prev) => {
+          const newCriteria = [...prev.criteria];
+          newCriteria[idx] = val;
+          return { ...prev, criteria: newCriteria };
+        });
+      } else {
+        setForm((prev) => ({ ...prev, [field]: val }));
+      }
+    };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    alert("Thank you! Your feedback has been submitted.");
-  };
+    const navigate = useNavigate();
+    const handleSubmit = (e) => {
+      e.preventDefault();
+
+      const { criteria, satisfaction, recommend, comments } = form;
+
+      const hasAnyCriterion = Array.isArray(criteria) && criteria.some((c) => c > 0);
+      const hasAnyRating = hasAnyCriterion || Number(satisfaction) > 0 || Number(recommend) > 0;
+
+      if (!hasAnyRating) {
+        alert("Veuillez noter au moins une étoile avant d'enregistrer.");
+        return;
+      }
+
+      alert("Your data saved successfully!");
+      navigate("/Patient/Dashboard");
+    };
 
   return (
     <Layout role="patient">
@@ -141,8 +154,8 @@ function Feedback() {
             ></textarea>
           </div>
 
-          <div className="button-group">
-            <HashLink to="/Patient/Dashboard">
+         <div className="button-group">
+            <HashLink to= "/Patient/Dashboard">
               <BackButton />
             </HashLink>
             <SaveButton type="submit" />
