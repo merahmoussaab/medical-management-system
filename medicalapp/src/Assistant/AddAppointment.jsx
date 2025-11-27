@@ -12,6 +12,7 @@ function AddAppointment() {
   const [searchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState("");
   
+  // Get pat
  
   const patientIdFromUrl = searchParams.get("patientId");
   const patientNameFromUrl = searchParams.get("patientName");
