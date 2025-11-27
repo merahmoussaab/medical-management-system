@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../main.css";
@@ -8,22 +8,40 @@ import { HashLink } from "react-router-hash-link";
 
 function AddAssistant() {
 
+  const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const validatePhoneNumber = (phone) => /^[0-9]{10,15}$/.test(phone);
+  const validateName = (name) => /^[A-Za-z\s'-]+$/.test(name);
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
     const form = e.target;
-    const email = form.email.value.trim();
     const name = form.name.value.trim();
+    const email = form.email.value.trim();
     const phone = form.phone.value.trim();
     const password = form.password.value.trim();
 
-    if (!email || !name || !phone || !password) {
-      return alert("Please fill in all required fields.");
+    if (!name || !email || !phone || !password) {
+      alert("Please fill in all required fields.");
+      return;
     }
-     alert("Assistant added successfully!");
 
-    
+    if (!validateName(name)) {
+      alert("Name can only contain letters, spaces, hyphens, or apostrophes.");
+      return;
+    }
 
+    if (!validateEmail(email)) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+
+    if (!validatePhoneNumber(phone)) {
+      alert("Please enter a valid phone number (10-15 digits).");
+      return;
+    }
+
+    alert("Assistant added successfully!");
   };
 
   return (
@@ -37,43 +55,30 @@ function AddAssistant() {
           <form className="edit-form" onSubmit={handleSubmit}>
             <div className="form-group">
               <label>Full Name</label>
-              <input
-                type="text"
-                name="name"
-              />
+              <input type="text" name="name" />
             </div>
 
             <div className="form-group">
               <label>Email Address</label>
-              <input
-                type="email"
-                name="email"
-              />
+              <input type="email" name="email" />
             </div>
 
             <div className="form-group">
               <label>Phone Number</label>
-              <input
-                type="tel"
-                name="phone"
-              />
+              <input type="tel" name="phone" />
             </div>
 
             <div className="form-group">
               <label>Password</label>
-              <input
-                type="password"
-                name="password"
-              />
+              <input type="password" name="password" />
             </div>
 
             <div className="form-button">
-                <HashLink to="/SuperDoctor/ManageAssistants">
-                    <BackButton />
-                </HashLink>
-                <SaveButton type="submit" />
+              <HashLink to="/SuperDoctor/ManageAssistants">
+                <BackButton />
+              </HashLink>
+              <SaveButton type="submit" />
             </div>
-
           </form>
         </div>
       </div>
