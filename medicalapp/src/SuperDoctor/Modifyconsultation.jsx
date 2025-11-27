@@ -24,10 +24,8 @@ function ModifyConsultation() {
     e.preventDefault();
 
     const form = e.target;
-
     const diagnosis = form.diagnosis.value.trim();
     const prescription = form.prescription.value.trim();
-    const notes = form.notes.value.trim();
 
     if (!diagnosis || !prescription) {
       alert("Please fill in all required fields.");

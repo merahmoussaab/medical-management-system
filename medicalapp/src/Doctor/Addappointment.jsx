@@ -17,13 +17,59 @@ function Addappointment() {
     const TimeValue = form.time.value.trim();
     const Notes = form.notes.value.trim();
     const Cabinet = form.cabinet.value.trim();
-   
-    if (!PatientName || !DoctorName || !DateValue || !TimeValue || !Cabinet) {
-      alert("Please fill in all required fields.");
+
+  
+    if (!Cabinet) {
+      alert("Please select a cabinet.");
       return;
     }
 
+    if (!PatientName) {
+      alert("Please enter the patient name.");
+      return;
+    }
+
+    if (!/^[A-Za-z\s]+$/.test(PatientName)) {
+      alert("Patient name should contain only letters.");
+      return;
+    }
+
+    if (!DoctorName) {
+      alert("Please enter the doctor name.");
+      return;
+    }
+
+    if (!/^[A-Za-z\s]+$/.test(DoctorName)) {
+      alert("Doctor name should contain only letters.");
+      return;
+    }
+
+    if (!DateValue) {
+      alert("Please select a date.");
+      return;
+    }
+
+    
+    const today = new Date();
+    const selectedDate = new Date(DateValue);
+    today.setHours(0, 0, 0, 0);
+
+    if (selectedDate < today) {
+      alert("The selected date cannot be in the past.");
+      return;
+    }
+
+    if (!TimeValue) {
+      alert("Please select a time.");
+      return;
+    }
+
+
+
     alert("Appointment added successfully!");
+
+
+    window.location.href = "/Doctor/Appointment";
   };
 
   return (
@@ -34,12 +80,11 @@ function Addappointment() {
         <div className="main">
           <h2 id="modifytitle">Add Appointment</h2>
 
-          <form id="modifyform" onSubmit={handleSubmit}>    
+          <form id="modifyform" onSubmit={handleSubmit}>
             <div id="grp">
               <label>Cabinet *</label>
-              <select name="cabinet" required>
+              <select name="cabinet">
                 <option value="">-- Select a Cabinet --</option>
-
                 <option value="1">Cardiology Cabinet — Algiers</option>
                 <option value="2">Pediatrics Cabinet — Oran</option>
                 <option value="3">Dermatology Cabinet — Constantine</option>
@@ -49,20 +94,12 @@ function Addappointment() {
 
             <div id="grp">
               <label>Patient Name *</label>
-              <input
-                type="text"
-                name="patientname"
-                placeholder="Enter patient name"
-              />
+              <input type="text" name="patientname" placeholder="Enter patient name" />
             </div>
 
             <div id="grp">
               <label>Doctor *</label>
-              <input
-                type="text"
-                name="doctorname"
-                placeholder="Enter doctor name"
-              />
+              <input type="text" name="doctorname" placeholder="Enter doctor name" />
             </div>
 
             <div id="grp">
@@ -77,10 +114,7 @@ function Addappointment() {
 
             <div id="grp">
               <label>Reason / Notes</label>
-              <textarea
-                name="notes"
-                placeholder="Enter reason for appointment (optional)"
-              />
+              <textarea name="notes" placeholder="Enter reason for appointment (optional)" />
             </div>
 
             <div id="btn">
@@ -88,7 +122,6 @@ function Addappointment() {
                 <BackButton />
               </HashLink>
 
-            
               <SaveButton type="submit" />
             </div>
           </form>
