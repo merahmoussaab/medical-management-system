@@ -17,17 +17,76 @@ function Addpatient() {
     const LastName = form.lastname.value.trim();
     const Email = form.email.value.trim();
     const Phone = form.phone.value.trim();
-    const Address = form.address.value.trim();
+    const Address = form.address.value.trim(); // optional
     const Birthdate = form.birthdate.value.trim();
     const Password = form.password.value.trim();
 
+    
 
-    if (!FirstName || !LastName || !Email || !Phone || !Birthdate || !Password) {
-      alert("Please fill in all required fields.");
+    if (!FirstName) {
+      alert("Please enter the first name.");
+      return;
+    }
+    if (!/^[A-Za-z\s]+$/.test(FirstName)) {
+      alert("First name should contain only letters.");
       return;
     }
 
+    if (!LastName) {
+      alert("Please enter the last name.");
+      return;
+    }
+    if (!/^[A-Za-z\s]+$/.test(LastName)) {
+      alert("Last name should contain only letters.");
+      return;
+    }
+
+    if (!Email) {
+      alert("Please enter an email address.");
+      return;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(Email)) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+
+    if (!Phone) {
+      alert("Please enter a phone number.");
+      return;
+    }
+    const phoneRegex = /^[0-9+\-\s]{6,}$/;
+    if (!phoneRegex.test(Phone)) {
+      alert("Phone number is invalid.");
+      return;
+    }
+
+    if (!Birthdate) {
+      alert("Please select a birthdate.");
+      return;
+    }
+
+    const now = new Date();
+    const selectedBirth = new Date(Birthdate);
+
+    if (selectedBirth > now) {
+      alert("Birthdate cannot be in the future.");
+      return;
+    }
+
+    if (!Password) {
+      alert("Please enter a password.");
+      return;
+    }
+    if (Password.length < 6) {
+      alert("Password must be at least 6 characters long.");
+      return;
+    }
+
+
+
     alert("Patient added successfully!");
+    navigate("/Doctor/Managepatients");
   };
 
   const handleCancel = () => {
@@ -80,8 +139,6 @@ function Addpatient() {
 
             <div id="btn">
               <BackButton onClick={handleCancel} />
-
-           
               <SaveButton type="submit" />
             </div>
           </form>
