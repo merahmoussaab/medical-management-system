@@ -25,6 +25,12 @@ function AddConsultation() {
     }
 
     alert("Consultation added successfully!");
+      const addAppointment = window.confirm("Do you want to schedule an appointment for this patient?");
+    if (addAppointment) {
+      window.location.href = `/Doctor/Addappointment`;
+    } else {
+      window.location.href="/Doctor/Consultations";
+    }
   };
 
   return (

@@ -53,6 +53,7 @@ function Consultation() {
                 <td>{con.notes}</td>
                 <td id="actions">
                   <button
+                    id="more"
                     className="btn-icon"
                     title="View Consultation"
                     onClick={() => navigate(`/Doctor/Viewconsultation/${con.id}`)}

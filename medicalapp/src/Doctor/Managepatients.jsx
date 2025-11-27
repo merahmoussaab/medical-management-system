@@ -6,6 +6,7 @@ import { FaTrash, FaEdit , FaPlus } from "react-icons/fa";
 import { FaCalendarAlt, FaStethoscope, FaEye } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import "./managepatients.css";
+import { Colors } from 'chart.js';
 
 function ManagePatient() {
   const navigate = useNavigate();
@@ -66,7 +67,7 @@ function ManagePatient() {
                 </button>
 
                 <button id="more" className="btn-icon" onClick={() => navigate("/Doctor/Medicalrecord")}>
-                  <FaEye title='Medical Record' />
+                  <FaEye title='Medical Record'  />
                 </button>
 
                 <button className="edit-btn" onClick={() => navigate("/Doctor/Modifypatient")} >

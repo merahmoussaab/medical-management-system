@@ -16,9 +16,9 @@ function Addappointment() {
     const DateValue = form.date.value.trim();
     const TimeValue = form.time.value.trim();
     const Notes = form.notes.value.trim();
-
+    const Cabinet = form.cabinet.value.trim();
    
-    if (!PatientName || !DoctorName || !DateValue || !TimeValue) {
+    if (!PatientName || !DoctorName || !DateValue || !TimeValue || !Cabinet) {
       alert("Please fill in all required fields.");
       return;
     }
@@ -34,7 +34,19 @@ function Addappointment() {
         <div className="main">
           <h2 id="modifytitle">Add Appointment</h2>
 
-          <form id="modifyform" onSubmit={handleSubmit}>
+          <form id="modifyform" onSubmit={handleSubmit}>    
+            <div id="grp">
+              <label>Cabinet *</label>
+              <select name="cabinet" required>
+                <option value="">-- Select a Cabinet --</option>
+
+                <option value="1">Cardiology Cabinet — Algiers</option>
+                <option value="2">Pediatrics Cabinet — Oran</option>
+                <option value="3">Dermatology Cabinet — Constantine</option>
+                <option value="4">Neurology Cabinet — Setif</option>
+              </select>
+            </div>
+
             <div id="grp">
               <label>Patient Name *</label>
               <input

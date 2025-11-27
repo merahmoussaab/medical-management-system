@@ -69,7 +69,7 @@ import AppointmentcalendarSD from "./SuperDoctor/Appointmentcalendar";
 import ViewConsultationSD from "./SuperDoctor/Viewconsultation";
 import ModifyAppointmentSD from "./SuperDoctor/Modifyappointment";
 import ViewAppointmentSD from "./SuperDoctor/Viewappointment";
-
+import SModifyConsultaion from "./SuperDoctor/Modifyconsultation";
 
 import Appointement from "./Patient/Appointement";
 import ConsultationPatient from "./Patient/Consultation";
@@ -153,6 +153,7 @@ function App() {
         <Route path="/assistant/appointments/:id/edit" element={<EditAppointment />} />
         <Route path="/assistant/appointments/:id/view" element={<AppointmentInfo />} />
         <Route path="/Assistant/PatientsList" element={<assistantpatientsList />} />
+        
         <Route path="/SuperDoctor/Dashboard" element={<SDoctorDashboard />} />
         <Route path="/SuperDoctor/ManageDoctors" element={<SDoctorManageDoctors/>}/>
         <Route path="/SuperDoctor/EditDoctor" element={<SDoctorEditDoctors/>}/>
@@ -168,7 +169,7 @@ function App() {
         <Route path="/SuperDoctor/Addpatient" element={<SDoctorAddpatient/>}/>
         <Route path="/SuperDoctor/availability" element={<SDoctorAvailability/>}/>
         <Route path="/SuperDoctor/profile" element={<ProfileSD/>}/>
-
+        <Route path="/SuperDoctor/Modifyconsultation/:id" element={<SModifyConsultaion/>}/>
         <Route path="/SuperDoctor/edit-profile" element={<EditProfileSD/>}/>
         <Route path="/SuperDoctor/Appointmentcalendar" element={<AppointmentcalendarSD/>}/>
         <Route path="/SuperDoctor/Viewconsultation/:id" element={<ViewConsultationSD/>}/>
