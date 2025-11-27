@@ -11,22 +11,19 @@ function AddAppointment() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState("");
-  
- 
+
   const patientIdFromUrl = searchParams.get("patientId");
   const patientNameFromUrl = searchParams.get("patientName");
-
   const dateFromUrl = searchParams.get("date");
   const timeSlotFromUrl = searchParams.get("timeSlot");
   const doctorIdFromUrl = searchParams.get("doctorId");
 
-  
   const patients = [
     { id: 1, name: "John Doe", email: "john.doe@email.com" },
     { id: 2, name: "Jane Smith", email: "jane.smith@email.com" },
     { id: 3, name: "Robert Johnson", email: "robert.j@email.com" },
   ];
-  
+
   const preSelectedPatient = patientIdFromUrl 
     ? patients.find(p => p.id.toString() === patientIdFromUrl)
     : null;
@@ -37,9 +34,9 @@ function AddAppointment() {
     selectedDoctor: doctorIdFromUrl || "",
     date: dateFromUrl || "",
     timeSlot: timeSlotFromUrl || "",
+    cabinet: "",
   });
 
-  
   useEffect(() => {
     if (preSelectedPatient) {
       setAppointment(prev => ({
@@ -53,7 +50,6 @@ function AddAppointment() {
         patientSearch: patientNameFromUrl,
       }));
     }
-    
     if (dateFromUrl) {
       setAppointment(prev => ({
         ...prev,
@@ -66,7 +62,6 @@ function AddAppointment() {
         timeSlot: timeSlotFromUrl,
       }));
     }
-    
     if (doctorIdFromUrl) {
       setAppointment(prev => ({
         ...prev,
@@ -82,9 +77,9 @@ function AddAppointment() {
   ];
 
   const timeSlots = [
-    "09:00 AM", "09:30 AM", "10:00 AM", "10:30 AM",
-    "11:00 AM", "11:30 AM", "02:00 PM", "02:30 PM",
-    "03:00 PM", "03:30 PM", "04:00 PM", "04:30 PM",
+    "09:00 AM","09:30 AM","10:00 AM","10:30 AM",
+    "11:00 AM","11:30 AM","02:00 PM","02:30 PM",
+    "03:00 PM","03:30 PM","04:00 PM","04:30 PM",
   ];
 
   const filteredPatients = patients.filter(patient =>
@@ -105,37 +100,50 @@ function AddAppointment() {
     setSearchTerm("");
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    form = e.target;
-    const selectedPatient = form.selectedPatient.value.trim();
-    const selectedDoctor = form.selectedDoctor.value.trim();
-    const date = form.date.value.trim();
-    const timeSlot = form.timeSlot.value.trim();
-    const cabinet = form.cabinet.value.trim();
-    
-    if (!selectedPatient || !selectedDoctor || !date || !timeSlot || !cabinet) {
-      return alert("Please fill all required fields.");
-    }
-    alert("Appointment added successfully!");
-    navigate("/assistant/appointments");
+  const validateName = (name) => {
+    const regex = /^[A-Za-z\s]+$/;
+    return regex.test(name);
   };
 
-  
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const { patientSearch, selectedPatient, selectedDoctor, date, timeSlot, cabinet } = appointment;
+
+    const patientId = selectedPatient || patientSearch;
+
+    if (!patientSearch || !patientId || !selectedDoctor || !date || !timeSlot || !cabinet) {
+      return alert("Please fill all required fields.");
+    }
+
+    if (!validateName(patientSearch)) {
+      return alert("Patient name can only contain letters and spaces!");
+    }
+
+    const today = new Date();
+    const selectedDate = new Date(date);
+    if (selectedDate < today.setHours(0,0,0,0)) {
+      return alert("Appointment date cannot be in the past!");
+    }
+
+    if (!timeSlots.includes(timeSlot)) {
+      return alert("Please select a valid time slot!");
+    }
+
+    alert("Appointment added successfully!");
+    console.log("New Appointment:", { patientId, patientSearch, selectedDoctor, date, timeSlot, cabinet });
+    navigate("/assistant/dashboard");
+  };
 
   return (
     <Layout role="assistant">
       <Navbar title="Add Appointment" username="Assistant" />
-
       <div className="dashboard-container">
         <h2 className="page-title">Add New Appointment</h2>
-
         <form className="appointment-form" onSubmit={handleSubmit}>
           <div id="grp">
             <label>Cabinet *</label>
-            <select name="cabinet" required>
+            <select name="cabinet" value={appointment.cabinet} onChange={handleChange} >
               <option value="">-- Select a Cabinet --</option>
-
               <option value="1">Cardiology Cabinet — Algiers</option>
               <option value="2">Pediatrics Cabinet — Oran</option>
               <option value="3">Dermatology Cabinet — Constantine</option>
@@ -151,7 +159,6 @@ function AddAppointment() {
               value={appointment.patientSearch}
               onChange={handleChange}
               placeholder="Type to search patient by name or email..."
-              required
               disabled={!!appointment.selectedPatient && !!preSelectedPatient}
               className={appointment.selectedPatient && preSelectedPatient ? "disabled-input" : ""}
             />
@@ -181,7 +188,6 @@ function AddAppointment() {
               name="selectedDoctor"
               value={appointment.selectedDoctor}
               onChange={handleChange}
-              required
               disabled={!!doctorIdFromUrl}
               className={doctorIdFromUrl ? "disabled-input" : ""}
             >
@@ -207,7 +213,6 @@ function AddAppointment() {
               value={appointment.date}
               onChange={handleChange}
               min={new Date().toISOString().split('T')[0]}
-              required
             />
           </div>
 
@@ -217,7 +222,6 @@ function AddAppointment() {
               name="timeSlot"
               value={appointment.timeSlot}
               onChange={handleChange}
-              required
             >
               <option value="">Choose a time slot...</option>
               {timeSlots.map((slot) => (
@@ -230,13 +234,12 @@ function AddAppointment() {
 
           <div className="form-button-center">
             <HashLink to="/assistant/patients"><CancelButton /></HashLink>
-            
             <SaveButton type="submit" text="Save" />
           </div>
         </form>
       </div>
     </Layout>
   );
-}   
+}
 
 export default AddAppointment;
