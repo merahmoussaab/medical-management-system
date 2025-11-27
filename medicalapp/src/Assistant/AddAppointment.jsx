@@ -112,8 +112,9 @@ function AddAppointment() {
     const selectedDoctor = form.selectedDoctor.value.trim();
     const date = form.date.value.trim();
     const timeSlot = form.timeSlot.value.trim();
+    const cabinet = form.cabinet.value.trim();
     
-    if (!selectedPatient || !selectedDoctor || !date || !timeSlot) {
+    if (!selectedPatient || !selectedDoctor || !date || !timeSlot || !cabinet) {
       return alert("Please fill all required fields.");
     }
     alert("Appointment added successfully!");
@@ -130,6 +131,18 @@ function AddAppointment() {
         <h2 className="page-title">Add New Appointment</h2>
 
         <form className="appointment-form" onSubmit={handleSubmit}>
+          <div id="grp">
+            <label>Cabinet *</label>
+            <select name="cabinet" required>
+              <option value="">-- Select a Cabinet --</option>
+
+              <option value="1">Cardiology Cabinet — Algiers</option>
+              <option value="2">Pediatrics Cabinet — Oran</option>
+              <option value="3">Dermatology Cabinet — Constantine</option>
+              <option value="4">Neurology Cabinet — Setif</option>
+            </select>
+          </div>
+
           <div className="form-group" style={{ position: "relative" }}>
             <label>Search Patient *</label>
             <input
