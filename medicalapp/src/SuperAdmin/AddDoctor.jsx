@@ -19,32 +19,42 @@ function AddDoctor() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setDoctor(prev => ({ ...prev, [name]: value }));
+    setDoctor((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleStartDateChange = (e) => {
-    const startDate = e.target.value; // format YYYY-MM
-    setDoctor(prev => {
+    const startDate = e.target.value;
+    setDoctor((prev) => {
       const [year, month] = startDate.split("-").map(Number);
       const today = new Date();
+
       let years = today.getFullYear() - year;
       let months = today.getMonth() + 1 - month;
+
       if (months < 0) {
         years -= 1;
         months += 12;
       }
+
       return { ...prev, startDate, experience: { years, months } };
     });
   };
 
+  // VALIDATIONS
   const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const validatePhone = (phone) => /^[0-9+\s]{7,15}$/.test(phone);
+  const validatePhone = (phone) => /^[0-9+\s-]{7,15}$/.test(phone);
+  const validateFullName = (name) => /^[A-Za-z\s]+$/.test(name);
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
     if (!doctor.name.trim()) {
       alert("Please enter the full name.");
+      return;
+    }
+
+    if (!validateFullName(doctor.name)) {
+      alert("Name cannot contain numbers or special characters.");
       return;
     }
 
@@ -73,7 +83,7 @@ function AddDoctor() {
       return;
     }
 
-    console.log("Doctor data:", doctor);
+    console.log("Doctor data submitted:", doctor);
     alert("Doctor added successfully!");
   };
 
@@ -144,11 +154,7 @@ function AddDoctor() {
               <label>Years of Experience</label>
               <input
                 type="text"
-                value={
-                  doctor.experience
-                    ? `${doctor.experience.years} yrs`
-                    : ""
-                }
+                value={`${doctor.experience.years} yrs ${doctor.experience.months} mos`}
                 readOnly
                 placeholder="Calculated automatically"
               />

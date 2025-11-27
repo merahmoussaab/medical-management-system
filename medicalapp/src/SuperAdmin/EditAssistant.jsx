@@ -20,6 +20,8 @@ function EditAssistant() {
     setAssistant({ ...assistant, [name]: value });
   };
 
+  const isLettersOnly = (text) => /^[A-Za-z\s]+$/.test(text);
+
   const validateEmail = (email) => {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return re.test(email);
@@ -37,9 +39,17 @@ function EditAssistant() {
       alert("Please enter the first name.");
       return;
     }
+    if (!isLettersOnly(assistant.firstName)) {
+      alert("First name must contain letters only.");
+      return;
+    }
 
     if (!assistant.lastName.trim()) {
       alert("Please enter the last name.");
+      return;
+    }
+    if (!isLettersOnly(assistant.lastName)) {
+      alert("Last name must contain letters only.");
       return;
     }
 
@@ -55,6 +65,10 @@ function EditAssistant() {
 
     if (!assistant.department.trim()) {
       alert("Please enter the department.");
+      return;
+    }
+    if (!isLettersOnly(assistant.department)) {
+      alert("Department must contain letters only.");
       return;
     }
 
@@ -127,6 +141,7 @@ function EditAssistant() {
 
           <div className="form-button">
             <SaveButton onClick={handleSubmit} />
+
             <HashLink to="/super-admin/manage-assistants">
               <BackButton />
             </HashLink>

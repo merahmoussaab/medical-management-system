@@ -130,12 +130,21 @@ function AddCabinet() {
     navigate("/super-admin/add-doctor");
   };
 
-
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!cabinet.name.trim() || !cabinet.location.trim()) {
-      alert("Please enter both Cabinet Name and Location.");
+    if (!cabinet.name.trim()) {
+      alert("Please enter the cabinet name.");
+      return;
+    }
+
+    if (!isNaN(cabinet.name)) {
+      alert("Cabinet name cannot be a number.");
+      return;
+    }
+
+    if (!cabinet.location.trim()) {
+      alert("Please enter the location.");
       return;
     }
 
@@ -217,10 +226,9 @@ function AddCabinet() {
                 onChange={(e) => {
                   handleChange(e);
                   searchLocations(e.target.value);
-
                   updateMapFromAddress(e.target.value);
                 }}
-                placeholder="Enter street, city,…"
+                placeholder="Enter street, city…"
                 autoComplete="off"
               />
 
@@ -253,7 +261,6 @@ function AddCabinet() {
               coordinates={coordinates}
               setCoordinates={(coords) => {
                 setCoordinates(coords);
-
                 updateAddressFromMap(coords.lat, coords.lng);
               }}
               setAddress={(addr) =>
