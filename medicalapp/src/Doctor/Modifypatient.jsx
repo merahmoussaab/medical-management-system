@@ -11,7 +11,6 @@ function ModifyPatient() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
     const form = e.target;
 
     const FirstName = form.firstname.value.trim();
@@ -21,13 +20,34 @@ function ModifyPatient() {
     const Address = form.address.value.trim();
     const Birthdate = form.birthdate.value.trim();
 
-    
     if (!FirstName || !LastName || !Email || !Phone || !Birthdate) {
       alert("Please fill in all required fields.");
       return;
     }
 
-    alert("Patient information saved successfully!");
+    const nameRegex = /^[A-Za-z\s]+$/;
+    if (!nameRegex.test(FirstName)) {
+      alert("First name can only contain letters and spaces.");
+      return;
+    }
+    if (!nameRegex.test(LastName)) {
+      alert("Last name can only contain letters and spaces.");
+      return;
+    }
+
+    const phoneRegex = /^[0-9+\s-]+$/;
+    if (!phoneRegex.test(Phone)) {
+      alert("Phone number can only contain numbers, spaces, + and -.");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(Email)) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+
+    alert("✅ Patient information saved successfully!");
   };
 
   return (
@@ -103,7 +123,6 @@ function ModifyPatient() {
                 <BackButton />
               </HashLink>
 
-              
               <SaveButton type="submit" />
             </div>
           </form>

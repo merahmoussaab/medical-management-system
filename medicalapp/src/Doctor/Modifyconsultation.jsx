@@ -34,6 +34,18 @@ function ModifyConsultation() {
       return;
     }
 
+    const textRegex = /^[A-Za-z0-9\s.,()-]+$/;
+
+    if (!textRegex.test(diagnosis)) {
+      alert("Diagnosis can only contain letters and numbers");
+      return;
+    }
+
+    if (!textRegex.test(prescription)) {
+      alert("Prescription can only contain letters and numbers");
+      return;
+    }
+
     alert("Consultation updated successfully!");
   };
 
