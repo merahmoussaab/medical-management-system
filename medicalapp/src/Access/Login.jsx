@@ -53,7 +53,6 @@ function Login() {
     <div className="login-page">
       <fieldset>
         <h2 id="modifytitle">Login To Your Account</h2>
-
         <form onSubmit={handleSubmit}>
           <label>Email *</label>
           <input
