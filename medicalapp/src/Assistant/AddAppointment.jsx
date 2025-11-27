@@ -12,15 +12,15 @@ function AddAppointment() {
   const [searchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState("");
   
-  // Get patient info from URL params if coming from patient list
+ 
   const patientIdFromUrl = searchParams.get("patientId");
   const patientNameFromUrl = searchParams.get("patientName");
-  // Get date and time from URL params if coming from calendar
+
   const dateFromUrl = searchParams.get("date");
   const timeSlotFromUrl = searchParams.get("timeSlot");
   const doctorIdFromUrl = searchParams.get("doctorId");
   
-  // Find patient by ID if passed via URL
+
   const patients = [
     { id: 1, name: "John Doe", email: "john.doe@email.com" },
     { id: 2, name: "Jane Smith", email: "jane.smith@email.com" },
@@ -39,7 +39,7 @@ function AddAppointment() {
     timeSlot: timeSlotFromUrl || "",
   });
 
-  // Pre-fill patient if coming from patient list or date/time from calendar
+ 
   useEffect(() => {
     if (preSelectedPatient) {
       setAppointment(prev => ({
@@ -53,7 +53,7 @@ function AddAppointment() {
         patientSearch: patientNameFromUrl,
       }));
     }
-    // Pre-fill date and time if coming from calendar
+   
     if (dateFromUrl) {
       setAppointment(prev => ({
         ...prev,
@@ -66,7 +66,7 @@ function AddAppointment() {
         timeSlot: timeSlotFromUrl,
       }));
     }
-    // Pre-fill doctor if coming from calendar with doctor selection
+   
     if (doctorIdFromUrl) {
       setAppointment(prev => ({
         ...prev,

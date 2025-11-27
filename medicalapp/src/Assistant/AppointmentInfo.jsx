@@ -9,7 +9,7 @@ import { BackButton } from "../components/buttons";
 function AppointmentInfo() {
   const navigate = useNavigate();
 
-  // In a real app, this would be fetched based on the route parameter
+  
   const appointment = {
     id: 1,
     patient: "John Doe",

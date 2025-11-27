@@ -22,6 +22,9 @@ function LocationMarker({ setCoordinates, setAddress }) {
     },
   });
 
+
+
+  
   return null;
 }
 

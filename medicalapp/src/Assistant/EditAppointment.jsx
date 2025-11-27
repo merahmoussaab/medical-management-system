@@ -8,7 +8,7 @@ import { SaveButton, CancelButton } from "../components/buttons";
 
 function EditAppointment() {
   const navigate = useNavigate();
-  // In a real app, this would be fetched based on the route parameter
+
   const [appointment, setAppointment] = useState({
     patient: "John Doe",
     selectedDoctor: "1",
