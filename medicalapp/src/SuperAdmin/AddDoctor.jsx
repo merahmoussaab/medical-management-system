@@ -12,24 +12,33 @@ function AddDoctor() {
     email: "",
     phone: "",
     specialization: "",
-    experience: "",
+    startDate: "",
+    experience: { years: 0, months: 0 },
     password: "",
   });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setDoctor({ ...doctor, [name]: value });
+    setDoctor(prev => ({ ...prev, [name]: value }));
   };
 
-  const validateEmail = (email) => {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(email);
+  const handleStartDateChange = (e) => {
+    const startDate = e.target.value; // format YYYY-MM
+    setDoctor(prev => {
+      const [year, month] = startDate.split("-").map(Number);
+      const today = new Date();
+      let years = today.getFullYear() - year;
+      let months = today.getMonth() + 1 - month;
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+      return { ...prev, startDate, experience: { years, months } };
+    });
   };
 
-  const validatePhone = (phone) => {
-    const re = /^[0-9+\s]{7,15}$/;
-    return re.test(phone);
-  };
+  const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const validatePhone = (phone) => /^[0-9+\s]{7,15}$/.test(phone);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -54,8 +63,8 @@ function AddDoctor() {
       return;
     }
 
-    if (!doctor.experience || isNaN(doctor.experience) || doctor.experience < 0) {
-      alert("Please enter valid years of experience.");
+    if (!doctor.startDate) {
+      alert("Please select a valid start date.");
       return;
     }
 
@@ -64,7 +73,7 @@ function AddDoctor() {
       return;
     }
 
-    console.log(doctor);
+    console.log("Doctor data:", doctor);
     alert("Doctor added successfully!");
   };
 
@@ -122,13 +131,26 @@ function AddDoctor() {
             </div>
 
             <div className="form-group">
+              <label>Start Date</label>
+              <input
+                type="month"
+                name="startDate"
+                value={doctor.startDate}
+                onChange={handleStartDateChange}
+              />
+            </div>
+
+            <div className="form-group">
               <label>Years of Experience</label>
               <input
-                type="number"
-                name="experience"
-                value={doctor.experience}
-                onChange={handleChange}
-                placeholder="Years of Experience"
+                type="text"
+                value={
+                  doctor.experience
+                    ? `${doctor.experience.years} yrs`
+                    : ""
+                }
+                readOnly
+                placeholder="Calculated automatically"
               />
             </div>
 

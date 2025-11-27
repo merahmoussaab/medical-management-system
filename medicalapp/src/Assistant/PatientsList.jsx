@@ -120,10 +120,10 @@ function patientsList() {
                   <span 
                     className="patient-id-hint" 
                     title={`Format: PT-YYYY-NNNN
-PT = Patient prefix
-YYYY = Registration Year (${patient.registrationYear})
-NNNN = Sequential Number (${patient.patientId.split('-')[2]})`}
-                  >
+                    PT = Patient prefix
+                    YYYY = Registration Year (${patient.registrationYear})
+                    NNNN = Sequential Number (${patient.patientId.split('-')[2]})`}>
+                                      
                     ℹ️
                   </span>
                 </td>

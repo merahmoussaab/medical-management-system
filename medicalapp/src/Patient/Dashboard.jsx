@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "./Dashboard.css";
@@ -9,27 +9,116 @@ function Dashboard() {
   const navigate = useNavigate();
 
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("");
+  const [primaryFilter, setPrimaryFilter] = useState("");
+  const [secondaryFilters, setSecondaryFilters] = useState([]);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  const filterOptions = [
+    "distance",
+    "price",
+    "reception",
+    "place",
+    "hygiene",
+    "punctuality",
+    "equipment",
+    "competence",
+  ];
 
   const doctors = [
-    { name: "Dr. Ahmed", speciality: "Cardiology", cabinet: "Cabinet A", distance: 2.4, price: 2500, rating: 4.8 },
-    { name: "Dr. Yasmine", speciality: "ORL", cabinet: "Cabinet B", distance: 5.1, price: 2000, rating: 4.5 },
-    { name: "Dr. Walid", speciality: "Dentist", cabinet: "Cabinet C", distance: 1.8, price: 3000, rating: 4.9 },
-    { name: "Dr. Sarah", speciality: "Dermatology", cabinet: "Cabinet D", distance: 3.2, price: 2200, rating: 4.6 },
-    { name: "Dr. Karim", speciality: "Neurology", cabinet: "Cabinet E", distance: 4.0, price: 3500, rating: 4.7 }
+    {
+      name: "Dr. Ahmed",
+      speciality: "Cardiology",
+      cabinet: "Cabinet A",
+      distance: 2.4,
+      price: 2500,
+      availability: "day",
+      disabledAccess: true,
+      ratings: {
+        reception: 4,
+        place: 5,
+        hygiene: 4,
+        punctuality: 5,
+        equipment: 4,
+        competence: 5,
+      },
+    },
+    {
+      name: "Dr. Yasmine",
+      speciality: "ORL",
+      cabinet: "Cabinet B",
+      distance: 5.1,
+      price: 2000,
+      availability: "night",
+      disabledAccess: false,
+      ratings: {
+        reception: 3,
+        place: 3,
+        hygiene: 4,
+        punctuality: 4,
+        equipment: 3,
+        competence: 4,
+      },
+    },
+    {
+      name: "Dr. Walid",
+      speciality: "Dentist",
+      cabinet: "Cabinet C",
+      distance: 1.8,
+      price: 3000,
+      availability: "weekend",
+      disabledAccess: true,
+      ratings: {
+        reception: 5,
+        place: 5,
+        hygiene: 5,
+        punctuality: 5,
+        equipment: 5,
+        competence: 5,
+      },
+    },
   ];
 
   const filteredDoctors = doctors
-    .filter((d) =>
-      d.name.toLowerCase().includes(search.toLowerCase()) ||
-      d.speciality.toLowerCase().includes(search.toLowerCase())
+    .filter((doc) =>
+      doc.name.toLowerCase().includes(search.toLowerCase()) ||
+      doc.speciality.toLowerCase().includes(search.toLowerCase())
     )
+    .filter((doc) => {
+      if (primaryFilter === "speciality") return doc.speciality;
+      if (primaryFilter === "availability") return doc.availability;
+      if (primaryFilter === "disabled") return doc.disabledAccess === true;
+      return true;
+    })
     .sort((a, b) => {
-      if (filter === "distance") return a.distance - b.distance;
-      if (filter === "price") return a.price - b.price;
-      if (filter === "rating") return b.rating - a.rating;
+      if (!secondaryFilters.length) return 0;
+      for (let filter of secondaryFilters) {
+        let diff = 0;
+        if (filter === "distance") diff = a.distance - b.distance;
+        else if (filter === "price") diff = a.price - b.price;
+        else diff = b.ratings[filter] - a.ratings[filter];
+        if (diff !== 0) return diff;
+      }
       return 0;
     });
+
+  const toggleFilter = (filter) => {
+    if (secondaryFilters.includes(filter)) {
+      setSecondaryFilters(secondaryFilters.filter(f => f !== filter));
+    } else {
+      setSecondaryFilters([...secondaryFilters, filter]);
+    }
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   return (
     <Layout role="patient">
@@ -51,13 +140,16 @@ function Dashboard() {
               Have questions, want to cancel an appointment, or need quick support?
               Our assistants are always here to help.
             </p>
-            <button className="view-btn" onClick={() => navigate("/Patient/ContactAssistant")}>
+            <button
+              className="view-btn"
+              onClick={() => navigate("/Patient/ContactAssistant")}
+            >
               Contact Assistant
             </button>
           </div>
         </div>
-        
-        <div className="search-section">
+
+        <div className="search-box">
           <input
             type="text"
             className="search-bar"
@@ -68,14 +160,40 @@ function Dashboard() {
 
           <select
             className="filter-select"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
+            value={primaryFilter}
+            onChange={(e) => setPrimaryFilter(e.target.value)}
           >
-            <option value="">Sort By</option>
-            <option value="distance">Distance</option>
-            <option value="rating">Rating</option>
-            <option value="price">Price</option>
+            <option value="">Primary Filter</option>
+            <option value="speciality">Speciality</option>
+            <option value="availability">Availability</option>
+            <option value="disabled">Disabled Access</option>
           </select>
+
+          <div className="multi-select" ref={dropdownRef}>
+            <div
+              className="multi-select-header"
+              onClick={() => setDropdownOpen(!dropdownOpen)}
+            >
+              {secondaryFilters.length
+                ? secondaryFilters.join(", ")
+                : "Advanced Sort"}
+              <span className="arrow">{dropdownOpen ? "▲" : "▼"}</span>
+            </div>
+            {dropdownOpen && (
+              <div className="multi-select-options">
+                {filterOptions.map((filter) => (
+                  <label key={filter} className="multi-select-option">
+                    <input
+                      type="checkbox"
+                      checked={secondaryFilters.includes(filter)}
+                      onChange={() => toggleFilter(filter)}
+                    />
+                    {filter.charAt(0).toUpperCase() + filter.slice(1)}
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="doctors-grid">
@@ -84,6 +202,8 @@ function Dashboard() {
               <h3>{doc.name}</h3>
               <p><strong>Speciality:</strong> {doc.speciality}</p>
               <p><strong>Cabinet:</strong> {doc.cabinet}</p>
+              <p><strong>Availability:</strong> {doc.availability}</p>
+              <p><strong>Disabled Access:</strong> {doc.disabledAccess ? "Yes" : "No"}</p>
               <p><strong>Distance:</strong> {doc.distance} km</p>
               <p><strong>Price:</strong> {doc.price} DA</p>
             </div>

@@ -13,9 +13,9 @@ const assistants = [
 
  function ContactAssistant() {
   return (
-     <Layout role="patient">
-     
-      <Navbar title="Patient Dashboard" username="Rezzoug Walid" />
+    <Layout role="patient">
+    
+    <Navbar title="Patient Dashboard" username="Rezzoug Walid" />
 
     <div className="contact-page">
       <h1 className="title"> Contact Assistants</h1>

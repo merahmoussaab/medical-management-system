@@ -107,7 +107,13 @@ function AddAppointment() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!appointment.selectedPatient || !appointment.selectedDoctor || !appointment.date || !appointment.timeSlot) {
+    form = e.target;
+    const selectedPatient = form.selectedPatient.value.trim();
+    const selectedDoctor = form.selectedDoctor.value.trim();
+    const date = form.date.value.trim();
+    const timeSlot = form.timeSlot.value.trim();
+    
+    if (!selectedPatient || !selectedDoctor || !date || !timeSlot) {
       return alert("Please fill all required fields.");
     }
     alert("Appointment added successfully!");

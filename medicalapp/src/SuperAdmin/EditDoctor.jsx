@@ -13,27 +13,39 @@ function EditDoctor() {
     phone: "123-456-789",
     email: "emily.carter@hospital.com",
     specialty: "Cardiology",
+    startDate: "2018-05", 
+    experience: { years: 0, months: 0 },
     isSuperDoctor: true,
   });
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setDoctor({
-      ...doctor,
+    setDoctor(prev => ({
+      ...prev,
       [name]: type === "checkbox" ? checked : value,
+    }));
+  };
+
+  const handleStartDateChange = (e) => {
+    const startDate = e.target.value; 
+    setDoctor(prev => {
+      const [year, month] = startDate.split("-").map(Number);
+      const today = new Date();
+      let years = today.getFullYear() - year;
+      let months = today.getMonth() + 1 - month;
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+      return { ...prev, startDate, experience: { years, months } };
     });
   };
 
-  const validateEmail = (email) => {
-    // Simple regex for email validation
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(email);
-  };
+  const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // JS validation
     if (!doctor.firstName.trim()) {
       alert("Please enter the first name.");
       return;
@@ -46,11 +58,7 @@ function EditDoctor() {
       alert("Please enter the phone number.");
       return;
     }
-    if (!doctor.email.trim()) {
-      alert("Please enter the email address.");
-      return;
-    }
-    if (!validateEmail(doctor.email)) {
+    if (!doctor.email.trim() || !validateEmail(doctor.email)) {
       alert("Please enter a valid email address.");
       return;
     }
@@ -58,11 +66,15 @@ function EditDoctor() {
       alert("Please enter the specialty.");
       return;
     }
+    if (!doctor.startDate) {
+      alert("Please select the start date.");
+      return;
+    }
 
     alert(
-      `Doctor information updated successfully!\nSuper Doctor: ${
-        doctor.isSuperDoctor ? "Yes" : "No"
-      }`
+      `Doctor information updated successfully!
+Experience: ${doctor.experience.years} yrs ${doctor.experience.months} mos
+Super Doctor: ${doctor.isSuperDoctor ? "Yes" : "No"}`
     );
   };
 
@@ -121,6 +133,25 @@ function EditDoctor() {
               name="specialty"
               value={doctor.specialty}
               onChange={handleChange}
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Start Date:</label>
+            <input
+              type="month"
+              name="startDate"
+              value={doctor.startDate}
+              onChange={handleStartDateChange}
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Years of Experience:</label>
+            <input
+              type="text"
+              value={`${doctor.experience.years} yrs`}
+              readOnly
             />
           </div>
 

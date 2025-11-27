@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { HashLink } from "react-router-hash-link"; 
+import { useParams } from "react-router-dom";
+import { HashLink } from "react-router-hash-link";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { SaveButton, BackButton } from "../components/buttons";
@@ -27,9 +27,6 @@ function StarRating({ value = 0, max = 5, onChange, name, index }) {
         type="button"
         aria-label={`${name || "rating"}-${index ?? ""}-star-${i}`}
         onClick={() => onChange && onChange(i)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") onChange && onChange(i);
-        }}
         style={{
           cursor: "pointer",
           background: "transparent",
@@ -38,7 +35,7 @@ function StarRating({ value = 0, max = 5, onChange, name, index }) {
           fontSize: "22px",
         }}
       >
-        <span style={{ color: filled ? "#f5b301" : "#cfcfcf", fontSize: "22px" }}>
+        <span style={{ color: filled ? "#f5b301" : "#cfcfcf" }}>
           {filled ? "★" : "☆"}
         </span>
       </button>
@@ -49,9 +46,7 @@ function StarRating({ value = 0, max = 5, onChange, name, index }) {
 
 function RateDoctor() {
   const { doctorId } = useParams();
-  const navigate = useNavigate();
-  
-  // Start with empty stars
+
   const [form, setForm] = useState({
     criteria: Array(criteriaLabels.length).fill(0),
     overall: 0,
@@ -60,7 +55,6 @@ function RateDoctor() {
   });
 
   useEffect(() => {
-    // Load previous rating if it exists
     const stored = JSON.parse(localStorage.getItem("doctorRatings")) || {};
     if (stored[doctorId]) setForm(stored[doctorId]);
   }, [doctorId]);
@@ -85,7 +79,7 @@ function RateDoctor() {
     }
   };
 
-  const consultationId = "C101"; // example, replace with real if needed
+  const consultationId = "C101"; // Replace with real consultation ID
 
   return (
     <Layout role="patient">
@@ -100,6 +94,7 @@ function RateDoctor() {
 
           <form className="feedback-form">
             <h3 className="section-title">Criteria of Doctor</h3>
+
             <div className="criteria-grid">
               {criteriaLabels.map((label, index) => (
                 <div key={index} className="criteria-item">
@@ -116,6 +111,7 @@ function RateDoctor() {
             </div>
 
             <h3 className="section-title">Overall Experience</h3>
+
             <div className="form-group">
               <label>Overall Satisfaction:</label>
               <StarRating
@@ -149,24 +145,35 @@ function RateDoctor() {
 
             <div
               className="button-group"
-              style={{ display: "flex", justifyContent: "space-between", marginTop: "25px" }}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginTop: "25px",
+              }}
             >
+          
               <HashLink smooth to={`/Patient/ViewConsultation/${consultationId}`}>
                 <BackButton />
               </HashLink>
 
-              <SaveButton
-                type="button"
+            
+              <HashLink
+                smooth
+                to={`/Patient/Consultation`}
                 onClick={() => {
-                  const stored = JSON.parse(localStorage.getItem("doctorRatings")) || {};
+                  const stored =
+                    JSON.parse(localStorage.getItem("doctorRatings")) || {};
                   stored[doctorId] = form;
-                  localStorage.setItem("doctorRatings", JSON.stringify(stored));
+                  localStorage.setItem(
+                    "doctorRatings",
+                    JSON.stringify(stored)
+                  );
 
                   alert("Your rating has been submitted successfully!");
-
-                  navigate(`/Patient/ViewDoctor/${doctorId}`);
                 }}
-              />
+              >
+                <SaveButton type="sumbit" />
+              </HashLink>
             </div>
           </form>
         </div>
