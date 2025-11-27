@@ -45,5 +45,9 @@ export const UnlinkButton = ({ text = "Unlink", onClick, type = "button" }) => (
     {text}
   </button>
 );
-
+export const LinkButton = ({ text = "Link", onClick, type = "button" }) => (
+  <button className="btn btn-link" type={type} onClick={onClick}>
+    {text}
+  </button>
+);
 

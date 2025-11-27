@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 
 function Addappointement() {
   const [formData, setFormData] = useState({
+    cabinet: "",
     doctor: "",
     date: "",
     time: "",
@@ -24,15 +25,16 @@ function Addappointement() {
   const handleSubmit = (e) => {
       e.preventDefault();
       const form = e.target;
+      const cabinet = form.cabinet.value.trim();
       const doctor = form.doctor.value.trim();
       const date = form.date.value.trim();
       const time = form.time.value.trim();
       const reason = form.reason.value.trim();
-      if (!doctor || !date || !time || !reason) {
-        alert("Please upload before saving.");
+      if (!doctor || !cabinet || !date || !time || !reason) {
+        alert("Please fill in all fields before saving.");
         return;
       }
-      alert("Your data saved successfully!");
+      alert("Your appointment request was saved successfully!");
       navigate("/Patient/Appointement");
     };
   return (
@@ -48,6 +50,24 @@ function Addappointement() {
           </p>
 
           <form className="appointment-form" onSubmit={handleSubmit}>
+          
+            <div className="form-group">
+              <label htmlFor="cabinet">Choose Cabinet</label>
+              <select
+                name="cabinet"
+                id="cabinet"
+                value={formData.cabinet}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Select a cabinet</option>
+                <option value="Cardiology Cabinet">Cardiology Cabinet </option>
+                <option value="Pediatrics Cabinet">Pediatrics Cabinet</option>
+                <option value="Dermatology Cabinet">Dermatology Cabinet</option>
+                <option value="Neurology Cabinet">Neurology Cabinet</option>
+              </select>
+            </div>
+            
             <div className="form-group">
               <label htmlFor="doctor">Choose Doctor</label>
               <select
