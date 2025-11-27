@@ -35,13 +35,14 @@ function EditAppointment() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    form = e.target;
-    const selectedDoctor = form.selectedDoctor.value.trim();
-    const date = form.date.value.trim();
-    const timeSlot = form.timeSlot.value.trim();
-    if (!selectedDoctor || !date || !timeSlot) {
-      return alert("Please fill all required fields.");
-    }
+
+    const { selectedDoctor, date, timeSlot } = appointment;
+
+    // JS validation instead of HTML required
+    if (!selectedDoctor) return alert("Please select a doctor.");
+    if (!date) return alert("Please select a date.");
+    if (!timeSlot) return alert("Please select a time slot.");
+
     alert("Appointment updated successfully!");
     navigate("/assistant/appointments");
   };
@@ -74,7 +75,6 @@ function EditAppointment() {
               name="selectedDoctor"
               value={appointment.selectedDoctor}
               onChange={handleChange}
-              required
             >
               <option value="">Choose a doctor...</option>
               {doctors.map((doctor) => (
@@ -93,7 +93,6 @@ function EditAppointment() {
               value={appointment.date}
               onChange={handleChange}
               min={new Date().toISOString().split('T')[0]}
-              required
             />
           </div>
 
@@ -103,7 +102,6 @@ function EditAppointment() {
               name="timeSlot"
               value={appointment.timeSlot}
               onChange={handleChange}
-              required
             >
               <option value="">Choose a time slot...</option>
               {timeSlots.map((slot) => (
@@ -125,4 +123,3 @@ function EditAppointment() {
 }
 
 export default EditAppointment;
-
