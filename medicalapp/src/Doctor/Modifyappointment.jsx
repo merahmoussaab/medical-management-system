@@ -1,6 +1,5 @@
 import React from "react";
 import { useLocation } from "react-router-dom";
-import { HashLink } from "react-router-hash-link";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { BackButton, SaveButton } from "../components/buttons";
@@ -23,20 +22,32 @@ function ModifyAppointment() {
 
     const form = e.target;
 
-    const Type = form.type.value.trim();
-    const DateVal = form.date.value.trim();
-    const Time = form.time.value.trim();
-    const Patient = form.patient.value.trim();
-    const Status = form.status.value.trim();
-    const Notes = form.notes.value.trim();
+    const type = form.type.value.trim();
+    const dateVal = form.date.value.trim();
+    const time = form.time.value.trim();
+    const patient = form.patient.value.trim();
+    const status = form.status.value.trim();
+    const notes = form.notes.value.trim();
 
-    
-    if (!Type || !DateVal || !Time || !Patient || !Status) {
+    if (!type || !dateVal || !time || !patient || !status) {
       alert("Please fill in all required fields.");
       return;
     }
 
-    alert("Appointment details saved successfully!");
+    const today = new Date();
+    const selectedDate = new Date(dateVal + " " + time);
+    if (selectedDate < today) {
+      alert("Date and time cannot be in the past.");
+      return;
+    }
+
+    const patientRegex = /^[A-Za-z\s]+$/;
+    if (!patientRegex.test(patient)) {
+      alert("Patient name can only contain letters and spaces.");
+      return;
+    }
+
+    alert("✅ Appointment details saved successfully!");
   };
 
   return (
@@ -59,20 +70,12 @@ function ModifyAppointment() {
 
             <div id="grp">
               <label>Date *</label>
-              <input
-                type="date"
-                name="date"
-                defaultValue={appointment.date}
-              />
+              <input type="date" name="date" defaultValue={appointment.date} />
             </div>
 
             <div id="grp">
               <label>Time *</label>
-              <input
-                type="time"
-                name="time"
-                defaultValue={appointment.time}
-              />
+              <input type="time" name="time" defaultValue={appointment.time} />
             </div>
 
             <div id="grp">
@@ -106,11 +109,7 @@ function ModifyAppointment() {
             </div>
 
             <div id="btn">
-              <HashLink to="/Doctor/Appointment">
-                <BackButton />
-              </HashLink>
-
-           
+              <BackButton onClick={() => window.location.href = "/Doctor/Appointment"} />
               <SaveButton type="submit" />
             </div>
           </form>
