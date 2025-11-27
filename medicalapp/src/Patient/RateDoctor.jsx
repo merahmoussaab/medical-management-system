@@ -47,9 +47,6 @@ function StarRating({ value = 0, max = 5, onChange, name, index }) {
 function RateDoctor() {
   const { doctorId } = useParams();
 
-  const navigate = useNavigate();
-  
-
   const [form, setForm] = useState({
     criteria: Array(criteriaLabels.length).fill(0),
     overall: 0,
@@ -58,7 +55,6 @@ function RateDoctor() {
   });
 
   useEffect(() => {
-
     const stored = JSON.parse(localStorage.getItem("doctorRatings")) || {};
     if (stored[doctorId]) setForm(stored[doctorId]);
   }, [doctorId]);
@@ -83,31 +79,7 @@ function RateDoctor() {
     }
   };
 
-
-  const handleSubmit = () => {
-    const { criteria, overall, recommend, comments } = form;
-    const hasAnyCriterion = Array.isArray(criteria) && criteria.some((c) => c > 0);
-
-    if (overall === 0 || recommend === 0) {
-      alert("Veuillez renseigner la satisfaction globale et la recommandation avant d'enregistrer.");
-      return;
-    }
-
-    if (!hasAnyCriterion) {
-      alert("Veuillez noter au moins un critère avant d'enregistrer.");
-      return;
-    }
-
-    const stored = JSON.parse(localStorage.getItem("doctorRatings")) || {};
-    stored[doctorId] = form;
-    localStorage.setItem("doctorRatings", JSON.stringify(stored));
-
-    alert("Votre évaluation a été envoyée avec succès !");
-    navigate(`/patient/Consultation`);
-  };
-
-  const consultationId = "C101"; 
-
+  const consultationId = "C101"; // Replace with real consultation ID
 
   return (
     <Layout role="patient">
@@ -120,7 +92,7 @@ function RateDoctor() {
         <div style={{ width: "100%", maxWidth: "800px" }}>
           <h2 className="page-title">Rate Doctor {doctorId}</h2>
 
-          <form className="feedback-form" onSubmit={handleSubmit}>
+          <form className="feedback-form">
             <h3 className="section-title">Criteria of Doctor</h3>
 
             <div className="criteria-grid">
@@ -179,14 +151,29 @@ function RateDoctor() {
                 marginTop: "25px",
               }}
             >
-         
+          
               <HashLink smooth to={`/Patient/ViewConsultation/${consultationId}`}>
                 <BackButton />
               </HashLink>
 
+            
+              <HashLink
+                smooth
+                to={`/Patient/Consultation`}
+                onClick={() => {
+                  const stored =
+                    JSON.parse(localStorage.getItem("doctorRatings")) || {};
+                  stored[doctorId] = form;
+                  localStorage.setItem(
+                    "doctorRatings",
+                    JSON.stringify(stored)
+                  );
 
-              
-                <SaveButton type="submit" />
+                  alert("Your rating has been submitted successfully!");
+                }}
+              >
+                <SaveButton type="sumbit" />
+              </HashLink>
             </div>
           </form>
         </div>

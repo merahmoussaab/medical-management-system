@@ -142,9 +142,6 @@ function Feedback() {
               onChange={(val) => handleStarChange("satisfaction", val)}
             />
           </div>
-
-         
-
           
           <div className="form-group">
             <label>Additional Comments:</label>
@@ -168,5 +165,4 @@ function Feedback() {
     </Layout>
   );
 }
-
 export default Feedback;

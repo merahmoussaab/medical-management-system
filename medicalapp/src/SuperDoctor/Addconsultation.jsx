@@ -21,7 +21,14 @@ function AddConsultation() {
       return alert("Please fill in all required fields.");
     }
     alert("✅ Consultation added successfully!");
-
+  
+    
+  const addAppointment = window.confirm("Do you want to schedule an appointment for this patient?");
+  if (addAppointment) {
+    window.location.href = `/SuperDoctor/Addappointment`;
+  } else {
+    window.location.href="/SuperDoctor/Consultations";
+  }
 
   };
 
