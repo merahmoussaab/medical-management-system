@@ -40,7 +40,7 @@ function ConsultationPatient() {
 
   return (
     <Layout role="patient">
-      <Navbar title="Patient Dashboard" username="John Doe" />
+      <Navbar title="Patient Concultation" username="Misipsa" />
 
       <div className="dashboard">
         <div className="dashtop">

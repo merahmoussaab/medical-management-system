@@ -9,10 +9,10 @@ function AppointmentCalendar() {
 
   const assignedDoctor = {
     id: 1,
-    name: "Dr. Emily Carter",
+    name: "Dr. ",
     specialty: "Cardiology",
     phone: "123-456-789",
-    email: "emily.carter@hospital.com",
+    email: "@hospital.com",
     image: "https://cdn-icons-png.flaticon.com/512/387/387561.png",
   };
 

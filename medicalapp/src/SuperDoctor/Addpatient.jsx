@@ -11,6 +11,7 @@ function Addpatient() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    
     const form = e.target;
     const firstname = form.firstname.value.trim();
     const lastname = form.lastname.value.trim();

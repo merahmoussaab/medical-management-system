@@ -40,7 +40,7 @@ function Dashboard() {
 
                     <div id="card">
                         <h3>Next Appointment</h3>
-                        <p>John Doe — 09:00 AM</p>
+                        <p> Samir Sanfara — 09:00 AM</p>
                     </div>
                     
                     <div id="card">
@@ -64,17 +64,17 @@ function Dashboard() {
                         <tbody>
                             <tr>
                             <td>09:00 AM</td>
-                            <td>John Doe</td>
+                            <td>Samir Sanfara</td>
                             <td>Confirmed</td>
                             </tr>
                             <tr>
                             <td>10:30 AM</td>
-                            <td>Sarah Smith</td>
+                            <td></td>
                             <td>Pending</td>
                             </tr>
                             <tr>
                             <td>12:00 PM</td>
-                            <td>Alex Johnson</td>
+                            <td></td>
                             <td>pending</td>
                             </tr>
                         </tbody>

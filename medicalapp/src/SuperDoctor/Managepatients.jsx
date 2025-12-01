@@ -52,9 +52,9 @@ function ManagePatient() {
           <tbody>
             <tr id="row">
               <td><span id="pid">1</span></td>
-              <td>John</td>
-              <td>Doe</td>
-              <td>john.doe@email.com</td>
+              <td>Hichem</td>
+              <td>Semmar</td>
+              <td>Hichem.semmar@email.com</td>
               <td>123-456-7890</td>
               <td id="actions">
 
@@ -82,9 +82,9 @@ function ManagePatient() {
 
             <tr>
               <td><span className="pid">2</span></td>
-              <td>Jane</td>
-              <td>Smith</td>
-              <td>jane.smith@email.com</td>
+              <td>Aymen</td>
+              <td>Dahman</td>
+              <td>aymen.dahman@email.com</td>
               <td>987-654-3210</td>
               <td id="actions">
 
@@ -112,9 +112,9 @@ function ManagePatient() {
 
             <tr>
               <td><span className="pid">3</span></td>
-              <td>Robert</td>
-              <td>Johnson</td>
-              <td>robert.j@email.com</td>
+              <td>Samir</td>
+              <td>Sanfara</td>
+              <td>samir.San@email.com</td>
               <td>555-123-4567</td>
               <td id="actions">
 

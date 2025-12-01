@@ -11,10 +11,10 @@ function ManageDoctors() {
   const navigate = useNavigate();
   
   const doctors = [
-    { id: 1, name: "Dr. Emily Carter", specialty: "Cardiology", contact: "123-456-789"},
-    { id: 2, name: "Dr. Ahmed Nour", specialty: "Neurology", contact: "987-654-321"},
-    { id: 3, name: "Dr. Sofia Lee", specialty: "Pediatrics", contact: "555-123-789"},
-    { id: 4, name: "Dr. John Smith", specialty: "Orthopedics", contact: "111-222-333"},
+    { id: 1, name: "Dr. Rahim Arab", specialty: "Cardiology", contact: "123-456-789"},
+    { id: 2, name: "Dr. Walid Rezzoug", specialty: "Neurology", contact: "987-654-321"},
+    { id: 3, name: "Dr. Rayan Miloudi", specialty: "Pediatrics", contact: "555-123-789"},
+    { id: 4, name: "Dr. Hammouche Moh", specialty: "Orthopedics", contact: "111-222-333"},
   ];
 
   const handleDelete = (name) => {

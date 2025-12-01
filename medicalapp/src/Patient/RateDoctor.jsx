@@ -54,10 +54,12 @@ function RateDoctor() {
     comments: "",
   });
 
-  useEffect(() => {
-    const stored = JSON.parse(localStorage.getItem("doctorRatings")) || {};
-    if (stored[doctorId]) setForm(stored[doctorId]);
-  }, [doctorId]);
+  // All star ratings start empty by default (no auto-restore from localStorage)
+  // If you want to restore previous ratings, uncomment the code below:
+  // useEffect(() => {
+  //   const stored = JSON.parse(localStorage.getItem("doctorRatings")) || {};
+  //   if (stored[doctorId]) setForm(stored[doctorId]);
+  // }, [doctorId]);
 
   const handleInputChange = (e) => {
     const { name, value, type } = e.target;
@@ -123,16 +125,6 @@ function RateDoctor() {
             </div>
 
             <div className="form-group">
-              <label>Would you recommend this doctor?</label>
-              <StarRating
-                value={form.recommend}
-                max={5}
-                name="recommend"
-                onChange={(val) => handleStarChange("recommend", val)}
-              />
-            </div>
-
-            <div className="form-group">
               <label>Additional Comments:</label>
               <textarea
                 rows="5"
@@ -168,8 +160,13 @@ function RateDoctor() {
                     "doctorRatings",
                     JSON.stringify(stored)
                   );
+                  if(criteria = 0 ){
+                    alert("Veuillez noter au moins une étoile avant d'enregistrer.");
+                  }else{
+                     alert("Your rating has been submitted successfully!");
+                  } 
 
-                  alert("Your rating has been submitted successfully!");
+                 
                 }}
               >
                 <SaveButton type="sumbit" />

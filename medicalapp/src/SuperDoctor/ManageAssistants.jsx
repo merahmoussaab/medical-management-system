@@ -9,10 +9,10 @@ function ManageAssistants() {
   const navigate = useNavigate();
 
   const assistants = [
-    { id: 1, name: "Sarah Lee", department: "Cardiology", contact: "123-456-789" },
-    { id: 2, name: "Adam Smith", department: "Neurology", contact: "987-654-321" },
-    { id: 3, name: "Amina Khan", department: "Pediatrics", contact: "555-123-789" },
-    { id: 4, name: "John Doe", department: "Orthopedics", contact: "111-222-333" },
+    { id: 1, name: "Sarah Mahfoud", department: "Cardiology", contact: "123-456-789" },
+    { id: 2, name: "Adam Khalef", department: "Neurology", contact: "987-654-321" },
+    { id: 3, name: "Mehdi Zed", department: "Pediatrics", contact: "555-123-789" },
+    { id: 4, name: "Nassim Mahmoud", department: "Orthopedics", contact: "111-222-333" },
   ];
 
   const handleDelete = (name) => {

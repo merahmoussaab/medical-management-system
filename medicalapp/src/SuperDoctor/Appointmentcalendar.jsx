@@ -12,7 +12,7 @@ function AppointmentcalendarSD() {
     name: "Dr. Mohamed",
     specialty: "pediatrics",
     phone: "123-456-789",
-    email: "mohamed.doe@hospital.com",
+    email: "mohamed.P@hospital.com",
     image: "https://cdn-icons-png.flaticon.com/512/387/387561.png",
   };
 
