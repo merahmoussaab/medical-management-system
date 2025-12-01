@@ -19,7 +19,7 @@ function EditProfile() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
-  const [errors, setErrors] = useState({}); 
+  const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -27,24 +27,63 @@ function EditProfile() {
   };
 
   const validateForm = () => {
-    let tempErrors = {};
+  if (!form.name.trim()) {
+    alert("Full name cannot be empty.");
+    return false;
+  }
 
-    if (!form.password) {
-      tempErrors.password = "Current password cannot be empty";
-    } else if (form.password.length < 6) {
-      tempErrors.password = "Current password must be at least 6 characters";
-    }
+  if (!/^[A-Za-z\s]+$/.test(form.name)) {
+    alert("Full name cannot contain numbers or symbols.");
+    return false;
+  }
 
-    if (!form.newPassword) {
-      tempErrors.newPassword = "New password cannot be empty";
-    } else if (form.newPassword.length < 6) {
-      tempErrors.newPassword = "New password must be at least 6 characters";
-    }
+  if (!form.email.trim()) {
+    alert("Email cannot be empty.");
+    return false;
+  }
 
-    setErrors(tempErrors);
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(form.email)) {
+    alert("Please enter a valid email address.");
+    return false;
+  }
 
-    return Object.keys(tempErrors).length === 0;
-  };
+  if (!form.phone.trim()) {
+    alert("Phone number cannot be empty.");
+    return false;
+  }
+
+  const phoneRegex = /^[0-9+\s-]{6,}$/;
+  if (!phoneRegex.test(form.phone)) {
+    alert("Please enter a valid phone number.");
+    return false;
+  }
+
+  if (!form.hospital.trim()) {
+    alert("Hospital name cannot be empty.");
+    return false;
+  }
+
+  if (!form.password.trim()) {
+    alert("Current password cannot be empty.");
+    return false;
+  }
+  if (form.password.length < 6) {
+    alert("Current password must be at least 6 characters.");
+    return false;
+  }
+
+  if (!form.newPassword.trim()) {
+    alert("New password cannot be empty.");
+    return false;
+  }
+  if (form.newPassword.length < 6) {
+    alert("New password must be at least 6 characters.");
+    return false;
+  }
+
+  return true;
+};
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -73,6 +112,7 @@ function EditProfile() {
                 value={form.name}
                 onChange={handleChange}
               />
+              {errors.name && <small className="error-msg">{errors.name}</small>}
             </div>
 
             <div className="form-group">
@@ -83,6 +123,7 @@ function EditProfile() {
                 value={form.email}
                 onChange={handleChange}
               />
+              {errors.email && <small className="error-msg">{errors.email}</small>}
             </div>
 
             <div className="form-group">
@@ -93,6 +134,7 @@ function EditProfile() {
                 value={form.phone}
                 onChange={handleChange}
               />
+              {errors.phone && <small className="error-msg">{errors.phone}</small>}
             </div>
 
             <div className="form-group">
@@ -103,6 +145,9 @@ function EditProfile() {
                 value={form.hospital}
                 onChange={handleChange}
               />
+              {errors.hospital && (
+                <small className="error-msg">{errors.hospital}</small>
+              )}
             </div>
 
             <div className="form-group password-group">

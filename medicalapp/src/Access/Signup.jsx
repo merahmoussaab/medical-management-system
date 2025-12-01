@@ -7,6 +7,12 @@ import "./login.css";
 function Signup() {
   const navigate = useNavigate();
 
+  const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  const validatePhoneNumber = (phone) => /^[0-9]{10,15}$/.test(phone);
+
+  const validateName = (name) => /^[A-Za-z\s'-]+$/.test(name); 
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -18,19 +24,45 @@ function Signup() {
     const Birthdate = form.birthdate.value.trim();
     const Password = form.password.value.trim();
 
-   if(!Firstname || !Lastname || !Email || !PhoneNumber || !Birthdate || !Password) {
-      return alert("Please fill in all fields.");
-    }else{
-      alert("Account created successfully!");
+    if (!Firstname || !Lastname || !Email || !PhoneNumber || !Birthdate || !Password) {
+      alert("Please fill in all required fields.");
+      return;
+    }
+
+    if (!validateName(Firstname) || !validateName(Lastname)) {
+      alert("Names can only contain letters, spaces, hyphens, or apostrophes.");
+      return;
+    }
+
+    if (!validateEmail(Email)) {
+      alert("Please enter a valid email address!");
+      return;
+    }
+
+    if (!validatePhoneNumber(PhoneNumber)) {
+      alert("Please enter a valid phone number (10-15 digits).");
+      return;
+    }
+
+    alert("Account created successfully!");
+
+    const emailPrefix = Email.toLowerCase().split("@")[0];
+    if (emailPrefix.startsWith("superad")) {
+      navigate("/super-admin");
+    } else if (emailPrefix.startsWith("superdoc")) {
+      navigate("/SuperDoctor/Dashboard");
+    } else if (emailPrefix.startsWith("doc")) {
+      navigate("/Doctor/Dashboard");
+    } else if (emailPrefix.startsWith("assist")) {
+      navigate("/Assistant/Dashboard");
+    } else {
       navigate("/Patient/Dashboard");
     }
-    
   };
 
   return (
     <div className="modify-container">
-      <div className="main ">
-       
+      <div className="main">
         <h2 id="modifytitle">Create Your Account</h2>
         <p className="txt">
           Join our medical community and access your dashboard instantly.
@@ -39,22 +71,22 @@ function Signup() {
         <form id="modifyform" onSubmit={handleSubmit}>
           <div id="grp">
             <label>First Name *</label>
-            <input type="text" name="firstname" placeholder="Enter first name"  />
+            <input type="text" name="firstname" placeholder="Enter first name" />
           </div>
 
           <div id="grp">
             <label>Last Name *</label>
-            <input type="text" name="lastname" placeholder="Enter last name"  />
+            <input type="text" name="lastname" placeholder="Enter last name" />
           </div>
 
           <div id="grp">
             <label>Email *</label>
-            <input type="email" name="email" placeholder="Enter email address"  />
+            <input type="email" name="email" placeholder="Enter email address" />
           </div>
 
           <div id="grp">
             <label>Phone Number *</label>
-            <input type="tel" name="phonenumber" placeholder="Enter phone number"  />
+            <input type="tel" name="phonenumber" placeholder="Enter phone number" />
           </div>
 
           <div id="grp">
@@ -64,16 +96,16 @@ function Signup() {
 
           <div id="grp">
             <label>Birthdate *</label>
-            <input type="date" name="birthdate"  />
+            <input type="date" name="birthdate" />
           </div>
 
           <div id="grp">
             <label>Password *</label>
-            <input type="password" name="password" placeholder="Create password"  />
+            <input type="password" name="password" placeholder="Create password" />
           </div>
 
           <div id="btn">
-            <HashLink to="/"> 
+            <HashLink to="/">
               <BackButton />
             </HashLink>
             <button type="submit" className="save-btn">
@@ -82,7 +114,7 @@ function Signup() {
           </div>
         </form>
 
-        <p className="signup-footer"> 
+        <p className="signup-footer">
           Already have an account?{" "}
           <HashLink to="/Access/Login" className="link">
             Login here

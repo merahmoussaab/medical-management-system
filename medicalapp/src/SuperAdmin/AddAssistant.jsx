@@ -19,11 +19,20 @@ function AddAssistant() {
     setAssistant({ ...assistant, [name]: value });
   };
 
-   const validateEmail = (email) => {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; //regex
+  const validateEmail = (email) => {
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return regex.test(email);
   };
 
+  const validateName = (name) => {
+    const regex = /^[A-Za-z\s]+$/;
+    return regex.test(name);
+  };
+
+  const validatePhone = (phone) => {
+    const regex = /^[0-9+\-\s]{7,15}$/;
+    return regex.test(phone);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -33,12 +42,28 @@ function AddAssistant() {
       return;
     }
 
+    if (!validateName(assistant.name)) {
+      alert("Name cannot contain numbers or symbols!");
+      return;
+    }
+
     if (!validateEmail(assistant.email)) {
       alert("Please enter a valid email address!");
       return;
     }
 
-    alert("Assistant added successfully");
+    if (!validatePhone(assistant.phone)) {
+      alert("Please enter a valid phone number!");
+      return;
+    }
+
+    if (assistant.password.length < 6) {
+      alert("Password must be at least 6 characters long.");
+      return;
+    }
+
+    alert("Assistant added successfully!");
+    console.log("New Assistant:", assistant);
   };
 
   return (
@@ -50,6 +75,7 @@ function AddAssistant() {
           <h2 className="edit-title">Add Assistant</h2>
 
           <form className="edit-form" onSubmit={handleSubmit}>
+
             <div className="form-group">
               <label>Full Name</label>
               <input
@@ -57,6 +83,7 @@ function AddAssistant() {
                 name="name"
                 value={assistant.name}
                 onChange={handleChange}
+                placeholder="Enter full name"
                 required
               />
             </div>
@@ -68,6 +95,7 @@ function AddAssistant() {
                 name="email"
                 value={assistant.email}
                 onChange={handleChange}
+                placeholder="Enter email"
                 required
               />
             </div>
@@ -79,6 +107,7 @@ function AddAssistant() {
                 name="phone"
                 value={assistant.phone}
                 onChange={handleChange}
+                placeholder="Enter phone number"
                 required
               />
             </div>
@@ -90,6 +119,7 @@ function AddAssistant() {
                 name="password"
                 value={assistant.password}
                 onChange={handleChange}
+                placeholder="Enter password"
                 required
               />
             </div>
@@ -98,6 +128,7 @@ function AddAssistant() {
               <HashLink to="/super-admin/manage-assistants">
                 <BackButton />
               </HashLink>
+
               <SaveButton onClick={handleSubmit} />
             </div>
 

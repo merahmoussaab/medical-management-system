@@ -23,23 +23,36 @@ function AddPatient() {
     setPatient({ ...patient, [name]: value });
   };
 
+  const validateName = (name) => /^[A-Za-z\s]+$/.test(name);
+  const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const validatePhone = (phone) => /^[0-9+\-\s]{7,15}$/.test(phone);
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    form = e.target;
-    const name = form.name.value.trim();
-    const lastName = form.lastName.value.trim();
-    const email = form.email.value.trim();
-    const phoneNumber = form.phoneNumber.value.trim();
-    const birthdate = form.birthdate.value.trim();
-    const password = form.password.value.trim();
-    
-    if (!name || !lastName || !phoneNumber || !birthdate || !password) {
+    const { name, lastName, email, phoneNumber, birthdate, password } = patient;
+
+    if (!name || !lastName || !email || !phoneNumber || !birthdate || !password) {
       return alert("Please fill all required fields.");
     }
-    if (!email.includes("@")) {
+
+    if (!validateName(name) || !validateName(lastName)) {
+      return alert("Name and Last Name can only contain letters and spaces.");
+    }
+
+    if (!validateEmail(email)) {
       return alert("Invalid email address.");
     }
+
+    if (!validatePhone(phoneNumber)) {
+      return alert("Invalid phone number. Use digits, +, -, and spaces (7-15 characters).");
+    }
+
+    if (password.length < 6) {
+      return alert("Password must be at least 6 characters long.");
+    }
+
     alert("Patient added successfully!");
+    console.log("New Patient:", patient);
     navigate("/assistant/patients");
   };
 
@@ -50,10 +63,8 @@ function AddPatient() {
   return (
     <Layout role="assistant">
       <Navbar title="Add New Patient" username="Assistant" />
-
       <div className="dashboard-container">
         <h2 className="page-title">Add New Patient</h2>
-
         <form className="patient-form" onSubmit={handleSubmit}>
           <div className="form-group">
             <label>Name *</label>
@@ -63,7 +74,6 @@ function AddPatient() {
               value={patient.name}
               onChange={handleChange}
               placeholder="Enter patient's first name"
-              required
             />
           </div>
 
@@ -75,7 +85,6 @@ function AddPatient() {
               value={patient.lastName}
               onChange={handleChange}
               placeholder="Enter patient's last name"
-              required
             />
           </div>
 
@@ -87,7 +96,6 @@ function AddPatient() {
               value={patient.email}
               onChange={handleChange}
               placeholder="Enter patient's email"
-              required
             />
           </div>
 
@@ -99,7 +107,6 @@ function AddPatient() {
               value={patient.phoneNumber}
               onChange={handleChange}
               placeholder="Enter phone number"
-              required
             />
           </div>
 
@@ -121,7 +128,6 @@ function AddPatient() {
               name="birthdate"
               value={patient.birthdate}
               onChange={handleChange}
-              required
             />
           </div>
 
@@ -133,7 +139,6 @@ function AddPatient() {
               value={patient.password}
               onChange={handleChange}
               placeholder="Create password for patient"
-              required
             />
           </div>
 

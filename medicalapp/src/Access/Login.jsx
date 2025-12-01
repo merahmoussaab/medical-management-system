@@ -6,8 +6,11 @@ import "./login.css";
 
 function Login() {
   const navigate = useNavigate();
-  
-  
+
+  const validateEmail = (email) => {
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return regex.test(email);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -17,7 +20,12 @@ function Login() {
     const password = form.password.value.trim();
 
     if (!email || !password) {
-      alert("Please enter both email and password");
+      alert("Please enter both email and password.");
+      return;
+    }
+
+    if (!validateEmail(email)) {
+      alert("Please enter a valid email address!");
       return;
     }
 
@@ -76,7 +84,7 @@ function Login() {
           </div>
         </form>
 
-        <p className="signup-footer"> 
+        <p className="signup-footer">
           Don't have an account?{" "}
           <HashLink to="/Access/Signup" className="link">
             Signup here

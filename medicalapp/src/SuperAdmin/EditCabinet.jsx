@@ -103,15 +103,16 @@ function EditCabinet() {
     if (!selectedDoctorId) return;
 
     if (cabinet.doctors.length >= 5) {
-      alert("Maximum 5 doctors allowed");
+      alert("Maximum 5 doctors allowed.");
       return;
     }
 
     const doctor = allDoctors.find((d) => d.id === Number(selectedDoctorId));
+
     if (!doctor) return;
 
     if (cabinet.doctors.some((d) => d.id === doctor.id)) {
-      alert("Already assigned");
+      alert("This doctor is already assigned.");
       return;
     }
 
@@ -139,20 +140,25 @@ function EditCabinet() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!cabinet.name.trim() || !cabinet.location.trim()) {
-      alert("Fill all fields");
+    if (!cabinet.name.trim() || !isNaN(cabinet.name.trim())) {
+      alert("Cabinet name cannot be empty or a number.");
+      return;
+    }
+
+    if (!cabinet.location.trim()) {
+      alert("Please enter a valid location.");
       return;
     }
 
     for (const [day, info] of Object.entries(cabinet.workingDays)) {
       if (info.active && (!info.from || !info.to || info.from >= info.to)) {
-        alert(`Invalid hours for ${day}`);
+        alert(`Invalid working hours for ${day}`);
         return;
       }
     }
 
-    console.log("Updated Cabinet:", cabinet);
-    alert("Cabinet updated!");
+    alert("Cabinet updated successfully!");
+    console.log("UPDATED CABINET DATA:", cabinet);
   };
 
   return (
@@ -166,7 +172,7 @@ function EditCabinet() {
 
           <div className="doctor-list">
             {cabinet.doctors.length === 0 ? (
-              <p className="no-doctors-text">No doctors assigned yet.</p>
+              <p className="no-doctors-text">No doctors assigned.</p>
             ) : (
               cabinet.doctors.map((doc) => (
                 <div className="doctor-item" key={doc.id}>
@@ -197,7 +203,7 @@ function EditCabinet() {
             </select>
 
             <button className="assign-doctor-btn" onClick={addDoctor}>
-              Assign Doctor
+              Assign
             </button>
           </div>
 
@@ -222,7 +228,7 @@ function EditCabinet() {
             </div>
 
             <div className="form-group">
-              <label>Location</label>
+              <label>Location (text)</label>
               <input
                 type="text"
                 name="location"

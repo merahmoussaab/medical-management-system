@@ -38,13 +38,12 @@ function AppointmentCalendar() {
     "16:30",
   ];
 
-  // Mock existing appointments (frontend-only). date format YYYY-MM-DD
   const [appointments, setAppointments] = useState([
     { id: 1, doctorId: 1, date: "2025-11-04", time: "09:00", patientId: 2, patientName: "Amina Khan" },
     { id: 2, doctorId: 1, date: "2025-11-04", time: "14:00", patientId: 3, patientName: "Robert Smith" },
   ]);
 
-  // Selected UI state
+  
   const [selectedDate, setSelectedDate] = useState(() => {
     const today = new Date();
     return today.toISOString().split("T")[0]; // YYYY-MM-DD
@@ -52,7 +51,7 @@ function AppointmentCalendar() {
   const [selectedPatientId, setSelectedPatientId] = useState("");
   const [message, setMessage] = useState("");
 
-  // Helpers
+ 
   const appointmentsForDoctorAndDate = appointments.filter(
     (a) => a.doctorId === assignedDoctor.id && a.date === selectedDate
   );
@@ -61,7 +60,7 @@ function AppointmentCalendar() {
     appointmentsForDoctorAndDate.some((a) => a.time === time);
 
   function handleSlotClick(time) {
-    // If slot is booked, show who booked it
+   
     if (isSlotBooked(time)) {
       const apt = appointmentsForDoctorAndDate.find((a) => a.time === time);
       setMessage(`Slot ${time} is already booked by ${apt.patientName}.`);
@@ -73,14 +72,14 @@ function AppointmentCalendar() {
       return;
     }
 
-    // Simple front-end confirmation (no backend)
+    
     const patient = patients.find((p) => p.id === Number(selectedPatientId));
     const confirmed = window.confirm(
       `Book ${time} on ${selectedDate} for ${patient.name}?`
     );
     if (!confirmed) return;
 
-    // Create new appointment and add to state
+   
     const newAppointment = {
       id: Date.now(),
       doctorId: assignedDoctor.id,

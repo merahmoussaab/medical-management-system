@@ -18,18 +18,54 @@ function AddConsultation() {
     const Prescription = form.prescription.value.trim();
     const Notes = form.notes.value.trim();
 
-  
-    if (!PatientName || !DateValue || !Diagnosis || !Prescription) {
-      alert("Please fill in all required fields.");
+   
+    if (!PatientName) {
+      alert("Please enter the patient name.");
+      return;
+    }
+
+    if (!/^[A-Za-z\s]+$/.test(PatientName)) {
+      alert("Patient name should contain only letters.");
+      return;
+    }
+
+   
+    if (!DateValue) {
+      alert("Please select a date.");
+      return;
+    }
+
+    const today = new Date();
+    const selectedDate = new Date(DateValue);
+    today.setHours(0, 0, 0, 0);
+
+    if (selectedDate < today) {
+      alert("The selected date cannot be in the past.");
+      return;
+    }
+
+   
+    if (!Diagnosis) {
+      alert("Please enter a diagnosis.");
+      return;
+    }
+
+   
+    if (!Prescription) {
+      alert("Please enter a prescription.");
       return;
     }
 
     alert("Consultation added successfully!");
-      const addAppointment = window.confirm("Do you want to schedule an appointment for this patient?");
+
+    const addAppointment = window.confirm(
+      "Do you want to schedule an appointment for this patient?"
+    );
+
     if (addAppointment) {
       window.location.href = `/Doctor/Addappointment`;
     } else {
-      window.location.href="/Doctor/Consultations";
+      window.location.href = "/Doctor/Consultations";
     }
   };
 
@@ -44,11 +80,7 @@ function AddConsultation() {
           <form id="modifyform" onSubmit={handleSubmit}>
             <div id="grp">
               <label>Patient Name *</label>
-              <input
-                type="text"
-                name="patientname"
-                placeholder="Enter patient name"
-              />
+              <input type="text" name="patientname" placeholder="Enter patient name" />
             </div>
 
             <div id="grp">
@@ -58,27 +90,17 @@ function AddConsultation() {
 
             <div id="grp">
               <label>Diagnosis *</label>
-              <input
-                type="text"
-                name="diagnosis"
-                placeholder="Enter diagnosis"
-              />
+              <input type="text" name="diagnosis" placeholder="Enter diagnosis" />
             </div>
 
             <div id="grp">
               <label>Prescription *</label>
-              <textarea
-                name="prescription"
-                placeholder="Enter prescribed medications..."
-              />
+              <textarea name="prescription" placeholder="Enter prescribed medications..." />
             </div>
 
             <div id="grp">
               <label>Notes</label>
-              <textarea
-                name="notes"
-                placeholder="Additional notes (optional)"
-              />
+              <textarea name="notes" placeholder="Additional notes (optional)" />
             </div>
 
             <div id="btn">
@@ -86,7 +108,6 @@ function AddConsultation() {
                 <BackButton />
               </HashLink>
 
-           
               <SaveButton type="submit" />
             </div>
           </form>

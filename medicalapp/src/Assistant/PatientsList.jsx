@@ -17,7 +17,7 @@ function patientsList() {
   const patients = [
     { 
       id: 1, 
-      patientId: generatePatientId(2024, 1), // PT-2024-0001 (1st patient registered in 2024)
+      patientId: generatePatientId(2024, 1), 
       name: "John", 
       lastName: "Doe", 
       email: "john.doe@email.com", 
@@ -28,7 +28,7 @@ function patientsList() {
     },
     { 
       id: 2, 
-      patientId: generatePatientId(2024, 2), // PT-2024-0002 (2nd patient registered in 2024)
+      patientId: generatePatientId(2024, 2),
       name: "Jane", 
       lastName: "Smith", 
       email: "jane.smith@email.com", 
@@ -39,7 +39,7 @@ function patientsList() {
     },
     { 
       id: 3, 
-      patientId: generatePatientId(2024, 3), // PT-2024-0003 (3rd patient registered in 2024)
+      patientId: generatePatientId(2024, 3), 
       name: "Robert", 
       lastName: "Johnson", 
       email: "robert.j@email.com", 

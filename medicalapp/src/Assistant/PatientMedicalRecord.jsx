@@ -9,7 +9,6 @@ import { BackButton } from "../components/buttons";
 function PatientMedicalRecord() {
   const navigate = useNavigate();
 
-  // In a real app, this would be fetched based on the route parameter
   const patient = {
     id: 1,
     name: "John",

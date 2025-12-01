@@ -25,17 +25,56 @@ function Editprofile() {
     setForm({ ...form, [name]: value });
   };
 
- 
   const handleSubmit = (e) => {
     e.preventDefault();
 
     const { name, email, phone, hospital, password, newPassword } = form;
 
-    if (!name.trim() || !email.trim() || !phone.trim() || !hospital.trim()) {
-      alert("Please fill in all required fields.");
+
+
+    
+    if (!name.trim()) {
+      alert("Please enter your full name.");
+      return;
+    }
+    if (!/^[A-Za-z\s]+$/.test(name.trim())) {
+      alert("Name must contain only letters and spaces.");
       return;
     }
 
+   
+    if (!email.trim()) {
+      alert("Please enter your email address.");
+      return;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.trim())) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+
+    
+    if (!phone.trim()) {
+      alert("Please enter your phone number.");
+      return;
+    }
+    const phoneRegex = /^[0-9+\-\s]{6,}$/;
+    if (!phoneRegex.test(phone.trim())) {
+      alert("Invalid phone number.");
+      return;
+    }
+
+   
+    if (!hospital.trim()) {
+      alert("Please enter your hospital name.");
+      return;
+    }
+    if (!/^[A-Za-z\s]+$/.test(hospital.trim())) {
+      alert("Hospital name must contain only letters.");
+      return;
+    }
+
+   
     if (!password.trim()) {
       alert("Please enter your current password.");
       return;
@@ -46,6 +85,17 @@ function Editprofile() {
       return;
     }
 
+    if (newPassword.trim().length < 6) {
+      alert("New password must be at least 6 characters long.");
+      return;
+    }
+
+    if (newPassword.trim() === password.trim()) {
+      alert("New password cannot be the same as your current password.");
+      return;
+    }
+
+ 
     alert("Profile updated successfully!");
   };
 
@@ -60,7 +110,7 @@ function Editprofile() {
           </h2>
 
           <form className="edit-form" onSubmit={handleSubmit}>
-
+       
             <div className="form-group">
               <label>Full Name *</label>
               <input
@@ -72,6 +122,7 @@ function Editprofile() {
               />
             </div>
 
+        
             <div className="form-group">
               <label>Email Address *</label>
               <input
@@ -83,6 +134,7 @@ function Editprofile() {
               />
             </div>
 
+           
             <div className="form-group">
               <label>Phone Number *</label>
               <input
@@ -94,6 +146,7 @@ function Editprofile() {
               />
             </div>
 
+         
             <div className="form-group">
               <label>Hospital *</label>
               <input
@@ -105,7 +158,7 @@ function Editprofile() {
               />
             </div>
 
-     
+          
             <div className="form-group password-group">
               <label>Current Password *</label>
               <div className="password-wrapper">
@@ -125,7 +178,7 @@ function Editprofile() {
               </div>
             </div>
 
-    
+        
             <div className="form-group password-group">
               <label>New Password *</label>
               <div className="password-wrapper">
@@ -145,13 +198,12 @@ function Editprofile() {
               </div>
             </div>
 
-   
+            
             <div id="confirm">
               <HashLink to="/Doctor/profile">
                 <BackButton />
               </HashLink>
 
-      
               <SaveButton type="submit" />
             </div>
           </form>

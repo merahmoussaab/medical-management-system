@@ -8,7 +8,7 @@ import { SaveButton, CancelButton } from "../components/buttons";
 
 function EditPatient() {
   const navigate = useNavigate();
-  // In a real app, this would be fetched based on the route parameter
+
   const [patient, setPatient] = useState({
     name: "John",
     lastName: "Doe",
@@ -25,18 +25,22 @@ function EditPatient() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const form = e.target;
-    const name = form.name.value.trim();
-    const lastName = form.lastName.value.trim();
-    const email = form.email.value.trim();
-    const phoneNumber = form.phoneNumber.value.trim();
-    const birthdate = form.birthdate.value.trim();
-    if (!name || !lastName  || !phoneNumber || !birthdate) {
+    const { name, lastName, email, phoneNumber, birthdate } = patient;
+
+    // Validation
+    if (!name || !lastName || !phoneNumber || !birthdate) {
       return alert("Please fill all required fields.");
     }
-    if (!email.includes("@")) {
-      return alert("Invalid email address.");
-    }
+
+    const nameRegex = /^[A-Za-z\s]+$/;
+    if (!nameRegex.test(name)) return alert("First name cannot contain numbers or special characters.");
+    if (!nameRegex.test(lastName)) return alert("Last name cannot contain numbers or special characters.");
+
+    if (!email.includes("@")) return alert("Invalid email address.");
+
+    const phoneRegex = /^[\d+\-\s]+$/;
+    if (!phoneRegex.test(phoneNumber)) return alert("Invalid phone number format.");
+
     alert("Patient information updated successfully!");
     navigate("/assistant/patients");
   };
@@ -60,7 +64,6 @@ function EditPatient() {
               name="name"
               value={patient.name}
               onChange={handleChange}
-              required
             />
           </div>
 
@@ -71,7 +74,6 @@ function EditPatient() {
               name="lastName"
               value={patient.lastName}
               onChange={handleChange}
-              required
             />
           </div>
 
@@ -82,7 +84,6 @@ function EditPatient() {
               name="email"
               value={patient.email}
               onChange={handleChange}
-              required
             />
           </div>
 
@@ -93,7 +94,6 @@ function EditPatient() {
               name="phoneNumber"
               value={patient.phoneNumber}
               onChange={handleChange}
-              required
             />
           </div>
 
@@ -114,7 +114,6 @@ function EditPatient() {
               name="birthdate"
               value={patient.birthdate}
               onChange={handleChange}
-              required
             />
           </div>
 
@@ -129,4 +128,3 @@ function EditPatient() {
 }
 
 export default EditPatient;
-

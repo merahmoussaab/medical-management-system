@@ -2,11 +2,15 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import { BackButton , SaveButton } from "../components/buttons";
+import { BackButton, SaveButton } from "../components/buttons";
 import "../Doctor/modifypatient.css";
 
 function Addpatient() {
   const navigate = useNavigate();
+
+  const validateName = (name) => /^[A-Za-z\s'-]+$/.test(name);
+  const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const validatePhoneNumber = (phone) => /^[0-9]{10,15}$/.test(phone);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -20,12 +24,31 @@ function Addpatient() {
     const birthdate = form.birthdate.value.trim();
     const password = form.password.value.trim();
 
+    // Required fields check
     if (!firstname || !lastname || !email || !phone || !birthdate || !password) {
-      return alert("Please fill in all required fields.");
+      alert("Please fill in all required fields.");
+      return;
     }
-    alert("✅ Patient added successfully!");
 
+    // Name validation
+    if (!validateName(firstname) || !validateName(lastname)) {
+      alert("Names can only contain letters, spaces, hyphens, or apostrophes.");
+      return;
+    }
 
+    // Email validation
+    if (!validateEmail(email)) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+
+    // Phone validation
+    if (!validatePhoneNumber(phone)) {
+      alert("Please enter a valid phone number (10-15 digits).");
+      return;
+    }
+
+    alert("Patient added successfully!");
   };
 
   const handleCancel = () => {
@@ -43,22 +66,22 @@ function Addpatient() {
           <form id="modifyform" onSubmit={handleSubmit}>
             <div id="grp">
               <label>First Name *</label>
-              <input type="text" name="firstname" placeholder="Enter first name"  />
+              <input type="text" name="firstname" placeholder="Enter first name" />
             </div>
 
             <div id="grp">
               <label>Last Name *</label>
-              <input type="text" name="lastname" placeholder="Enter last name"  />
+              <input type="text" name="lastname" placeholder="Enter last name" />
             </div>
 
             <div id="grp">
               <label>Email *</label>
-              <input type="email" name="email" placeholder="Enter email address"  />
+              <input type="email" name="email" placeholder="Enter email address" />
             </div>
 
             <div id="grp">
               <label>Phone Number *</label>
-              <input type="tel" name="phone" placeholder="Enter phone number"  />
+              <input type="tel" name="phone" placeholder="Enter phone number" />
             </div>
 
             <div id="grp">
@@ -68,12 +91,12 @@ function Addpatient() {
 
             <div id="grp">
               <label>Birthdate *</label>
-              <input type="date" name="birthdate" placeholder="Enter Birthdate"  />
+              <input type="date" name="birthdate" placeholder="Enter birthdate" />
             </div>
 
             <div id="grp">
               <label>Password *</label>
-              <input type="password" name="password" placeholder="Create password"  />
+              <input type="password" name="password" placeholder="Create password" />
             </div>
 
             <div id="btn">
@@ -86,4 +109,5 @@ function Addpatient() {
     </Layout>
   );
 }
+
 export default Addpatient;

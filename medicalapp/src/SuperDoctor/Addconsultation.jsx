@@ -1,13 +1,14 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { HashLink } from "react-router-hash-link";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import { BackButton , SaveButton} from "../components/buttons";
-import { HashLink } from "react-router-hash-link";
+import { BackButton, SaveButton } from "../components/buttons";
 import "../Doctor/modifypatient.css"; 
-import "../main"
+import "../main";
 
 function AddConsultation() {
+  const validateName = (name) => /^[A-Za-z\s'-]+$/.test(name); 
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -18,18 +19,23 @@ function AddConsultation() {
     const prescription = form.prescription.value.trim();
 
     if (!name || !date || !diagnosis || !prescription) {
-      return alert("Please fill in all required fields.");
+      alert("Please fill in all required fields.");
+      return;
     }
-    alert("✅ Consultation added successfully!");
-  
-    
-  const addAppointment = window.confirm("Do you want to schedule an appointment for this patient?");
-  if (addAppointment) {
-    window.location.href = `/SuperDoctor/Addappointment`;
-  } else {
-    window.location.href="/SuperDoctor/Consultations";
-  }
 
+    if (!validateName(name)) {
+      alert("Patient name can only contain letters, spaces, hyphens, or apostrophes.");
+      return;
+    }
+
+    alert("Consultation added successfully!");
+
+    const addAppointment = window.confirm("Do you want to schedule an appointment for this patient?");
+    if (addAppointment) {
+      window.location.href = `/SuperDoctor/Addappointment`;
+    } else {
+      window.location.href = "/SuperDoctor/Consultations";
+    }
   };
 
   return (
@@ -66,11 +72,9 @@ function AddConsultation() {
               <textarea placeholder="Additional notes (optional)" />
             </div>
 
-
-
             <div id="btn">
-              <HashLink to="/SuperDoctor/Consultations" >
-                  <BackButton />
+              <HashLink to="/SuperDoctor/Consultations">
+                <BackButton />
               </HashLink>
               <SaveButton type="submit" />
             </div>
