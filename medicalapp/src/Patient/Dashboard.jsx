@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "./Dashboard.css";
 import { useNavigate } from "react-router-dom";
+import "./Dashboard.css";
 import "../main.css";
 
 function Dashboard() {
@@ -69,7 +69,7 @@ function Dashboard() {
       availability: "weekend",
       disabledAccess: true,
       ratings: {
-        reception: 5,
+        reception: 2,
         place: 5,
         hygiene: 5,
         punctuality: 5,
@@ -77,17 +77,47 @@ function Dashboard() {
         competence: 5,
       },
     },
+    {
+      name: "Dr. Samir",
+      speciality: "Dentist",
+      cabinet: "Cabinet A",
+      distance: 2.4,
+      price: 2500,
+      availability: "weekend",
+      disabledAccess: true,
+      ratings: {
+        reception: 5,
+        place: 3,
+        hygiene: 2,
+        punctuality: 5,
+        equipment: 3,
+        competence: 3,
+      },
+    },
   ];
 
+  const specialities = Array.from(new Set(doctors.map((d) => d.speciality)));
+
   const filteredDoctors = doctors
-    .filter((doc) =>
-      doc.name.toLowerCase().includes(search.toLowerCase()) ||
-      doc.speciality.toLowerCase().includes(search.toLowerCase())
-    )
     .filter((doc) => {
-      if (primaryFilter === "speciality") return doc.speciality;
-      if (primaryFilter === "availability") return doc.availability;
+      const q = search.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        doc.name.toLowerCase().includes(q) ||
+        doc.speciality.toLowerCase().includes(q)
+      );
+    })
+    .filter((doc) => {
+      if (!primaryFilter) return true;
+
+      if (specialities.includes(primaryFilter)) {
+        return doc.speciality === primaryFilter;
+      }
+
+      if (primaryFilter === "availability") return !!doc.availability;
+
       if (primaryFilter === "disabled") return doc.disabledAccess === true;
+
       return true;
     })
     .sort((a, b) => {
@@ -103,11 +133,16 @@ function Dashboard() {
     });
 
   const toggleFilter = (filter) => {
-    if (secondaryFilters.includes(filter)) {
-      setSecondaryFilters(secondaryFilters.filter(f => f !== filter));
-    } else {
-      setSecondaryFilters([...secondaryFilters, filter]);
-    }
+    setSecondaryFilters((prev) =>
+      prev.includes(filter) ? prev.filter((f) => f !== filter) : [...prev, filter]
+    );
+  };
+
+  const clearAllFilters = () => {
+    setSearch("");
+    setPrimaryFilter("");
+    setSecondaryFilters([]);
+    setDropdownOpen(false);
   };
 
   useEffect(() => {
@@ -130,15 +165,19 @@ function Dashboard() {
         <div className="dashboard-grid">
           <div className="card appointment-card">
             <h3>Next Appointment</h3>
-            <p><strong>Doctor:</strong> Dr. Sarah Smith</p>
-            <p><strong>Date:</strong> November 6, 2025 — 10:30 AM</p>
+            <p>
+              <strong>Doctor:</strong> Dr. Sarah Smith
+            </p>
+            <p>
+              <strong>Date:</strong> November 6, 2025 — 10:30 AM
+            </p>
           </div>
 
           <div className="card help-card">
             <h3>Need Help?</h3>
             <p>
-              Have questions, want to cancel an appointment, or need quick support?
-              Our assistants are always here to help.
+              Have questions, want to cancel an appointment, or need quick
+              support? Our assistants are always here to help.
             </p>
             <button
               className="view-btn"
@@ -150,13 +189,20 @@ function Dashboard() {
         </div>
 
         <div className="search-box">
-          <input
-            type="text"
-            className="search-bar"
-            placeholder="Search doctor or speciality..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+          <div className="search-container">
+            <input
+              type="text"
+              className="search-bar"
+              placeholder="Search doctor or speciality..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            {search && (
+              <button className="clear-btn" onClick={() => setSearch("")}>
+                ×
+              </button>
+            )}
+          </div>
 
           <select
             className="filter-select"
@@ -164,19 +210,25 @@ function Dashboard() {
             onChange={(e) => setPrimaryFilter(e.target.value)}
           >
             <option value="">Primary Filter</option>
-            <option value="speciality">Speciality</option>
-            <option value="availability">Availability</option>
-            <option value="disabled">Disabled Access</option>
+            <optgroup label="Specialities">
+              {specialities.map((spec) => (
+                <option key={spec} value={spec}>
+                  {spec}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Other">
+              <option value="availability">Availability</option>
+              <option value="disabled">Disabled Access</option>
+            </optgroup>
           </select>
 
           <div className="multi-select" ref={dropdownRef}>
             <div
               className="multi-select-header"
-              onClick={() => setDropdownOpen(!dropdownOpen)}
+              onClick={() => setDropdownOpen((s) => !s)}
             >
-              {secondaryFilters.length
-                ? secondaryFilters.join(", ")
-                : "Advanced Sort"}
+              {secondaryFilters.length ? secondaryFilters.join(", ") : "Advanced Sort"}
               <span className="arrow">{dropdownOpen ? "▲" : "▼"}</span>
             </div>
             {dropdownOpen && (
@@ -191,21 +243,45 @@ function Dashboard() {
                     {filter.charAt(0).toUpperCase() + filter.slice(1)}
                   </label>
                 ))}
+                {secondaryFilters.length > 0 && (
+                  <button
+                    className="clear-dropdown"
+                    onClick={() => setSecondaryFilters([])}
+                  >
+                    Clear
+                  </button>
+                )}
               </div>
             )}
           </div>
+
+          <button className="clear-all-btn" onClick={clearAllFilters}>
+            Clear All
+          </button>
         </div>
 
         <div className="doctors-grid">
           {filteredDoctors.map((doc, index) => (
             <div key={index} className="doctor-card">
               <h3>{doc.name}</h3>
-              <p><strong>Speciality:</strong> {doc.speciality}</p>
-              <p><strong>Cabinet:</strong> {doc.cabinet}</p>
-              <p><strong>Availability:</strong> {doc.availability}</p>
-              <p><strong>Disabled Access:</strong> {doc.disabledAccess ? "Yes" : "No"}</p>
-              <p><strong>Distance:</strong> {doc.distance} km</p>
-              <p><strong>Price:</strong> {doc.price} DA</p>
+              <p>
+                <strong>Speciality:</strong> {doc.speciality}
+              </p>
+              <p>
+                <strong>Cabinet:</strong> {doc.cabinet}
+              </p>
+              <p>
+                <strong>Availability:</strong> {doc.availability}
+              </p>
+              <p>
+                <strong>Disabled Access:</strong> {doc.disabledAccess ? "Yes" : "No"}
+              </p>
+              <p>
+                <strong>Distance:</strong> {doc.distance} km
+              </p>
+              <p>
+                <strong>Price:</strong> {doc.price} DA
+              </p>
             </div>
           ))}
         </div>
