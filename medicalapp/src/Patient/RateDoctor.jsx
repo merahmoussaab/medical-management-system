@@ -54,12 +54,7 @@ function RateDoctor() {
     comments: "",
   });
 
-  // All star ratings start empty by default (no auto-restore from localStorage)
-  // If you want to restore previous ratings, uncomment the code below:
-  // useEffect(() => {
-  //   const stored = JSON.parse(localStorage.getItem("doctorRatings")) || {};
-  //   if (stored[doctorId]) setForm(stored[doctorId]);
-  // }, [doctorId]);
+  
 
   const handleInputChange = (e) => {
     const { name, value, type } = e.target;
@@ -81,7 +76,7 @@ function RateDoctor() {
     }
   };
 
-  const consultationId = "C101"; // Replace with real consultation ID
+  const consultationId = "C101";
 
   return (
     <Layout role="patient">

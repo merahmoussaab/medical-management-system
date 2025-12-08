@@ -25,6 +25,26 @@ function Dashboard() {
     "competence",
   ];
 
+ 
+  const wsmWeights = {
+    reception: 0.15,
+    place: 0.10,
+    hygiene: 0.15,
+    punctuality: 0.15,
+    equipment: 0.20,
+    competence: 0.25,
+  };
+
+  
+  const calculateWSM = (ratings, weights) => {
+    let total = 0;
+    for (const crit in ratings) {
+      const normalized = ratings[crit] / 5; 
+      total += normalized * weights[crit];
+    }
+    return total;
+  };
+
   const doctors = [
     {
       name: "Dr. Ahmed",
@@ -79,32 +99,30 @@ function Dashboard() {
     },
   ];
 
-  const filteredDoctors = doctors
-    .filter((doc) =>
-      doc.name.toLowerCase().includes(search.toLowerCase()) ||
-      doc.speciality.toLowerCase().includes(search.toLowerCase())
-    )
-    .filter((doc) => {
-      if (primaryFilter === "speciality") return doc.speciality;
-      if (primaryFilter === "availability") return doc.availability;
-      if (primaryFilter === "disabled") return doc.disabledAccess === true;
-      return true;
-    })
-    .sort((a, b) => {
-      if (!secondaryFilters.length) return 0;
-      for (let filter of secondaryFilters) {
-        let diff = 0;
-        if (filter === "distance") diff = a.distance - b.distance;
-        else if (filter === "price") diff = a.price - b.price;
-        else diff = b.ratings[filter] - a.ratings[filter];
-        if (diff !== 0) return diff;
-      }
-      return 0;
-    });
+  
+  const doctorsWithScore = doctors.map((d) => ({
+    ...d,
+    wsmScore: calculateWSM(d.ratings, wsmWeights),
+  }));
 
+  
+  const filteredDoctors = doctorsWithScore
+  .filter((doc) =>
+    doc.name.toLowerCase().includes(search.toLowerCase()) ||
+    doc.speciality.toLowerCase().includes(search.toLowerCase())
+  )
+  .filter((doc) => {
+    if (primaryFilter === "speciality") return doc.speciality;
+    if (primaryFilter === "availability") return doc.availability;
+    if (primaryFilter === "disabled") return doc.disabledAccess === true;
+    return true;
+  })
+  .sort((a, b) => b.wsmScore - a.wsmScore);
+
+ 
   const toggleFilter = (filter) => {
     if (secondaryFilters.includes(filter)) {
-      setSecondaryFilters(secondaryFilters.filter(f => f !== filter));
+      setSecondaryFilters(secondaryFilters.filter((f) => f !== filter));
     } else {
       setSecondaryFilters([...secondaryFilters, filter]);
     }
@@ -117,7 +135,8 @@ function Dashboard() {
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    return () =>
+      document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   return (
@@ -149,6 +168,7 @@ function Dashboard() {
           </div>
         </div>
 
+       
         <div className="search-box">
           <input
             type="text"
@@ -179,6 +199,7 @@ function Dashboard() {
                 : "Advanced Sort"}
               <span className="arrow">{dropdownOpen ? "▲" : "▼"}</span>
             </div>
+
             {dropdownOpen && (
               <div className="multi-select-options">
                 {filterOptions.map((filter) => (
@@ -196,16 +217,19 @@ function Dashboard() {
           </div>
         </div>
 
+     
         <div className="doctors-grid">
           {filteredDoctors.map((doc, index) => (
             <div key={index} className="doctor-card">
-              <h3>{doc.name}</h3>
+              <h3>{index + 1}. {doc.name}</h3>
               <p><strong>Speciality:</strong> {doc.speciality}</p>
               <p><strong>Cabinet:</strong> {doc.cabinet}</p>
               <p><strong>Availability:</strong> {doc.availability}</p>
               <p><strong>Disabled Access:</strong> {doc.disabledAccess ? "Yes" : "No"}</p>
               <p><strong>Distance:</strong> {doc.distance} km</p>
               <p><strong>Price:</strong> {doc.price} DA</p>
+
+              <p className="score"><strong>WSM Score:</strong> {(doc.wsmScore * 100).toFixed(1)}%</p>
             </div>
           ))}
         </div>

@@ -8,14 +8,11 @@ import { HashLink } from "react-router-hash-link";
 
 function AddAssistant() {
 
-<<<<<<< HEAD
-  
-=======
   const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const validatePhoneNumber = (phone) => /^[0-9]{10,15}$/.test(phone);
   const validateName = (name) => /^[A-Za-z\s'-]+$/.test(name);
 
->>>>>>> 48adaf35550c8cb443bcb57ac5e5ea0b3ad245ca
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
