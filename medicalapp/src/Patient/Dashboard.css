@@ -207,6 +207,27 @@
   overflow-wrap: break-word;
   flex-wrap: wrap;
 }
+.clear-all-btn {
+  background-color: #3a74df;
+  border: none;
+  color: white;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: 0.25s ease;
+}
+
+.clear-all-btn:hover {
+  background-color: #1f4fb3;
+  transform: translateY(-1px);
+}
+
+.clear-all-btn:active {
+  transform: translateY(0);
+}
+
 
 
 @media (max-width: 900px) {

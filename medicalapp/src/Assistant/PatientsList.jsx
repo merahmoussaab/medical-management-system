@@ -171,4 +171,3 @@ function patientsList() {
 }
 
 export default patientsList;
-
