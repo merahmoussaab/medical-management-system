@@ -115,9 +115,7 @@ function Dashboard() {
       },
     },
   ];
-
-
-  const specialities = Array.from(new Set(doctors.map((d) => d.speciality)));
+ const specialities = Array.from(new Set(doctors.map((d) => d.speciality)));
 
   const filteredDoctors = doctors
     .filter((doc) => {
@@ -151,31 +149,9 @@ function Dashboard() {
         if (diff !== 0) return diff;
       }
       return 0;
-    }); 
+    });
 
-  
-  const filteredDoctors = doctorsWithScore
-  .filter((doc) =>
-    doc.name.toLowerCase().includes(search.toLowerCase()) ||
-    doc.speciality.toLowerCase().includes(search.toLowerCase())
-  )
-  .filter((doc) => {
-    if (primaryFilter === "speciality") return doc.speciality;
-    if (primaryFilter === "availability") return doc.availability;
-    if (primaryFilter === "disabled") return doc.disabledAccess === true;
-    return true;
-  })
-  .sort((a, b) => b.wsmScore - a.wsmScore);
-
- 
   const toggleFilter = (filter) => {
-<<<<<<< HEAD
-    if (secondaryFilters.includes(filter)) {
-      setSecondaryFilters(secondaryFilters.filter((f) => f !== filter));
-    } else {
-      setSecondaryFilters([...secondaryFilters, filter]);
-    }
-=======
     setSecondaryFilters((prev) =>
       prev.includes(filter) ? prev.filter((f) => f !== filter) : [...prev, filter]
     );
@@ -186,7 +162,6 @@ function Dashboard() {
     setPrimaryFilter("");
     setSecondaryFilters([]);
     setDropdownOpen(false);
->>>>>>> 3811a9794159c734c1cbbb0f3789bfb568e66a71
   };
 
   useEffect(() => {
@@ -196,8 +171,7 @@ function Dashboard() {
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
-    return () =>
-      document.removeEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   return (
@@ -311,17 +285,7 @@ function Dashboard() {
         <div className="doctors-grid">
           {filteredDoctors.map((doc, index) => (
             <div key={index} className="doctor-card">
-<<<<<<< HEAD
-              <h3>{index + 1}. {doc.name}</h3>
-              <p><strong>Speciality:</strong> {doc.speciality}</p>
-              <p><strong>Cabinet:</strong> {doc.cabinet}</p>
-              <p><strong>Availability:</strong> {doc.availability}</p>
-              <p><strong>Disabled Access:</strong> {doc.disabledAccess ? "Yes" : "No"}</p>
-              <p><strong>Distance:</strong> {doc.distance} km</p>
-              <p><strong>Price:</strong> {doc.price} DA</p>
 
-              <p className="score"><strong>WSM Score:</strong> {(doc.wsmScore * 100).toFixed(1)}%</p>
-=======
               <h3>{doc.name}</h3>
               <p>
                 <strong>Speciality:</strong> {doc.speciality}
@@ -341,7 +305,6 @@ function Dashboard() {
               <p>
                 <strong>Price:</strong> {doc.price} DA
               </p>
->>>>>>> 3811a9794159c734c1cbbb0f3789bfb568e66a71
             </div>
           ))}
         </div>
