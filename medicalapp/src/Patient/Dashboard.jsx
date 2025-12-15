@@ -330,10 +330,10 @@ function Dashboard() {
           {filteredDoctors.map((d, i) => (
             <div key={i} className="doctor-card">
               <h3>{d.name}</h3>
-              <p><strong>{d.speciality}</strong></p>
-              <p>{d.cabinet}</p>
-              <p>{d.distance} km</p>
-              <p>{d.price} DA</p>
+              <p><strong>Speciality :</strong> {d.speciality}</p>
+              <p><strong>Cabinet :</strong> {d.cabinet}</p>
+              <p><strong>Distance :</strong> {d.distance} km</p>
+              <p><strong>Price :</strong> {d.price} DA</p>
             </div>
           ))}
         </div>
