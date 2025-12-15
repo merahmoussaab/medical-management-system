@@ -269,20 +269,81 @@
     padding: 25px 15px;
   }
 }
+/* ================= Decision Method Buttons ================= */
+
 .decision-buttons {
   display: flex;
-  gap: 15px;
-  margin: 20px 0;
+  gap: 14px;
+  margin: 25px 0 10px;
+  flex-wrap: wrap;
 }
 
 .decision-btn {
-  padding: 10px 20px;
-  background-color: #2563eb;
-  color: white;
+  padding: 12px 26px;
+  border-radius: 14px;
   border: none;
-  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  letter-spacing: 0.3px;
 }
+
+/* WSM button */
+.decision-btn.wsm {
+  background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+  color: #ffffff;
+}
+
+.decision-btn.wsm:hover {
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(14, 165, 233, 0.35);
+}
+
+/* TOPSIS button */
+.decision-btn.topsis {
+  background: linear-gradient(135deg, #22c55e, #4ade80);
+  color: #ffffff;
+}
+
+.decision-btn.topsis:hover {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(34, 197, 94, 0.35);
+}
+
+/* Clear button */
+.decision-btn.clear {
+  background: linear-gradient(135deg, #64748b, #94a3b8);
+  color: #ffffff;
+}
+
+.decision-btn.clear:hover {
+  background: linear-gradient(135deg, #475569, #64748b);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(100, 116, 139, 0.35);
+}
+
+/* Active / selected state */
+.decision-btn.active {
+  outline: 3px solid rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+/* Mobile friendly */
+@media (max-width: 600px) {
+  .decision-buttons {
+    flex-direction: column;
+  }
+
+  .decision-btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 
 .decision-btn:hover {
   background-color: #1e40af;
