@@ -23,28 +23,99 @@ function Dashboard() {
     "punctuality",
     "equipment",
     "competence",
+    "experience",
+    "disponibility de RDV",
+  
   ];
 
- 
+
   const wsmWeights = {
+    distance: 0.15,
+    price: 0.10,
     reception: 0.15,
-    place: 0.10,
-    hygiene: 0.15,
-    punctuality: 0.15,
-    equipment: 0.20,
+    place: 0.15,
+    hygiene: 0.20,
+    punctuality: 0.25,
+    equipment: 0.25,
     competence: 0.25,
+    experience: 0.25,
+    disponibility: 0.25,
+    
+    
   };
 
-  
+
   const calculateWSM = (ratings, weights) => {
     let total = 0;
     for (const crit in ratings) {
-      const normalized = ratings[crit] / 5; 
+      const normalized = ratings[crit] / 5;
       total += normalized * weights[crit];
     }
     return total;
   };
-
+  
+  const topsisWeights = {
+    distance: 0.15,
+    price: 0.10,
+    reception: 0.15,
+    place: 0.15,
+    hygiene: 0.20,
+    punctuality: 0.25,
+    equipment: 0.25,
+    competence: 0.25,
+    experience: 0.25,
+    disponibility: 0.25,
+    
+    
+  } 
+  const calculateTopsis = (ratings, weights) => {
+    
+    const normalizedRatings = Object.entries(ratings).map(([crit, val]) => {
+      const maxVal = Math.max(...doctors.map((d) => d.ratings[crit]));
+      const minVal = Math.min(...doctors.map((d) => d.ratings[crit]));
+      return {
+        [crit]: (val - minVal) / (maxVal - minVal),
+      };
+    });
+    
+    const normalizedWeights = Object.entries(weights).map(([crit, val]) => {
+      return {
+        [crit]: val / Object.values(weights).reduce((a, b) => a + b, 0),
+      };
+    });
+    
+    const idealSolution = normalizedRatings.reduce((acc, curr) => {
+      for (const crit in curr) {
+        acc[crit] = Math.max(acc[crit] || 0, curr[crit]);
+      }
+      return acc;
+    }, {});
+    
+    const antiIdealSolution = normalizedRatings.reduce((acc, curr) => {
+      for (const crit in curr) {
+        acc[crit] = Math.min(acc[crit] || 0, curr[crit]);
+      }
+      return acc;
+    }, {});
+    
+    const distances = doctors.map((doc) => {
+      const docRatings = Object.entries(doc.ratings).map(([crit, val]) => {
+        return {
+          [crit]: (val - idealSolution[crit]) / (antiIdealSolution[crit] - idealSolution[crit]),
+        };
+      });
+      const normalizedDocRatings = docRatings.reduce((acc, curr) => {
+        for (const crit in curr) {
+          acc[crit] = curr[crit] * normalizedWeights[crit];
+        }
+        return acc;
+      }, {});
+      return Object.values(normalizedDocRatings).reduce((a, b) => a + b, 0);
+    });
+    
+    const bestIndex = distances.indexOf(Math.min(...distances));
+    return doctors[bestIndex];
+  } 
   const doctors = [
     {
       name: "Dr. Ahmed",
@@ -115,7 +186,7 @@ function Dashboard() {
       },
     },
   ];
- const specialities = Array.from(new Set(doctors.map((d) => d.speciality)));
+  const specialities = Array.from(new Set(doctors.map((d) => d.speciality)));
 
   const filteredDoctors = doctors
     .filter((doc) => {
@@ -140,7 +211,7 @@ function Dashboard() {
       return true;
     })
     .sort((a, b) => {
-      if (!secondaryFilters.length) return 0;
+      if (secondaryFilters.length < 2) return 0;
       for (let filter of secondaryFilters) {
         let diff = 0;
         if (filter === "distance") diff = a.distance - b.distance;
@@ -173,6 +244,23 @@ function Dashboard() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const handleWSM = () => {
+    const results = doctors.map((doc) => ({
+      doctor: doc,
+      score: calculateWSM(doc.ratings, wsmWeights),
+    }));
+
+    results.sort((a, b) => b.score - a.score);
+
+    alert("WSM - Meilleur médecin : " + results[0].doctor.name);
+  };
+
+  const handleTOPSIS = () => {
+    const bestDoctor = calculateTopsis(null, topsisWeights);
+    alert("TOPSIS - Meilleur médecin : " + bestDoctor.name);
+  };
+
 
   return (
     <Layout role="patient">
@@ -207,7 +295,7 @@ function Dashboard() {
           </div>
         </div>
 
-       
+
         <div className="search-box">
           <div className="search-container">
             <input
@@ -237,10 +325,7 @@ function Dashboard() {
                 </option>
               ))}
             </optgroup>
-            <optgroup label="Other">
-              <option value="availability">Availability</option>
-              <option value="disabled">Disabled Access</option>
-            </optgroup>
+
           </select>
 
           <div className="multi-select" ref={dropdownRef}>
@@ -275,13 +360,17 @@ function Dashboard() {
               </div>
             )}
           </div>
+        </div>  
+        <div className="decision-buttons">
+          <button className="decision-btn" onClick={handleTOPSIS}>
+            TOPSIS
+          </button>
 
-          <button className="clear-all-btn" onClick={clearAllFilters}>
-            Clear All
+          <button className="decision-btn" onClick={handleWSM}>
+            WSM
           </button>
         </div>
 
-     
         <div className="doctors-grid">
           {filteredDoctors.map((doc, index) => (
             <div key={index} className="doctor-card">

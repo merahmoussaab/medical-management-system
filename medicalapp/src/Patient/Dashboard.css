@@ -269,3 +269,21 @@
     padding: 25px 15px;
   }
 }
+.decision-buttons {
+  display: flex;
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.decision-btn {
+  padding: 10px 20px;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.decision-btn:hover {
+  background-color: #1e40af;
+}
