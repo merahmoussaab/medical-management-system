@@ -242,7 +242,16 @@ function Dashboard() {
         </div>
 
         <div className="search-box">
-          
+
+          <div className="search-container">
+           
+            {search && (
+              <button className="clear-btn" onClick={() => setSearch("")}>
+                ×
+              </button>
+            )}
+          </div>
+
 
           <select
             className="filter-select"
@@ -300,11 +309,12 @@ function Dashboard() {
         <div className="doctors-grid">
           {filteredDoctors.map((doc, i) => (
             <div key={i} className="doctor-card">
-              <h3>{doc.name}</h3>
-              <p><strong>Speciality:</strong> {doc.speciality}</p>
-              <p><strong>Cabinet:</strong> {doc.cabinet}</p>
-              <p><strong>Distance:</strong> {doc.distance} km</p>
-              <p><strong>Price:</strong> {doc.price} DA</p>
+
+              <h3>{d.name}</h3>
+              <p><strong>Speciality:</strong> {d.speciality}</p>
+              <p><strong>Cabinet:</strong> {d.cabinet}</p>
+              <p><strong>Distance:</strong> {d.distance} km</p>
+              <p><strong>Price:</strong> {d.price} DA</p>
             </div>
           ))}
         </div>
