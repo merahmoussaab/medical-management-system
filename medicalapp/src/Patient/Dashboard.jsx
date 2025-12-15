@@ -11,7 +11,7 @@ function Dashboard() {
   const [search, setSearch] = useState("");
   const [primaryFilter, setPrimaryFilter] = useState("");
   const [secondaryFilters, setSecondaryFilters] = useState([]);
-  const [sortMethod, setSortMethod] = useState(null); // "WSM"
+  const [sortMethod, setSortMethod] = useState(null); 
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const dropdownRef = useRef(null);
@@ -180,7 +180,7 @@ function Dashboard() {
       if (prev.includes(filter)) {
         return prev.filter((f) => f !== filter);
       }
-      return [...prev, filter]; // keeps order of selection
+      return [...prev, filter]; 
     });
   };
 
@@ -218,7 +218,7 @@ function Dashboard() {
       <div className="patient-dashboard">
         <h2 className="page-title">Welcome back, Walid</h2>
 
-        {/* ===== KEEP APPOINTMENTS SECTION ===== */}
+        
         <div className="dashboard-grid">
           <div className="card appointment-card">
             <h3>Next Appointment</h3>
@@ -241,7 +241,6 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* ===== SEARCH & FILTERS ===== */}
         <div className="search-box">
           
 
@@ -284,7 +283,6 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* ===== DECISION BUTTONS ===== */}
         <div className="decision-buttons">
           <button
             className="decision-btn"
@@ -299,7 +297,6 @@ function Dashboard() {
           </button>
         </div>
 
-        {/* ===== DOCTORS ===== */}
         <div className="doctors-grid">
           {filteredDoctors.map((doc, i) => (
             <div key={i} className="doctor-card">
