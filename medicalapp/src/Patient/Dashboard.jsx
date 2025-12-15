@@ -209,8 +209,7 @@ function Dashboard() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  /* ======================= RENDER ======================= */
-
+  
   return (
     <Layout role="patient">
       <Navbar title="Patient Dashboard" username="Walid rez" />
@@ -218,7 +217,7 @@ function Dashboard() {
       <div className="patient-dashboard">
         <h2 className="page-title">Welcome back, Walid</h2>
 
-        {/* ===== KEEP APPOINTMENTS SECTION ===== */}
+        
         <div className="dashboard-grid">
           <div className="card appointment-card">
             <h3>Next Appointment</h3>
@@ -241,7 +240,7 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* ===== SEARCH & FILTERS ===== */}
+       
         <div className="search-box">
           
 
