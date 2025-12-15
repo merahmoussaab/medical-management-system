@@ -260,13 +260,7 @@ function Dashboard() {
 
         {/* ===== SEARCH & FILTER ===== */}
         <div className="search-box">
-          <input
-            className="search-bar"
-            placeholder="Search doctor or speciality..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-          />
-
+          
           <select
             className="filter-select"
             value={primaryFilter}
