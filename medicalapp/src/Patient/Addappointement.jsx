@@ -59,7 +59,7 @@ function Addappointement() {
                 value={formData.cabinet}
                 onChange={handleChange}
                 required
-              >
+                >
                 <option value="">Select a cabinet</option>
                 <option value="Cardiology Cabinet">Cardiology Cabinet </option>
                 <option value="Pediatrics Cabinet">Pediatrics Cabinet</option>
