@@ -11,7 +11,7 @@ function Dashboard() {
   const [search, setSearch] = useState("");
   const [primaryFilter, setPrimaryFilter] = useState("");
   const [secondaryFilters, setSecondaryFilters] = useState([]);
-  const [sortMethod, setSortMethod] = useState(null); // "WSM" | "TOPSIS"
+  const [sortMethod, setSortMethod] = useState(null); // WSM | TOPSIS
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const dropdownRef = useRef(null);
@@ -83,7 +83,7 @@ function Dashboard() {
 
   const specialities = [...new Set(doctors.map(d => d.speciality))];
 
-  const filterOptions = [
+  const criteria = [
     "distance",
     "price",
     "reception",
@@ -105,26 +105,22 @@ function Dashboard() {
     punctuality: 5,
     equipment: 3,
     competence: 5,
-    experience: 5,
-    availability: 5,
-
   };
 
-  const getNormalizedWeights = () => {
+  const normalizedWeights = () => {
     const total = secondaryFilters.reduce(
-      (sum, c) => sum + baseWeights[c],
+      (s, c) => s + baseWeights[c],
       0
     );
-
     return secondaryFilters.reduce((acc, c) => {
-      acc[c] = baseWeights[c] / total; // sum = 1 ✔️
+      acc[c] = baseWeights[c] / total;
       return acc;
     }, {});
   };
 
   /* ======================= HELPERS ======================= */
 
-  const getValue = (doc, c) =>
+  const valueOf = (doc, c) =>
     c === "distance" || c === "price" ? doc[c] : doc.ratings[c];
 
   const normalize = (v, min, max, cost) =>
@@ -132,22 +128,19 @@ function Dashboard() {
 
   /* ======================= WSM ======================= */
 
-  const calculateWSM = (doc) => {
-    const weights = getNormalizedWeights();
+  const wsmScore = (doc) => {
+    const w = normalizedWeights();
     let score = 0;
 
     secondaryFilters.forEach(c => {
-      const values = doctors.map(d => getValue(d, c));
-      const min = Math.min(...values);
-      const max = Math.max(...values);
-
+      const values = doctors.map(d => valueOf(d, c));
       score +=
         normalize(
-          getValue(doc, c),
-          min,
-          max,
+          valueOf(doc, c),
+          Math.min(...values),
+          Math.max(...values),
           c === "distance" || c === "price"
-        ) * weights[c];
+        ) * w[c];
     });
 
     return score;
@@ -155,11 +148,11 @@ function Dashboard() {
 
   /* ======================= TOPSIS ======================= */
 
-  const calculateTOPSIS = (doc) => {
-    const weights = getNormalizedWeights();
+  const topsisScore = (doc) => {
+    const w = normalizedWeights();
 
     const matrix = doctors.map(d =>
-      secondaryFilters.map(c => getValue(d, c))
+      secondaryFilters.map(c => valueOf(d, c))
     );
 
     const denom = secondaryFilters.map((_, j) =>
@@ -167,7 +160,7 @@ function Dashboard() {
     );
 
     const weighted = matrix.map(r =>
-      r.map((v, j) => (v / denom[j]) * weights[secondaryFilters[j]])
+      r.map((v, j) => (v / denom[j]) * w[secondaryFilters[j]])
     );
 
     const ideal = secondaryFilters.map((c, j) =>
@@ -205,20 +198,14 @@ function Dashboard() {
     )
     .filter(d => !primaryFilter || d.speciality === primaryFilter)
     .sort((a, b) => {
-      if (sortMethod === "WSM") return calculateWSM(b) - calculateWSM(a);
-      if (sortMethod === "TOPSIS") return calculateTOPSIS(b) - calculateTOPSIS(a);
+      if (sortMethod === "WSM") return wsmScore(b) - wsmScore(a);
+      if (sortMethod === "TOPSIS") return topsisScore(b) - topsisScore(a);
       return 0;
     });
 
   /* ======================= UI ======================= */
 
-  const toggleFilter = (f) => {
-    setSecondaryFilters(prev =>
-      prev.includes(f) ? prev.filter(x => x !== f) : [...prev, f]
-    );
-  };
-
-  const handleDecision = (method) => {
+  const decide = (method) => {
     if (secondaryFilters.length < 2) {
       alert("Select at least 2 criteria.");
       return;
@@ -226,7 +213,7 @@ function Dashboard() {
     setSortMethod(method);
   };
 
-  const handleClear = () => {
+  const clearAll = () => {
     setSearch("");
     setPrimaryFilter("");
     setSecondaryFilters([]);
@@ -234,13 +221,12 @@ function Dashboard() {
   };
 
   useEffect(() => {
-    const handler = e =>
+    const close = e =>
       dropdownRef.current &&
       !dropdownRef.current.contains(e.target) &&
       setDropdownOpen(false);
-
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
   }, []);
 
   /* ======================= RENDER ======================= */
@@ -248,32 +234,41 @@ function Dashboard() {
   return (
     <Layout role="patient">
       <Navbar title="Patient Dashboard" username="Walid rez" />
-      <h2 className="page-title">Welcome back, Walid</h2>
 
-      <div className="dashboard-grid">
-        <div className="card appointment-card">
-          <h3>Next Appointment</h3>
-          <p><strong>Doctor:</strong> Dr. Sarah Smith</p>
-          <p><strong>Date:</strong> November 6, 2025 — 10:30 AM</p>
-        </div>
-
-        <div className="card help-card">
-          <h3>Need Help?</h3>
-          <p>
-            Have questions, want to cancel an appointment, or need quick
-            support? Our assistants are always here to help.
-          </p>
-          <button
-            className="view-btn"
-            onClick={() => navigate("/Patient/ContactAssistant")}
-          >
-            Contact Assistant
-          </button>
-        </div>
-      </div>
       <div className="patient-dashboard">
+        <h2 className="page-title">Welcome back, Walid</h2>
+
+        {/* ===== TOP CARDS ===== */}
+        <div className="dashboard-grid">
+          <div className="card appointment-card">
+            <h3>Next Appointment</h3>
+            <p><strong>Doctor:</strong> Dr. Sarah Smith</p>
+            <p><strong>Date:</strong> Nov 6, 2025 — 10:30</p>
+          </div>
+
+          <div className="card help-card">
+            <h3>Need Help?</h3>
+            <p>Questions or changes? Our assistants are ready.</p>
+            <button
+              className="view-btn"
+              onClick={() => navigate("/Patient/ContactAssistant")}
+            >
+              Contact Assistant
+            </button>
+          </div>
+        </div>
+
+        {/* ===== SEARCH & FILTER ===== */}
         <div className="search-box">
-         
+          <div className="search-container">
+           
+            {search && (
+              <button className="clear-btn" onClick={() => setSearch("")}>
+                ×
+              </button>
+            )}
+          </div>
+
 
           <select
             className="filter-select"
@@ -297,14 +292,20 @@ function Dashboard() {
 
             {dropdownOpen && (
               <div className="multi-select-options">
-                {filterOptions.map(f => (
-                  <label key={f} className="multi-select-option">
+                {criteria.map(c => (
+                  <label key={c} className="multi-select-option">
                     <input
                       type="checkbox"
-                      checked={secondaryFilters.includes(f)}
-                      onChange={() => toggleFilter(f)}
+                      checked={secondaryFilters.includes(c)}
+                      onChange={() =>
+                        setSecondaryFilters(prev =>
+                          prev.includes(c)
+                            ? prev.filter(x => x !== c)
+                            : [...prev, c]
+                        )
+                      }
                     />
-                    {f}
+                    {c}
                   </label>
                 ))}
               </div>
@@ -312,34 +313,36 @@ function Dashboard() {
           </div>
         </div>
 
+        {/* ===== DECISION ===== */}
         <div className="decision-buttons">
           <button
             className={`decision-btn wsm ${sortMethod === "WSM" ? "active" : ""}`}
-            onClick={() => handleDecision("WSM")}
+            onClick={() => decide("WSM")}
           >
             WSM
           </button>
 
           <button
             className={`decision-btn topsis ${sortMethod === "TOPSIS" ? "active" : ""}`}
-            onClick={() => handleDecision("TOPSIS")}
+            onClick={() => decide("TOPSIS")}
           >
             TOPSIS
           </button>
 
-          <button className="decision-btn clear" onClick={handleClear}>
+          <button className="decision-btn clear" onClick={clearAll}>
             Clear
           </button>
         </div>
 
+        {/* ===== DOCTORS ===== */}
         <div className="doctors-grid">
           {filteredDoctors.map((d, i) => (
             <div key={i} className="doctor-card">
               <h3>{d.name}</h3>
-              <p><strong>{d.speciality}</strong></p>
-              <p>{d.cabinet}</p>
-              <p>{d.distance} km</p>
-              <p>{d.price} DA</p>
+              <p><strong>Speciality:</strong> {d.speciality}</p>
+              <p><strong>Cabinet:</strong> {d.cabinet}</p>
+              <p><strong>Distance:</strong> {d.distance} km</p>
+              <p><strong>Price:</strong> {d.price} DA</p>
             </div>
           ))}
         </div>
