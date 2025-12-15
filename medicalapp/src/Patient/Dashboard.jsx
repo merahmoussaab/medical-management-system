@@ -11,7 +11,7 @@ function Dashboard() {
   const [search, setSearch] = useState("");
   const [primaryFilter, setPrimaryFilter] = useState("");
   const [secondaryFilters, setSecondaryFilters] = useState([]);
-  const [sortMethod, setSortMethod] = useState(null); 
+  const [sortMethod, setSortMethod] = useState(null); // WSM | TOPSIS
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const dropdownRef = useRef(null);
@@ -25,8 +25,6 @@ function Dashboard() {
       cabinet: "Cabinet A",
       distance: 2.4,
       price: 2500,
-      availability: "day",
-      disabledAccess: true,
       ratings: {
         reception: 4,
         place: 5,
@@ -42,8 +40,6 @@ function Dashboard() {
       cabinet: "Cabinet B",
       distance: 5.1,
       price: 2000,
-      availability: "night",
-      disabledAccess: false,
       ratings: {
         reception: 3,
         place: 3,
@@ -59,8 +55,6 @@ function Dashboard() {
       cabinet: "Cabinet C",
       distance: 1.8,
       price: 3000,
-      availability: "weekend",
-      disabledAccess: true,
       ratings: {
         reception: 2,
         place: 5,
@@ -76,8 +70,6 @@ function Dashboard() {
       cabinet: "Cabinet A",
       distance: 2.4,
       price: 2500,
-      availability: "weekend",
-      disabledAccess: true,
       ratings: {
         reception: 5,
         place: 3,
@@ -91,7 +83,7 @@ function Dashboard() {
 
   const specialities = [...new Set(doctors.map(d => d.speciality))];
 
-  const filterOptions = [
+  const criteria = [
     "distance",
     "price",
     "reception",
@@ -102,97 +94,126 @@ function Dashboard() {
     "competence",
   ];
 
+  /* ======================= WEIGHTS ======================= */
+
+  const baseWeights = {
+    distance: 3,
+    price: 2,
+    reception: 3,
+    place: 2,
+    hygiene: 4,
+    punctuality: 5,
+    equipment: 3,
+    competence: 5,
+  };
+
+  const normalizedWeights = () => {
+    const total = secondaryFilters.reduce(
+      (s, c) => s + baseWeights[c],
+      0
+    );
+    return secondaryFilters.reduce((acc, c) => {
+      acc[c] = baseWeights[c] / total;
+      return acc;
+    }, {});
+  };
+
+  /* ======================= HELPERS ======================= */
+
+  const valueOf = (doc, c) =>
+    c === "distance" || c === "price" ? doc[c] : doc.ratings[c];
+
+  const normalize = (v, min, max, cost) =>
+    max === min ? 1 : cost ? (max - v) / (max - min) : (v - min) / (max - min);
+
   /* ======================= WSM ======================= */
 
-  const wsmWeights = {
-    distance: 0.15,
-    price: 0.10,
-    reception: 0.15,
-    place: 0.15,
-    hygiene: 0.20,
-    punctuality: 0.25,
-    equipment: 0.25,
-    competence: 0.25,
-  };
-
-  const getCriterionValue = (doc, criterion) => {
-    if (criterion === "distance" || criterion === "price") {
-      return doc[criterion];
-    }
-    return doc.ratings[criterion] ?? 0;
-  };
-
-  const normalize = (value, min, max, isCost) => {
-    if (max === min) return 1;
-    return isCost
-      ? (max - value) / (max - min)
-      : (value - min) / (max - min);
-  };
-
-  const calculateWSM = (doc) => {
+  const wsmScore = (doc) => {
+    const w = normalizedWeights();
     let score = 0;
 
-    secondaryFilters.forEach((crit) => {
-      const values = doctors.map(d => getCriterionValue(d, crit));
-      const min = Math.min(...values);
-      const max = Math.max(...values);
-      const value = getCriterionValue(doc, crit);
-
-      const normalized = normalize(
-        value,
-        min,
-        max,
-        crit === "distance" || crit === "price"
-      );
-
-      score += normalized * (wsmWeights[crit] || 0);
+    secondaryFilters.forEach(c => {
+      const values = doctors.map(d => valueOf(d, c));
+      score +=
+        normalize(
+          valueOf(doc, c),
+          Math.min(...values),
+          Math.max(...values),
+          c === "distance" || c === "price"
+        ) * w[c];
     });
 
     return score;
   };
 
-  /* ======================= FILTERING & SORTING ======================= */
+  /* ======================= TOPSIS ======================= */
+
+  const topsisScore = (doc) => {
+    const w = normalizedWeights();
+
+    const matrix = doctors.map(d =>
+      secondaryFilters.map(c => valueOf(d, c))
+    );
+
+    const denom = secondaryFilters.map((_, j) =>
+      Math.sqrt(matrix.reduce((s, r) => s + r[j] ** 2, 0))
+    );
+
+    const weighted = matrix.map(r =>
+      r.map((v, j) => (v / denom[j]) * w[secondaryFilters[j]])
+    );
+
+    const ideal = secondaryFilters.map((c, j) =>
+      c === "distance" || c === "price"
+        ? Math.min(...weighted.map(r => r[j]))
+        : Math.max(...weighted.map(r => r[j]))
+    );
+
+    const negative = secondaryFilters.map((c, j) =>
+      c === "distance" || c === "price"
+        ? Math.max(...weighted.map(r => r[j]))
+        : Math.min(...weighted.map(r => r[j]))
+    );
+
+    const i = doctors.indexOf(doc);
+
+    const dPlus = Math.sqrt(
+      weighted[i].reduce((s, v, j) => s + (v - ideal[j]) ** 2, 0)
+    );
+
+    const dMinus = Math.sqrt(
+      weighted[i].reduce((s, v, j) => s + (v - negative[j]) ** 2, 0)
+    );
+
+    return dMinus / (dPlus + dMinus);
+  };
+
+  /* ======================= FILTER & SORT ======================= */
 
   const filteredDoctors = doctors
-    .filter((doc) => {
-      const q = search.trim().toLowerCase();
-      if (!q) return true;
-      return (
-        doc.name.toLowerCase().includes(q) ||
-        doc.speciality.toLowerCase().includes(q)
-      );
-    })
-    .filter((doc) => {
-      if (!primaryFilter) return true;
-      return doc.speciality === primaryFilter;
-    })
+    .filter(d =>
+      !search ||
+      d.name.toLowerCase().includes(search.toLowerCase()) ||
+      d.speciality.toLowerCase().includes(search.toLowerCase())
+    )
+    .filter(d => !primaryFilter || d.speciality === primaryFilter)
     .sort((a, b) => {
-      if (sortMethod === "WSM" && secondaryFilters.length >= 2) {
-        return calculateWSM(b) - calculateWSM(a);
-      }
+      if (sortMethod === "WSM") return wsmScore(b) - wsmScore(a);
+      if (sortMethod === "TOPSIS") return topsisScore(b) - topsisScore(a);
       return 0;
     });
 
-  /* ======================= UI LOGIC ======================= */
+  /* ======================= UI ======================= */
 
-  const toggleFilter = (filter) => {
-    setSecondaryFilters((prev) => {
-      if (prev.includes(filter)) {
-        return prev.filter((f) => f !== filter);
-      }
-      return [...prev, filter]; 
-    });
-  };
-
-  const handleWSM = () => {
+  const decide = (method) => {
     if (secondaryFilters.length < 2) {
-      alert("Please select at least 2 criteria in Advanced Sort.");
+      alert("Select at least 2 criteria.");
       return;
     }
-    setSortMethod("WSM");
+    setSortMethod(method);
   };
 
-  const handleClearAll = () => {
+  const clearAll = () => {
     setSearch("");
     setPrimaryFilter("");
     setSecondaryFilters([]);
@@ -200,13 +221,12 @@ function Dashboard() {
   };
 
   useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    const close = e =>
+      dropdownRef.current &&
+      !dropdownRef.current.contains(e.target) &&
+      setDropdownOpen(false);
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
   }, []);
 
   /* ======================= RENDER ======================= */
@@ -218,20 +238,17 @@ function Dashboard() {
       <div className="patient-dashboard">
         <h2 className="page-title">Welcome back, Walid</h2>
 
-        
+        {/* ===== TOP CARDS ===== */}
         <div className="dashboard-grid">
           <div className="card appointment-card">
             <h3>Next Appointment</h3>
             <p><strong>Doctor:</strong> Dr. Sarah Smith</p>
-            <p><strong>Date:</strong> November 6, 2025 — 10:30 AM</p>
+            <p><strong>Date:</strong> Nov 6, 2025 — 10:30</p>
           </div>
 
           <div className="card help-card">
             <h3>Need Help?</h3>
-            <p>
-              Have questions, want to cancel an appointment, or need quick
-              support? Our assistants are always here to help.
-            </p>
+            <p>Questions or changes? Our assistants are ready.</p>
             <button
               className="view-btn"
               onClick={() => navigate("/Patient/ContactAssistant")}
@@ -241,8 +258,8 @@ function Dashboard() {
           </div>
         </div>
 
+        {/* ===== SEARCH & FILTER ===== */}
         <div className="search-box">
-
           <div className="search-container">
            
             {search && (
@@ -256,11 +273,11 @@ function Dashboard() {
           <select
             className="filter-select"
             value={primaryFilter}
-            onChange={(e) => setPrimaryFilter(e.target.value)}
+            onChange={e => setPrimaryFilter(e.target.value)}
           >
             <option value="">Primary Filter</option>
-            {specialities.map((spec) => (
-              <option key={spec} value={spec}>{spec}</option>
+            {specialities.map(s => (
+              <option key={s}>{s}</option>
             ))}
           </select>
 
@@ -269,22 +286,26 @@ function Dashboard() {
               className="multi-select-header"
               onClick={() => setDropdownOpen(!dropdownOpen)}
             >
-              {secondaryFilters.length > 0
-                ? `Advanced Sort (${secondaryFilters.length} selected)`
-                : "Advanced Sort"}
+              Advanced Sort ({secondaryFilters.length})
               <span className="arrow">{dropdownOpen ? "▲" : "▼"}</span>
             </div>
 
             {dropdownOpen && (
               <div className="multi-select-options">
-                {filterOptions.map((filter) => (
-                  <label key={filter} className="multi-select-option">
+                {criteria.map(c => (
+                  <label key={c} className="multi-select-option">
                     <input
                       type="checkbox"
-                      checked={secondaryFilters.includes(filter)}
-                      onChange={() => toggleFilter(filter)}
+                      checked={secondaryFilters.includes(c)}
+                      onChange={() =>
+                        setSecondaryFilters(prev =>
+                          prev.includes(c)
+                            ? prev.filter(x => x !== c)
+                            : [...prev, c]
+                        )
+                      }
                     />
-                    {filter.charAt(0).toUpperCase() + filter.slice(1)}
+                    {c}
                   </label>
                 ))}
               </div>
@@ -292,24 +313,31 @@ function Dashboard() {
           </div>
         </div>
 
+        {/* ===== DECISION ===== */}
         <div className="decision-buttons">
           <button
-            className="decision-btn"
-            disabled={secondaryFilters.length < 2}
-            onClick={handleWSM}
+            className={`decision-btn wsm ${sortMethod === "WSM" ? "active" : ""}`}
+            onClick={() => decide("WSM")}
           >
             WSM
           </button>
 
-          <button className="decision-btn" onClick={handleClearAll}>
+          <button
+            className={`decision-btn topsis ${sortMethod === "TOPSIS" ? "active" : ""}`}
+            onClick={() => decide("TOPSIS")}
+          >
+            TOPSIS
+          </button>
+
+          <button className="decision-btn clear" onClick={clearAll}>
             Clear
           </button>
         </div>
 
+        {/* ===== DOCTORS ===== */}
         <div className="doctors-grid">
-          {filteredDoctors.map((doc, i) => (
+          {filteredDoctors.map((d, i) => (
             <div key={i} className="doctor-card">
-
               <h3>{d.name}</h3>
               <p><strong>Speciality:</strong> {d.speciality}</p>
               <p><strong>Cabinet:</strong> {d.cabinet}</p>
@@ -322,5 +350,4 @@ function Dashboard() {
     </Layout>
   );
 }
-
 export default Dashboard;
