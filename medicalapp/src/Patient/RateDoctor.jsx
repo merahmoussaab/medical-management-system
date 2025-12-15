@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { HashLink } from "react-router-hash-link";
+
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import { SaveButton, BackButton } from "../components/buttons";
+import { SaveButton } from "../components/buttons";
 import "../main.css";
 import "../Doctor/managepatients.css";
 import "./feedback.css";
@@ -78,11 +78,7 @@ function RateDoctor() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const hasAnyCriteria = form.criteria.some((v) => v > 0);
-    if (!hasAnyCriteria) {
-      alert("You must rate at least one criterion before submitting.");
-      return;
-    }
+
     const stored = JSON.parse(localStorage.getItem("doctorRatings")) || {};
     stored[doctorId] = form;
     localStorage.setItem("doctorRatings", JSON.stringify(stored));
@@ -120,44 +116,14 @@ function RateDoctor() {
               ))}
             </div>
 
-            <h3 className="section-title">Overall Experience</h3>
-
-            <div className="form-group">
-              <label>Overall Satisfaction:</label>
-              <StarRating
-                value={form.overall}
-                max={5}
-                name="overall"
-                onChange={(val) => handleStarChange("overall", val)}
-              />
-            </div>
-
-            <div className="form-group">
-              <label>Additional Comments:</label>
-              <textarea
-                rows="5"
-                placeholder="Write your feedback or suggestions..."
-                name="comments"
-                value={form.comments}
-                onChange={handleInputChange}
-              ></textarea>
-            </div>
-
             <div
               className="button-group"
               style={{
                 display: "flex",
-                justifyContent: "space-between",
+                justifyContent: "flex-end",
                 marginTop: "25px",
               }}
             >
-              <HashLink
-                smooth
-                to={`/Patient/ViewConsultation/${consultationId}`}
-              >
-                <BackButton />
-              </HashLink>
-
               <SaveButton type="submit" />
             </div>
           </form>
