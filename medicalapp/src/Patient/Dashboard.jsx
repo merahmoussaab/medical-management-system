@@ -11,6 +11,7 @@ function Dashboard() {
   const [search, setSearch] = useState("");
   const [primaryFilter, setPrimaryFilter] = useState("");
   const [secondaryFilters, setSecondaryFilters] = useState([]);
+  const [sortMethod, setSortMethod] = useState(null); // 'WSM' or 'TOPSIS'
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -25,7 +26,7 @@ function Dashboard() {
     "competence",
     "experience",
     "disponibility de RDV",
-  
+
   ];
 
 
@@ -40,20 +41,43 @@ function Dashboard() {
     competence: 0.25,
     experience: 0.25,
     disponibility: 0.25,
-    
-    
+
+
   };
 
 
-  const calculateWSM = (ratings, weights) => {
+  const getCriterionValue = (doc, criterion) => {
+    if (criterion === "distance" || criterion === "price") {
+      return doc[criterion];
+    }
+    return doc.ratings[criterion] || 0;
+  };
+
+  const calculateWSM = (doc, weights) => {
     let total = 0;
-    for (const crit in ratings) {
-      const normalized = ratings[crit] / 5;
+    for (const crit in weights) {
+      const value = getCriterionValue(doc, crit);
+      let normalized = 0;
+
+      if (crit === "distance") {
+        // Normalisation pour distance (Moins c'est mieux)
+        const maxDist = Math.max(...doctors.map(d => d.distance));
+        const minDist = Math.min(...doctors.map(d => d.distance));
+        normalized = (maxDist - value) / (maxDist - minDist || 1);
+      } else if (crit === "price") {
+        // Normalisation pour prix (Moins c'est mieux)
+        const maxPrice = Math.max(...doctors.map(d => d.price));
+        const minPrice = Math.min(...doctors.map(d => d.price));
+        normalized = (maxPrice - value) / (maxPrice - minPrice || 1);
+      } else {
+        // Normalisation pour note sur 5 (Plus c'est mieux)
+        normalized = value / 5;
+      }
       total += normalized * weights[crit];
     }
     return total;
   };
-  
+
   const topsisWeights = {
     distance: 0.15,
     price: 0.10,
@@ -65,11 +89,11 @@ function Dashboard() {
     competence: 0.25,
     experience: 0.25,
     disponibility: 0.25,
-    
-    
-  } 
+
+
+  }
   const calculateTopsis = (ratings, weights) => {
-    
+
     const normalizedRatings = Object.entries(ratings).map(([crit, val]) => {
       const maxVal = Math.max(...doctors.map((d) => d.ratings[crit]));
       const minVal = Math.min(...doctors.map((d) => d.ratings[crit]));
@@ -77,27 +101,27 @@ function Dashboard() {
         [crit]: (val - minVal) / (maxVal - minVal),
       };
     });
-    
+
     const normalizedWeights = Object.entries(weights).map(([crit, val]) => {
       return {
         [crit]: val / Object.values(weights).reduce((a, b) => a + b, 0),
       };
     });
-    
+
     const idealSolution = normalizedRatings.reduce((acc, curr) => {
       for (const crit in curr) {
         acc[crit] = Math.max(acc[crit] || 0, curr[crit]);
       }
       return acc;
     }, {});
-    
+
     const antiIdealSolution = normalizedRatings.reduce((acc, curr) => {
       for (const crit in curr) {
         acc[crit] = Math.min(acc[crit] || 0, curr[crit]);
       }
       return acc;
     }, {});
-    
+
     const distances = doctors.map((doc) => {
       const docRatings = Object.entries(doc.ratings).map(([crit, val]) => {
         return {
@@ -112,10 +136,10 @@ function Dashboard() {
       }, {});
       return Object.values(normalizedDocRatings).reduce((a, b) => a + b, 0);
     });
-    
+
     const bestIndex = distances.indexOf(Math.min(...distances));
     return doctors[bestIndex];
-  } 
+  }
   const doctors = [
     {
       name: "Dr. Ahmed",
@@ -211,6 +235,12 @@ function Dashboard() {
       return true;
     })
     .sort((a, b) => {
+      if (sortMethod === "WSM") {
+        return calculateWSM(b, wsmWeights) - calculateWSM(a, wsmWeights);
+      }
+      // Logique de tri TOPSIS si nécessaire à l'avenir
+      // if (sortMethod === "TOPSIS") { ... }
+
       if (secondaryFilters.length < 2) return 0;
       for (let filter of secondaryFilters) {
         let diff = 0;
@@ -246,14 +276,8 @@ function Dashboard() {
   }, []);
 
   const handleWSM = () => {
-    const results = doctors.map((doc) => ({
-      doctor: doc,
-      score: calculateWSM(doc.ratings, wsmWeights),
-    }));
-
-    results.sort((a, b) => b.score - a.score);
-
-    alert("WSM - Meilleur médecin : " + results[0].doctor.name);
+    setSortMethod("WSM");
+    setSecondaryFilters([]); // Clear other sorts to avoid confusion
   };
 
   const handleTOPSIS = () => {
@@ -360,7 +384,7 @@ function Dashboard() {
               </div>
             )}
           </div>
-        </div>  
+        </div>
         <div className="decision-buttons">
           <button className="decision-btn" onClick={handleTOPSIS}>
             TOPSIS
