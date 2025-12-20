@@ -258,7 +258,7 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* ===== SEARCH & FILTER ===== */}
+       
         <div className="search-box">
           <div className="search-container">
            
@@ -350,5 +350,4 @@ function Dashboard() {
     </Layout>
   );
 }
-
-export default Dashboard;
+export default Dashboard; 
