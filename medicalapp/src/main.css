@@ -1,0 +1,153 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.layout {
+  display: flex;
+  height: 100vh;
+  background: linear-gradient(135deg, #e3f2fd 0%, #f5f9ff 100%);
+  font-family: "Poppins", sans-serif;
+  position: relative;
+}
+
+.main-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.content-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding-top: 60px;
+}
+
+.sidebar {
+  width: 240px;
+  background-color: #0a1f2b; 
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  height: 100vh;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  position: relative;
+  z-index: 999;
+  flex-shrink: 0;
+}
+
+.sidebar-role {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 30px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  padding-bottom: 10px;
+}
+
+.sidebar-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.sidebar-item {
+  cursor: pointer;
+  padding: 12px;
+  border-radius: 8px;
+  transition: background 0.3s, padding-left 0.3s;
+  font-size: 15px;
+}
+
+.sidebar-item:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  padding-left: 18px;
+}
+
+.sidebar-item.active {
+  background-color: rgba(255, 255, 255, 0.3);
+  font-weight: 600;
+}
+
+.content {
+  flex: 1;
+  padding: 40px;
+  overflow-y: auto;
+}
+
+.btn {
+  cursor: pointer;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  font-weight: 500;
+  padding: 10px 16px;
+  border-radius: 6px;
+  transition: 0.3s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-submit {
+  background-color: #2e86de;
+  color: #fff;
+}
+
+.btn-submit:hover {
+  background-color: #1e5ea8;
+}
+
+.btn-cancel {
+  background-color: #ccc;
+  color: #222;
+}
+
+.btn-cancel:hover {
+  background-color: #b1b1b1;
+}
+
+.btn-logout {
+  background-color: #e74c3c;
+  color: #fff;
+}
+
+.btn-logout:hover {
+  background-color: #c0392b;
+}
+
+.btn-back {
+  background-color: #777;
+  color: #fff;
+}
+
+.btn-back:hover {
+  background-color: #555;
+}
+
+.btn-save {
+  background-color: #27ae60;
+  color: #fff;
+}
+
+.btn-save:hover {
+  background-color: #1e8449;
+}
+.sidebar-item.active {
+  background-color: rgba(255, 255, 255, 0.3);
+  font-weight: 600;
+  border-left: 4px solid #1f6994;
+  padding-left: 14px; 
+}

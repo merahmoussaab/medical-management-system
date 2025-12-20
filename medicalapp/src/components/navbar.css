@@ -1,0 +1,163 @@
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1f6994; 
+  color: white;
+  padding: 10px 25px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  position: fixed;
+  top: 0;
+  left: 240px;
+  right: 0;
+  z-index: 1000;
+  width: calc(100% - 240px);
+  box-sizing: border-box;
+  border-bottom: 1px solid #138a6b;
+  height: 60px;
+  min-height: 60px;
+}
+
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.navbar-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.navbar-name {
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.navbar-center .navbar-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+}
+
+.user-name {
+  margin-right: 10px;
+}
+
+.user-avatar {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+
+@media (max-width: 1024px) {
+  .navbar {
+    left: 200px;
+    width: calc(100% - 200px);
+  }
+
+  .sidebar {
+    width: 200px;
+  }
+
+  .content {
+    padding: 30px;
+  }
+}
+
+@media (max-width: 768px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    box-shadow: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px;
+  }
+
+  .sidebar-role {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 10px;
+    border: none;
+    font-size: 18px;
+  }
+
+  .sidebar-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .sidebar-item {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .navbar {
+    left: 0;
+    width: 100%;
+  }
+
+  .content-area {
+    padding-top: 70px;
+  }
+
+  .content {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .sidebar-item {
+    width: 90%;
+    text-align: center;
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+
+  .navbar {
+    flex-direction: column;
+    align-items: flex-start;
+    height: auto;
+    padding: 8px 15px;
+  }
+
+  .navbar-center .navbar-title {
+    font-size: 18px;
+    text-align: center;
+    width: 100%;
+  }
+
+  .navbar-right {
+    margin-top: 8px;
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .content {
+    padding: 15px;
+  }
+}

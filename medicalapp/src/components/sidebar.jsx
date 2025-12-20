@@ -1,0 +1,90 @@
+import React from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import "../main.css";
+
+const Sidebar = ({ role }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+
+  const items = {
+    superadmin: [
+      { name: "Dashboard", link: "/super-admin" },
+      { name: "Doctors", link: "/super-admin/manage-doctors" },
+      { name: "Assistants", link: "/super-admin/manage-assistants" },
+      { name: "Profile", link: "/super-admin/profile" },
+      { name: "Cabinets Management", link: "/super-admin/cabinets"},
+      { name: "Logout", link: "/" },
+    ],
+    doctor: [
+      { name: "Dashboard", link: "/Doctor/Dashboard" },
+      { name: "Manage Patients", link: "/Doctor/Managepatients" },
+      { name: "Appointments Calendar", link: "/Doctor/Appointmentcalendar" },
+      { name: "Availability", link: "/Doctor/availability" },
+      { name: "Profile", link: "/Doctor/profile" },
+      { name: "Logout", link: "/" },
+    ],
+    superdoctor: [
+      { name: "Dashboard", link: "/SuperDoctor/Dashboard" },
+      { name: "Manage Doctors", link: "/SuperDoctor/ManageDoctors" },
+      { name: "Manage Assistants", link: "/SuperDoctor/ManageAssistants" },
+      { name: "Manage Patients", link: "/SuperDoctor/Managepatients" },
+      { name: "Appointments Calendar", link: "/SuperDoctor/Appointmentcalendar" },
+      { name: "Availability", link: "/SuperDoctor/availability" },
+      { name: "Profile", link: "/SuperDoctor/profile" },
+      { name: "Logout", link: "/" },
+    ],
+    assistant: [
+      { name: "Dashboard", link: "/assistant/dashboard" },
+      { name: "Patients List", link: "/assistant/patients" },
+      { name: "Add Appointment", link: "/assistant/appointments/add" },
+      { name: "Appointment Calendar", link: "/assistant/appointments" },
+      { name: "Logout", link: "/" },
+    ],
+  
+
+  patient: [
+      { name: "Dashboard", link: "/patient/Dashboard" },
+      { name: "My Appointments", link: "/patient/Appointement" },
+      { name: "Medical Records", link: "/Patient/Medicalrecord" },
+      { name: "Consultations", link: "/patient/Consultation" },
+      { name: "Contact Assistant", link: "/patient/ContactAssistant" },
+      { name: "Feedback", link: "/Patient/Feedback" },
+      { name: "Logout", link: "/" },
+    ]
+  };
+
+  const handleNavigation = (item) => {
+    if (item.name === "Logout") {
+      const confirmLogout = window.confirm("Are you sure you want to log out?");
+      if (!confirmLogout) return;
+    }
+    navigate(item.link);
+  };
+ 
+  return (
+    <aside className="sidebar">
+      <h2 className="sidebar-role">
+        {role.charAt(0).toUpperCase() + role.slice(1)}
+      </h2>
+
+      <nav>
+        <ul className="sidebar-list">
+          {items[role]?.map((item, index) => (
+            <li
+               key={index}
+                className={`sidebar-item ${
+                  location.pathname === item.link ? "active" : ""
+                }`}
+                onClick={() => handleNavigation(item)}
+            >
+              {item.name}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+  );
+};
+
+export default Sidebar;

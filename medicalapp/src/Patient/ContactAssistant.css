@@ -1,0 +1,159 @@
+.contact-page {
+  font-family: "Poppins", sans-serif;
+  background-color: #f4f7fb;
+  min-height: 100vh;
+  padding: 40px;
+}
+
+
+.title {
+  text-align: center;
+  color: #2b3a67;
+  font-size: 2rem;
+  margin-bottom: 30px;
+}
+
+
+.assistant-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  justify-content: center;
+  align-items: start;
+  padding: 10px;
+}
+
+
+.assistant-card {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  text-align: left;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.assistant-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+.assistant-card h3 {
+  color: #1d3557;
+  margin-bottom: 10px;
+}
+
+.assistant-card p {
+  color: #555;
+  font-size: 0.95rem;
+  margin: 6px 0;
+}
+
+.assistant-card a {
+  color: #007bff;
+  text-decoration: none;
+}
+
+.assistant-card a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1024px) {
+  .contact-page {
+    padding: 30px;
+  }
+
+  .assistant-list {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+  }
+
+  .assistant-card {
+    padding: 18px;
+  }
+
+  .main {
+    max-width: 450px;
+    padding: 35px;
+  }
+}
+
+@media (max-width: 768px) {
+  .contact-page {
+    padding: 25px;
+  }
+
+  .title {
+    font-size: 1.7rem;
+  }
+
+  .assistant-list {
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+
+  .assistant-card {
+    padding: 16px;
+  }
+
+  .main {
+    max-width: 400px;
+    padding: 30px;
+  }
+
+  #modifytitle {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .assistant-list {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .contact-page {
+    padding: 20px;
+  }
+
+  .assistant-card {
+    padding: 15px;
+  }
+
+  .title {
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+  }
+
+  .main {
+    padding: 25px;
+    max-width: 100%;
+  }
+
+  #modifytitle {
+    font-size: 1.3rem;
+  }
+
+  .cancel-btn,
+  .save-btn {
+    font-size: 0.9rem;
+    padding: 8px 0;
+  }
+}
+
+@media (max-width: 400px) {
+  .assistant-card {
+    padding: 12px;
+  }
+
+  .assistant-card h3 {
+    font-size: 1rem;
+  }
+
+  .assistant-card p {
+    font-size: 0.85rem;
+  }
+
+  .title {
+    font-size: 1.3rem;
+  }
+}

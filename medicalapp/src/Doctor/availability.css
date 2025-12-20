@@ -1,0 +1,246 @@
+.main {
+  background-color: white;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 650px;
+  transition: all 0.4s ease;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.main.week-mode {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-height: 400px;
+}
+
+.main.days-mode {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+#modifytitle {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #1d3557;
+}
+
+#modifyform #grp {
+  margin-bottom: 18px;
+}
+
+#modifyform label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+#modifyform input[type="week"] {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 1rem;
+  outline: none;
+  transition: 0.3s;
+}
+
+#modifyform input[type="week"]:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 6px rgba(52, 152, 219, 0.2);
+}
+
+.day-box {
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 15px;
+  margin-top: 18px;
+  background-color: #fdfdfd;
+}
+
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.day-box h3 {
+  text-align: center;
+  color: #1d3557;
+  margin-bottom: 10px;
+}
+
+.checkbox-label {
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #1d3557;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #1d3557;
+}
+
+.time-select {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.select-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.select-group label {
+  font-weight: 500;
+  color: #1d3557;
+}
+
+.select-group select {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 1rem;
+  outline: none;
+  transition: 0.3s;
+}
+
+.select-group select:focus {
+  border-color: #1d3557;
+  box-shadow: 0 0 6px rgba(29, 53, 87, 0.2);
+}
+
+#btn {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 25px;
+  gap: 10px;
+}
+
+.cancel-btn,
+.save-btn {
+  flex: 1;
+  padding: 10px 0;
+  font-size: 1rem;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+  outline: none;
+  transition: 0.3s;
+}
+
+.cancel-btn {
+  background-color: #e0e0e0;
+  color: #333;
+}
+
+.cancel-btn:hover {
+  background-color: #c9c9c9;
+}
+
+.save-btn {
+  background-color: #1d3557;
+  color: white;
+}
+
+.save-btn:hover {
+  background-color: #16324f;
+}
+
+@media (max-width: 992px) {
+  .main {
+    padding: 30px;
+    max-width: 90%;
+  }
+
+  .time-select {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .select-group select {
+    font-size: 0.95rem;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  .main {
+    padding: 20px;
+    border-radius: 10px;
+    max-height: 90vh;
+  }
+
+  #modifytitle {
+    font-size: 1.3rem;
+  }
+
+  .day-box {
+    padding: 12px;
+  }
+
+  .day-box h3 {
+    font-size: 1.1rem;
+  }
+
+  .checkbox-label {
+    font-size: 0.85rem;
+  }
+
+  .time-select {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  #btn {
+    flex-direction: column;
+  }
+
+  .cancel-btn,
+  .save-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .main {
+    padding: 16px;
+    border-radius: 8px;
+  }
+
+  #modifytitle {
+    font-size: 1.1rem;
+  }
+
+  .day-box {
+    padding: 10px;
+  }
+
+  .select-group select {
+    font-size: 0.85rem;
+  }
+
+  .checkbox-label {
+    font-size: 0.8rem;
+  }
+
+  .cancel-btn,
+  .save-btn {
+    font-size: 0.9rem;
+  }
+}
