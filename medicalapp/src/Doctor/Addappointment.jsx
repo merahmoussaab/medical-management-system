@@ -1,4 +1,5 @@
 import React from "react";
+import axios from "axios";
 import { HashLink } from "react-router-hash-link";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
@@ -6,7 +7,7 @@ import { BackButton, SaveButton } from "../components/buttons";
 import "./modifypatient.css";
 
 function Addappointment() {
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const form = e.target;
@@ -63,13 +64,27 @@ function Addappointment() {
       alert("Please select a time.");
       return;
     }
+      try {
+      const response = await axios.post(
+        "http://localhost/add_appointment.php", // Change to your PHP endpoint URL
+        new URLSearchParams(data),              // Send as URL-encoded form
+        {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+        }
+      );
 
-
-
-    alert("Appointment added successfully!");
-
-
-    window.location.href = "/Doctor/Appointment";
+      if (response.data.success) {
+        alert(response.data.success);
+        window.location.href = "/Doctor/Appointment"; // Redirect after success
+      } else {
+        alert(response.data.error || "Failed to add appointment.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Error connecting to the server.");
+    }
   };
 
   return (
