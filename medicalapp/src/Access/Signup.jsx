@@ -2,28 +2,17 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import { BackButton } from "../components/buttons";
-<<<<<<< HEAD
 import axios from "axios";
-=======
->>>>>>> 055616afbc8cb92e9bfed5439ccffe8bbe68f771
 import "./login.css";
 
 function Signup() {
   const navigate = useNavigate();
 
   const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
   const validatePhoneNumber = (phone) => /^[0-9]{10,15}$/.test(phone);
-
-<<<<<<< HEAD
   const validateName = (name) => /^[A-Za-z\s'-]+$/.test(name);
 
   const handleSubmit = async (e) => {
-=======
-  const validateName = (name) => /^[A-Za-z\s'-]+$/.test(name); 
-
-  const handleSubmit = (e) => {
->>>>>>> 055616afbc8cb92e9bfed5439ccffe8bbe68f771
     e.preventDefault();
 
     const form = e.target;
@@ -31,13 +20,11 @@ function Signup() {
     const Lastname = form.lastname.value.trim();
     const Email = form.email.value.trim();
     const PhoneNumber = form.phonenumber.value.trim();
-<<<<<<< HEAD
     const Address = form.address.value.trim();
-=======
->>>>>>> 055616afbc8cb92e9bfed5439ccffe8bbe68f771
     const Birthdate = form.birthdate.value.trim();
     const Password = form.password.value.trim();
 
+    // Validation
     if (!Firstname || !Lastname || !Email || !PhoneNumber || !Birthdate || !Password) {
       alert("Please fill in all required fields.");
       return;
@@ -58,24 +45,31 @@ function Signup() {
       return;
     }
 
-<<<<<<< HEAD
     try {
-      const response = await axios.post("http://localhost/Backend/Home/API/signup.php", {
-        firstname: Firstname,
-        lastname: Lastname,
-        email: Email,
-        phonenumber: PhoneNumber,
-        address: Address,
-        birthdate: Birthdate,
-        password: Password
-      });
+      const response = await axios.post(
+        "http://localhost/Backend/Home/API/signup.php",
+        {
+          firstname: Firstname,
+          lastname: Lastname,
+          email: Email,
+          phonenumber: PhoneNumber,
+          address: Address,
+          birthdate: Birthdate,
+          password: Password
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        }
+      );
 
       const data = response.data;
 
-      if (data.status) {
-
+      if (data.status === true) {
         alert("Account created successfully!");
 
+        // Route based on email prefix
         const emailPrefix = Email.toLowerCase().split("@")[0];
         if (emailPrefix.startsWith("superad")) {
           navigate("/super-admin");
@@ -93,22 +87,21 @@ function Signup() {
       }
     } catch (error) {
       console.error("Error connecting to API:", error);
-      alert("An error occurred while registering. Please try again.");
-=======
-    alert("Account created successfully!");
 
-    const emailPrefix = Email.toLowerCase().split("@")[0];
-    if (emailPrefix.startsWith("superad")) {
-      navigate("/super-admin");
-    } else if (emailPrefix.startsWith("superdoc")) {
-      navigate("/SuperDoctor/Dashboard");
-    } else if (emailPrefix.startsWith("doc")) {
-      navigate("/Doctor/Dashboard");
-    } else if (emailPrefix.startsWith("assist")) {
-      navigate("/Assistant/Dashboard");
-    } else {
-      navigate("/Patient/Dashboard");
->>>>>>> 055616afbc8cb92e9bfed5439ccffe8bbe68f771
+      if (error.response) {
+        // Server responded with error
+        console.error("Response data:", error.response.data);
+        console.error("Response status:", error.response.status);
+        alert(error.response.data.message || "Registration failed. Please try again.");
+      } else if (error.request) {
+        // Request made but no response
+        console.error("No response received:", error.request);
+        alert("No response from server. Please check if the backend is running.");
+      } else {
+        // Something else happened
+        console.error("Error:", error.message);
+        alert("An error occurred while registering. Please try again.");
+      }
     }
   };
 
@@ -120,29 +113,25 @@ function Signup() {
           Join our medical community and access your dashboard instantly.
         </p>
 
-<<<<<<< HEAD
-        <form id="modifyform" method="POST" onSubmit={handleSubmit} >
-=======
-        <form id="modifyform" onSubmit={handleSubmit}>
->>>>>>> 055616afbc8cb92e9bfed5439ccffe8bbe68f771
+        <form id="modifyform" method="POST" onSubmit={handleSubmit}>
           <div id="grp">
             <label>First Name *</label>
-            <input type="text" name="firstname" placeholder="Enter first name" />
+            <input type="text" name="firstname" placeholder="Enter first name" required />
           </div>
 
           <div id="grp">
             <label>Last Name *</label>
-            <input type="text" name="lastname" placeholder="Enter last name" />
+            <input type="text" name="lastname" placeholder="Enter last name" required />
           </div>
 
           <div id="grp">
             <label>Email *</label>
-            <input type="email" name="email" placeholder="Enter email address" />
+            <input type="email" name="email" placeholder="Enter email address" required />
           </div>
 
           <div id="grp">
             <label>Phone Number *</label>
-            <input type="tel" name="phonenumber" placeholder="Enter phone number" />
+            <input type="tel" name="phonenumber" placeholder="Enter phone number" required />
           </div>
 
           <div id="grp">
@@ -152,12 +141,12 @@ function Signup() {
 
           <div id="grp">
             <label>Birthdate *</label>
-            <input type="date" name="birthdate" />
+            <input type="date" name="birthdate" required />
           </div>
 
           <div id="grp">
             <label>Password *</label>
-            <input type="password" name="password" placeholder="Create password" />
+            <input type="password" name="password" placeholder="Create password" required />
           </div>
 
           <div id="btn">
