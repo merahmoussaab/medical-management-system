@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import { BackButton } from "../components/buttons";
+import axios from "axios";
+
 import "./login.css";
 
 function Login() {
@@ -12,7 +14,9 @@ function Login() {
     return regex.test(email);
   };
 
-  const handleSubmit = (e) => {
+
+  const handleSubmit = async (e) => {
+
     e.preventDefault();
 
     const form = e.target;
@@ -29,24 +33,41 @@ function Login() {
       return;
     }
 
-    const emailPrefix = email.toLowerCase().split("@")[0];
+    try {
+      const response = await axios.post("http://localhost/Backend/Home/API/login.php", { email, password });
+      const data = response.data;
 
-    if (emailPrefix.startsWith("superad")) {
-      alert("Welcome Super Admin!");
-      navigate("/super-admin");
-    } else if (emailPrefix.startsWith("superdoc")) {
-      alert("Welcome Super Doctor!");
-      navigate("/SuperDoctor/Dashboard");
-    } else if (emailPrefix.startsWith("doc")) {
-      alert("Welcome Doctor!");
-      navigate("/Doctor/Dashboard");
-    } else if (emailPrefix.startsWith("assist")) {
-      alert("Welcome Assistant!");
-      navigate("/Assistant/Dashboard");
-    } else {
-      alert("Welcome Patient!");
-      navigate("/Patient/Dashboard");
+      if (data.success) {
+
+        const emailPrefix = email.toLowerCase().split("@")[0];
+
+        if (emailPrefix.startsWith("superad")) {
+          alert("Welcome Super Admin!");
+          navigate("/super-admin");
+        } else if (emailPrefix.startsWith("superdoc")) {
+          alert("Welcome Super Doctor!");
+          navigate("/SuperDoctor/Dashboard");
+        } else if (emailPrefix.startsWith("doc")) {
+          alert("Welcome Doctor!");
+          navigate("/Doctor/Dashboard");
+        } else if (emailPrefix.startsWith("assist")) {
+          alert("Welcome Assistant!");
+          navigate("/Assistant/Dashboard");
+        } else {
+          alert("Welcome Patient!");
+          navigate("/Patient/Dashboard");
+        }
+      } else {
+
+        alert(data.message || "User not found. Please register.");
+      }
+    } catch (error) {
+      console.log(error);
+      alert("Network error. Please try again.");
     }
+
+
+
   };
 
   return (

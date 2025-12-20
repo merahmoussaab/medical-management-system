@@ -2,6 +2,10 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import { BackButton } from "../components/buttons";
+<<<<<<< HEAD
+import axios from "axios";
+=======
+>>>>>>> 055616afbc8cb92e9bfed5439ccffe8bbe68f771
 import "./login.css";
 
 function Signup() {
@@ -11,9 +15,15 @@ function Signup() {
 
   const validatePhoneNumber = (phone) => /^[0-9]{10,15}$/.test(phone);
 
+<<<<<<< HEAD
+  const validateName = (name) => /^[A-Za-z\s'-]+$/.test(name);
+
+  const handleSubmit = async (e) => {
+=======
   const validateName = (name) => /^[A-Za-z\s'-]+$/.test(name); 
 
   const handleSubmit = (e) => {
+>>>>>>> 055616afbc8cb92e9bfed5439ccffe8bbe68f771
     e.preventDefault();
 
     const form = e.target;
@@ -21,6 +31,10 @@ function Signup() {
     const Lastname = form.lastname.value.trim();
     const Email = form.email.value.trim();
     const PhoneNumber = form.phonenumber.value.trim();
+<<<<<<< HEAD
+    const Address = form.address.value.trim();
+=======
+>>>>>>> 055616afbc8cb92e9bfed5439ccffe8bbe68f771
     const Birthdate = form.birthdate.value.trim();
     const Password = form.password.value.trim();
 
@@ -44,6 +58,43 @@ function Signup() {
       return;
     }
 
+<<<<<<< HEAD
+    try {
+      const response = await axios.post("http://localhost/Backend/Home/API/signup.php", {
+        firstname: Firstname,
+        lastname: Lastname,
+        email: Email,
+        phonenumber: PhoneNumber,
+        address: Address,
+        birthdate: Birthdate,
+        password: Password
+      });
+
+      const data = response.data;
+
+      if (data.status) {
+
+        alert("Account created successfully!");
+
+        const emailPrefix = Email.toLowerCase().split("@")[0];
+        if (emailPrefix.startsWith("superad")) {
+          navigate("/super-admin");
+        } else if (emailPrefix.startsWith("superdoc")) {
+          navigate("/SuperDoctor/Dashboard");
+        } else if (emailPrefix.startsWith("doc")) {
+          navigate("/Doctor/Dashboard");
+        } else if (emailPrefix.startsWith("assist")) {
+          navigate("/Assistant/Dashboard");
+        } else {
+          navigate("/Patient/Dashboard");
+        }
+      } else {
+        alert(data.message || "Registration failed.");
+      }
+    } catch (error) {
+      console.error("Error connecting to API:", error);
+      alert("An error occurred while registering. Please try again.");
+=======
     alert("Account created successfully!");
 
     const emailPrefix = Email.toLowerCase().split("@")[0];
@@ -57,6 +108,7 @@ function Signup() {
       navigate("/Assistant/Dashboard");
     } else {
       navigate("/Patient/Dashboard");
+>>>>>>> 055616afbc8cb92e9bfed5439ccffe8bbe68f771
     }
   };
 
@@ -68,7 +120,11 @@ function Signup() {
           Join our medical community and access your dashboard instantly.
         </p>
 
+<<<<<<< HEAD
+        <form id="modifyform" method="POST" onSubmit={handleSubmit} >
+=======
         <form id="modifyform" onSubmit={handleSubmit}>
+>>>>>>> 055616afbc8cb92e9bfed5439ccffe8bbe68f771
           <div id="grp">
             <label>First Name *</label>
             <input type="text" name="firstname" placeholder="Enter first name" />

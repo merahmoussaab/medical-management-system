@@ -10,7 +10,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+<<<<<<< HEAD
     "axios": "^1.13.2",
+=======
+
+    "axios": "^1.13.2",
+
+>>>>>>> 71438d87545f31868303334600e39f82345d102e
     "chart.js": "^4.5.1",
     "chartjs": "^0.3.24",
     "leaflet": "^1.9.4",
@@ -32,6 +38,8 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.22",
     "globals": "^16.4.0",
-    "vite": "^7.1.7"
+
+    "vite": "^7.3.0"
+
   }
 }
