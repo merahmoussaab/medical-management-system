@@ -19,47 +19,54 @@ SET time_zone = "+00:00";
 CREATE DATABASE IF NOT EXISTS medicalapp;
 USE medicalapp;
 
--- ================== USERS TABLE ==================
-CREATE TABLE IF NOT EXISTS users (
+
+-- ================== PARENT TABLE: USERS ==================
+CREATE TABLE users (
+
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB;
 
 -- ================== CABINET ==================
-CREATE TABLE IF NOT EXISTS cabinet (
-    cabinet_id INT AUTO_INCREMENT PRIMARY KEY,
-    cabinet_name VARCHAR(50) NOT NULL,
-    cabinet_location VARCHAR(200) NOT NULL,
-    cabinet_latitude DOUBLE NOT NULL,
-    cabinet_longitude DOUBLE NOT NULL,
-    super_doctor_id INT UNIQUE
+
+CREATE TABLE cabinet (
+  cabinet_id INT AUTO_INCREMENT PRIMARY KEY,
+  cabinet_name VARCHAR(50) NOT NULL,
+  cabinet_location VARCHAR(200) NOT NULL,
+  cabinet_latitude DOUBLE NOT NULL,
+  cabinet_longitude DOUBLE NOT NULL,
+  super_doctor_id INT UNIQUE
 ) ENGINE=InnoDB;
 
 -- ================== DAYS ==================
-CREATE TABLE IF NOT EXISTS days (
-    day_id INT AUTO_INCREMENT PRIMARY KEY,
-    day_name ENUM(
-        'sunday','monday','tuesday','wednesday',
-        'thursday','friday','saturday'
-    ) NOT NULL,
-    day_start TIME NOT NULL,
-    day_end TIME NOT NULL
+CREATE TABLE days (
+  day_id INT AUTO_INCREMENT PRIMARY KEY,
+  day_name ENUM(
+    'sunday','monday','tuesday','wednesday',
+    'thursday','friday','saturday'
+  ) NOT NULL,
+  day_start TIME NOT NULL,
+  day_end TIME NOT NULL
 ) ENGINE=InnoDB;
 
 -- ================== CABINET_DAY ==================
-CREATE TABLE IF NOT EXISTS cabinet_day (
-    cabinet_id INT NOT NULL,
-    day_id INT NOT NULL,
-    PRIMARY KEY (cabinet_id, day_id),
-    FOREIGN KEY (cabinet_id) REFERENCES cabinet(cabinet_id) ON DELETE CASCADE,
-    FOREIGN KEY (day_id) REFERENCES days(day_id) ON DELETE CASCADE
+CREATE TABLE cabinet_day (
+  cabinet_id INT NOT NULL,
+  day_id INT NOT NULL,
+  PRIMARY KEY (cabinet_id, day_id),
+  FOREIGN KEY (cabinet_id) REFERENCES cabinet(cabinet_id)
+    ON DELETE CASCADE,
+  FOREIGN KEY (day_id) REFERENCES days(day_id)
+    ON DELETE CASCADE
+
 ) ENGINE=InnoDB;
 
 -- ================== ROLE TABLES (INHERITANCE) ==================
 
 -- Super Admin
-CREATE TABLE IF NOT EXISTS super_admin (
+
+CREATE TABLE super_admin (
     id INT PRIMARY KEY,
     fullname VARCHAR(100) NOT NULL,
     pn VARCHAR(20) NOT NULL,
@@ -67,14 +74,16 @@ CREATE TABLE IF NOT EXISTS super_admin (
 ) ENGINE=InnoDB;
 
 -- Super Doctor
-CREATE TABLE IF NOT EXISTS super_doctor (
+
+CREATE TABLE super_doctor (
     id INT PRIMARY KEY,
     specialty VARCHAR(255),
     FOREIGN KEY (id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- Doctor
-CREATE TABLE IF NOT EXISTS doctor (
+
+CREATE TABLE doctor (
     id INT PRIMARY KEY,
     fullname VARCHAR(100) NOT NULL,
     pn VARCHAR(20) NOT NULL,
@@ -85,7 +94,8 @@ CREATE TABLE IF NOT EXISTS doctor (
 ) ENGINE=InnoDB;
 
 -- Assistant
-CREATE TABLE IF NOT EXISTS assistant (
+
+CREATE TABLE assistant (
     id INT PRIMARY KEY,
     fullname VARCHAR(100) NOT NULL,
     pn VARCHAR(20) NOT NULL,
@@ -95,7 +105,8 @@ CREATE TABLE IF NOT EXISTS assistant (
 ) ENGINE=InnoDB;
 
 -- Patient
-CREATE TABLE IF NOT EXISTS patient (
+
+CREATE TABLE patient (
     id INT PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
     last_name VARCHAR(50) NOT NULL,
@@ -106,71 +117,83 @@ CREATE TABLE IF NOT EXISTS patient (
 ) ENGINE=InnoDB;
 
 -- ================== ASSISTANT_DOCTOR RELATION ==================
-CREATE TABLE IF NOT EXISTS assistant_doctor (
-    assistant_id INT NOT NULL,
-    doctor_id INT NOT NULL,
-    PRIMARY KEY (assistant_id, doctor_id),
-    FOREIGN KEY (assistant_id) REFERENCES assistant(id) ON DELETE CASCADE,
-    FOREIGN KEY (doctor_id) REFERENCES doctor(id) ON DELETE CASCADE
+
+CREATE TABLE assistant_doctor (
+  assistant_id INT NOT NULL,
+  doctor_id INT NOT NULL,
+  PRIMARY KEY (assistant_id, doctor_id),
+  FOREIGN KEY (assistant_id) REFERENCES assistant(id)
+    ON DELETE CASCADE,
+  FOREIGN KEY (doctor_id) REFERENCES doctor(id)
+    ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ================== APPOINTMENT ==================
-CREATE TABLE IF NOT EXISTS appointment (
-    appointment_id INT AUTO_INCREMENT PRIMARY KEY,
-    appointment_date DATE NOT NULL,
-    appointment_time TIME NOT NULL,
-    appointment_reason TEXT NOT NULL,
-    appointment_status VARCHAR(20) DEFAULT 'Pending',
-    patient_id INT NOT NULL,
-    doctor_id INT NOT NULL,
-    cabinet_id INT NOT NULL,
-    FOREIGN KEY (patient_id) REFERENCES patient(id) ON DELETE CASCADE,
-    FOREIGN KEY (doctor_id) REFERENCES doctor(id) ON DELETE RESTRICT,
-    FOREIGN KEY (cabinet_id) REFERENCES cabinet(cabinet_id) ON DELETE RESTRICT
+CREATE TABLE appointment (
+  appointment_id INT AUTO_INCREMENT PRIMARY KEY,
+  appointment_date DATE NOT NULL,
+  appointment_time TIME NOT NULL,
+  appointment_reason TEXT NOT NULL,
+  appointment_status VARCHAR(20) DEFAULT 'Pending',
+  patient_id INT NOT NULL,
+  doctor_id INT NOT NULL,
+  cabinet_id INT NOT NULL,
+  FOREIGN KEY (patient_id) REFERENCES patient(id)
+    ON DELETE CASCADE,
+  FOREIGN KEY (doctor_id) REFERENCES doctor(id)
+    ON DELETE RESTRICT,
+  FOREIGN KEY (cabinet_id) REFERENCES cabinet(cabinet_id)
+    ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 -- ================== CONSULTATION ==================
-CREATE TABLE IF NOT EXISTS consultation (
-    consultation_id INT AUTO_INCREMENT PRIMARY KEY,
-    consultation_date DATE NOT NULL,
-    consultation_diagnosis TEXT NOT NULL,
-    consultation_prescription TEXT NOT NULL,
-    consultation_notes TEXT NOT NULL,
-    patient_id INT NOT NULL,
-    doctor_id INT NOT NULL,
-    FOREIGN KEY (patient_id) REFERENCES patient(id) ON DELETE CASCADE,
-    FOREIGN KEY (doctor_id) REFERENCES doctor(id) ON DELETE RESTRICT
+CREATE TABLE consultation (
+  consultation_id INT AUTO_INCREMENT PRIMARY KEY,
+  consultation_date DATE NOT NULL,
+  consultation_diagnosis TEXT NOT NULL,
+  consultation_prescription TEXT NOT NULL,
+  consultation_notes TEXT NOT NULL,
+  patient_id INT NOT NULL,
+  doctor_id INT NOT NULL,
+  FOREIGN KEY (patient_id) REFERENCES patient(id)
+    ON DELETE CASCADE,
+  FOREIGN KEY (doctor_id) REFERENCES doctor(id)
+    ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 -- ================== MEDICAL RECORD ==================
-CREATE TABLE IF NOT EXISTS medical_record (
-    record_id INT AUTO_INCREMENT PRIMARY KEY,
-    record_notes TEXT,
-    record_file VARCHAR(255),
-    patient_id INT NOT NULL,
-    FOREIGN KEY (patient_id) REFERENCES patient(id) ON DELETE CASCADE
+CREATE TABLE medical_record (
+  record_id INT AUTO_INCREMENT PRIMARY KEY,
+  record_notes TEXT,
+  record_file VARCHAR(255),
+  patient_id INT NOT NULL,
+  FOREIGN KEY (patient_id) REFERENCES patient(id)
+    ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ================== RATING ==================
-CREATE TABLE IF NOT EXISTS rating (
-    rating_id INT AUTO_INCREMENT PRIMARY KEY,
-    rating_experience TINYINT NOT NULL,
-    rating_punctuality TINYINT NOT NULL,
-    rating_competence TINYINT NOT NULL,
-    rating_communication TINYINT NOT NULL,
-    rating_professionalism TINYINT NOT NULL,
-    rating_hygiene TINYINT NOT NULL,
-    rating_overall TINYINT NOT NULL,
-    rating_comment TEXT,
-    patient_id INT NOT NULL,
-    doctor_id INT NOT NULL,
-    consultation_id INT NOT NULL,
-    FOREIGN KEY (patient_id) REFERENCES patient(id) ON DELETE CASCADE,
-    FOREIGN KEY (doctor_id) REFERENCES doctor(id) ON DELETE RESTRICT,
-    FOREIGN KEY (consultation_id) REFERENCES consultation(consultation_id) ON DELETE CASCADE
+CREATE TABLE rating (
+  rating_id INT AUTO_INCREMENT PRIMARY KEY,
+  rating_experience TINYINT NOT NULL,
+  rating_punctuality TINYINT NOT NULL,
+  rating_competence TINYINT NOT NULL,
+  rating_communication TINYINT NOT NULL,
+  rating_professionalism TINYINT NOT NULL,
+  rating_hygiene TINYINT NOT NULL,
+  rating_overall TINYINT NOT NULL,
+  rating_comment TEXT,
+  patient_id INT NOT NULL,
+  doctor_id INT NOT NULL,
+  consultation_id INT NOT NULL,
+  FOREIGN KEY (patient_id) REFERENCES patient(id)
+    ON DELETE CASCADE,
+  FOREIGN KEY (doctor_id) REFERENCES doctor(id)
+    ON DELETE RESTRICT,
+  FOREIGN KEY (consultation_id) REFERENCES consultation(consultation_id)
+    ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ================== CABINET ↔ SUPER DOCTOR ==================
+-- ================== SUPER DOCTOR ↔ CABINET ==================
 ALTER TABLE cabinet
 ADD CONSTRAINT fk_cabinet_super_doctor
 FOREIGN KEY (super_doctor_id) REFERENCES super_doctor(id)

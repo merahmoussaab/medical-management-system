@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import { BackButton } from "../components/buttons";
 import axios from "axios";
+
 import "./login.css";
 
 function Login() {
@@ -13,7 +14,9 @@ function Login() {
     return regex.test(email);
   };
 
+
   const handleSubmit = async (e) => {
+
     e.preventDefault();
 
     const form = e.target;
@@ -62,6 +65,7 @@ function Login() {
       console.log(error);
       alert("Network error. Please try again.");
     }
+
 
 
   };
