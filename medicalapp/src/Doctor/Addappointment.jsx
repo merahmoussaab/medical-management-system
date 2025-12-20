@@ -12,74 +12,47 @@ function Addappointment() {
 
     const form = e.target;
 
-    const PatientName = form.patientname.value.trim();
-    const DoctorName = form.doctorname.value.trim();
-    const DateValue = form.date.value.trim();
-    const TimeValue = form.time.value.trim();
-    const Notes = form.notes.value.trim();
-    const Cabinet = form.cabinet.value.trim();
+    const data = {
+      patientname: form.patientname.value.trim(),
+      doctorname: form.doctorname.value.trim(),
+      date: form.date.value.trim(),
+      time: form.time.value.trim(),
+      notes: form.notes.value.trim(),
+      cabinet: form.cabinet.value.trim(),
+    };
 
-  
-    if (!Cabinet) {
-      alert("Please select a cabinet.");
-      return;
-    }
+    // Validation
+    if (!data.cabinet) return alert("Please select a cabinet.");
+    if (!data.patientname) return alert("Please enter the patient name.");
+    if (!/^[A-Za-z\s]+$/.test(data.patientname)) return alert("Patient name should contain only letters.");
+    if (!data.doctorname) return alert("Please enter the doctor name.");
+    if (!/^[A-Za-z\s]+$/.test(data.doctorname)) return alert("Doctor name should contain only letters.");
+    if (!data.date) return alert("Please select a date.");
 
-    if (!PatientName) {
-      alert("Please enter the patient name.");
-      return;
-    }
-
-    if (!/^[A-Za-z\s]+$/.test(PatientName)) {
-      alert("Patient name should contain only letters.");
-      return;
-    }
-
-    if (!DoctorName) {
-      alert("Please enter the doctor name.");
-      return;
-    }
-
-    if (!/^[A-Za-z\s]+$/.test(DoctorName)) {
-      alert("Doctor name should contain only letters.");
-      return;
-    }
-
-    if (!DateValue) {
-      alert("Please select a date.");
-      return;
-    }
-
-    
     const today = new Date();
-    const selectedDate = new Date(DateValue);
+    const selectedDate = new Date(data.date);
     today.setHours(0, 0, 0, 0);
+    if (selectedDate < today) return alert("The selected date cannot be in the past.");
 
-    if (selectedDate < today) {
-      alert("The selected date cannot be in the past.");
-      return;
-    }
+    if (!data.time) return alert("Please select a time.");
 
-    if (!TimeValue) {
-      alert("Please select a time.");
-      return;
-    }
-      try {
+    try {
+      // Send data to PHP backend
       const response = await axios.post(
-        "http://localhost/add_appointment.php", // Change to your PHP endpoint URL
-        new URLSearchParams(data),              // Send as URL-encoded form
+        "http://localhost/add_appointment.php",
+        data,
         {
           headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
+            "Content-Type": "application/json",
           },
         }
       );
 
-      if (response.data.success) {
+      if (response.data?.success) {
         alert(response.data.success);
-        window.location.href = "/Doctor/Appointment"; // Redirect after success
+        window.location.href = "/Doctor/Appointment";
       } else {
-        alert(response.data.error || "Failed to add appointment.");
+        alert(response.data?.error || "Failed to add appointment.");
       }
     } catch (err) {
       console.error(err);
@@ -136,7 +109,6 @@ function Addappointment() {
               <HashLink to="/Doctor/Appointment">
                 <BackButton />
               </HashLink>
-
               <SaveButton type="submit" />
             </div>
           </form>
