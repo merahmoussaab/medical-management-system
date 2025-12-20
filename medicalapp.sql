@@ -1,9 +1,8 @@
 -- phpMyAdmin SQL Dump
 -- version 5.2.1
 -- https://www.phpmyadmin.net/
---
 -- Host: 127.0.0.1
--- Generation Time: Dec 13, 2025 at 11:13 PM
+-- Generation Time: Dec 20, 2025
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -190,10 +189,8 @@ ADD CONSTRAINT fk_cabinet_super_doctor
 FOREIGN KEY (super_doctor_id) REFERENCES super_doctor(id)
 ON DELETE RESTRICT;
 
-
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-  
