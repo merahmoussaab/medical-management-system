@@ -1,3 +1,4 @@
+
 -- phpMyAdmin SQL Dump
 -- version 5.2.1
 -- https://www.phpmyadmin.net/
@@ -19,17 +20,14 @@ SET time_zone = "+00:00";
 CREATE DATABASE IF NOT EXISTS medicalapp;
 USE medicalapp;
 
-
 -- ================== PARENT TABLE: USERS ==================
 CREATE TABLE users (
-
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB;
 
 -- ================== CABINET ==================
-
 CREATE TABLE cabinet (
   cabinet_id INT AUTO_INCREMENT PRIMARY KEY,
   cabinet_name VARCHAR(50) NOT NULL,
@@ -59,13 +57,11 @@ CREATE TABLE cabinet_day (
     ON DELETE CASCADE,
   FOREIGN KEY (day_id) REFERENCES days(day_id)
     ON DELETE CASCADE
-
 ) ENGINE=InnoDB;
 
 -- ================== ROLE TABLES (INHERITANCE) ==================
 
 -- Super Admin
-
 CREATE TABLE super_admin (
     id INT PRIMARY KEY,
     fullname VARCHAR(100) NOT NULL,
@@ -74,7 +70,6 @@ CREATE TABLE super_admin (
 ) ENGINE=InnoDB;
 
 -- Super Doctor
-
 CREATE TABLE super_doctor (
     id INT PRIMARY KEY,
     specialty VARCHAR(255),
@@ -82,7 +77,6 @@ CREATE TABLE super_doctor (
 ) ENGINE=InnoDB;
 
 -- Doctor
-
 CREATE TABLE doctor (
     id INT PRIMARY KEY,
     fullname VARCHAR(100) NOT NULL,
@@ -94,7 +88,6 @@ CREATE TABLE doctor (
 ) ENGINE=InnoDB;
 
 -- Assistant
-
 CREATE TABLE assistant (
     id INT PRIMARY KEY,
     fullname VARCHAR(100) NOT NULL,
@@ -105,7 +98,6 @@ CREATE TABLE assistant (
 ) ENGINE=InnoDB;
 
 -- Patient
-
 CREATE TABLE patient (
     id INT PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
@@ -117,7 +109,6 @@ CREATE TABLE patient (
 ) ENGINE=InnoDB;
 
 -- ================== ASSISTANT_DOCTOR RELATION ==================
-
 CREATE TABLE assistant_doctor (
   assistant_id INT NOT NULL,
   doctor_id INT NOT NULL,
