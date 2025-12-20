@@ -56,7 +56,7 @@ function ModifyConsultation() {
             </div>
 
             <div id="grp">
-              <label>Prescription *</label>
+              <label>Prescription </label>
               <input
                 type="text"
                 name="prescription"
