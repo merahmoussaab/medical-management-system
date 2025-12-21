@@ -4,85 +4,37 @@ import Navbar from "../components/navbar";
 import "../main.css";
 import "./superadmin.css";
 import { SaveButton, BackButton, UnlinkButton } from "../components/buttons";
-import { HashLink } from "react-router-hash-link";
-import { useLocation, useNavigate } from "react-router-dom";
+import { HashLink, useNavigate, useParams } from "react-router-dom";
 import MapPicker from "../components/mappicker";
+import axios from "axios";
 
 function EditCabinet() {
-  const location = useLocation();
+  const { id } = useParams(); // cabinet id from URL
   const navigate = useNavigate();
-  const selectedCabinet = location.state?.cabinet || {};
-
-  const allDoctors = [
-    { id: 1, name: "Dr. Ahmed", specialty: "Dermatologist", avatar: "../assets/doc1.png" },
-    { id: 2, name: "Dr. Sara", specialty: "Cardiologist", avatar: "../assets/doc3.png" },
-    { id: 3, name: "Dr. Malik", specialty: "Dentist", avatar: "../assets/doc2.png" },
-    { id: 4, name: "Dr. Lina", specialty: "Neurologist", avatar: "../assets/doc4.png" },
-    { id: 5, name: "Dr. Youcef", specialty: "General Medicine", avatar: "../assets/image.png" },
-  ];
-
-  const defaultWorkingDays = {
-    Monday: { active: false, from: "", to: "" },
-    Tuesday: { active: false, from: "", to: "" },
-    Wednesday: { active: false, from: "", to: "" },
-    Thursday: { active: false, from: "", to: "" },
-    Friday: { active: false, from: "", to: "" },
-    Saturday: { active: false, from: "", to: "" },
-    Sunday: { active: false, from: "", to: "" },
-  };
 
   const [cabinet, setCabinet] = useState({
-    name: selectedCabinet.name || "",
-    location: selectedCabinet.location || "",
-    doctors: selectedCabinet.doctors || [],
-    workingDays: selectedCabinet.workingDays || defaultWorkingDays,
-    lat: selectedCabinet.lat || "",
-    lng: selectedCabinet.lng || "",
+    name: "",
+    location: "",
+    doctors: [],
+    workingDays: {},
+    lat: "",
+    lng: "",
   });
 
+  const [allDoctors, setAllDoctors] = useState([]);
+  const [limits, setLimits] = useState({ doctor: 5 });
   const [selectedDoctorId, setSelectedDoctorId] = useState("");
 
+  // FETCH CABINET AND DOCTORS
   useEffect(() => {
-    if (cabinet.location.length < 3) return;
-
-    const fetchCoords = async () => {
-      try {
-        const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&q=${cabinet.location}`
-        );
-        const data = await res.json();
-        if (data[0]) {
-          setCabinet((prev) => ({
-            ...prev,
-            lat: data[0].lat,
-            lng: data[0].lon,
-          }));
-        }
-      } catch (err) {
-        console.log("Location search error:", err);
-      }
-    };
-
-    fetchCoords();
-  }, [cabinet.location]);
-
-  const updateLocationFromMap = async (lat, lng) => {
-    try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
-      );
-      const data = await res.json();
-
-      setCabinet((prev) => ({
-        ...prev,
-        lat,
-        lng,
-        location: data.display_name || prev.location,
-      }));
-    } catch (err) {
-      console.log("Reverse geocode error:", err);
-    }
-  };
+    axios.get(`http://localhost/Backend/SuperAdmin/edit_cabinet.php?id=${id}`, { withCredentials: true })
+      .then(res => {
+        setCabinet(res.data.cabinet);
+        setAllDoctors(res.data.allDoctors);
+        setLimits({ doctor: res.data.limit });
+      })
+      .catch(() => alert("Failed to load cabinet data"));
+  }, [id]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -102,8 +54,8 @@ function EditCabinet() {
   const addDoctor = () => {
     if (!selectedDoctorId) return;
 
-    if (cabinet.doctors.length >= 5) {
-      alert("Maximum 5 doctors allowed.");
+    if (cabinet.doctors.length >= limits.doctor) {
+      alert(`Maximum ${limits.doctor} doctors allowed.`);
       return;
     }
 
@@ -132,19 +84,26 @@ function EditCabinet() {
   };
 
   const addNewDoctor = () => {
-    navigate("/super-admin/add-doctor", {
-      state: { assignToCabinet: true, cabinetId: selectedCabinet.id },
-    });
+    navigate("/super-admin/add-doctor", { state: { assignToCabinet: true, cabinetId: id } });
   };
 
-  const handleSubmit = (e) => {
+  const updateLocationFromMap = async (lat, lng) => {
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+      const data = await res.json();
+      setCabinet((prev) => ({ ...prev, lat, lng, location: data.display_name || prev.location }));
+    } catch (err) {
+      console.log("Reverse geocode error:", err);
+    }
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!cabinet.name.trim() || !isNaN(cabinet.name.trim())) {
       alert("Cabinet name cannot be empty or a number.");
       return;
     }
-
     if (!cabinet.location.trim()) {
       alert("Please enter a valid location.");
       return;
@@ -157,8 +116,18 @@ function EditCabinet() {
       }
     }
 
-    alert("Cabinet updated successfully!");
-    console.log("UPDATED CABINET DATA:", cabinet);
+    try {
+      const res = await axios.post(`http://localhost/Backend/SuperAdmin/edit_cabinet.php?id=${id}`, cabinet, { withCredentials: true });
+      if (res.data.success) {
+        alert("Cabinet updated successfully!");
+        navigate("/super-admin/cabinets");
+      } else {
+        alert(res.data.error);
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Server error");
+    }
   };
 
   return (
@@ -166,7 +135,7 @@ function EditCabinet() {
       <Navbar title="Edit Cabinet" username="Super Admin" />
 
       <div className="dashboard-container">
-
+        {/* Assigned Doctors */}
         <div className="edit-profile-card">
           <h2 className="edit-title">Assigned Doctors</h2>
 
@@ -190,10 +159,7 @@ function EditCabinet() {
           </div>
 
           <div className="doctor-select-row">
-            <select
-              value={selectedDoctorId}
-              onChange={(e) => setSelectedDoctorId(e.target.value)}
-            >
+            <select value={selectedDoctorId} onChange={(e) => setSelectedDoctorId(e.target.value)}>
               <option value="">-- Select Doctor --</option>
               {allDoctors.map((doc) => (
                 <option key={doc.id} value={doc.id}>
@@ -201,41 +167,28 @@ function EditCabinet() {
                 </option>
               ))}
             </select>
-
-            <button className="assign-doctor-btn" onClick={addDoctor}>
+            <button type="button" className="assign-doctor-btn" onClick={addDoctor}>
               Assign
             </button>
           </div>
 
-          <button className="add-new-doctor-btn" onClick={addNewDoctor}>
+          <button type="button" className="add-new-doctor-btn" onClick={addNewDoctor}>
             + Add New Doctor
           </button>
         </div>
 
+        {/* Cabinet Details */}
         <div className="edit-profile-card">
           <h2 className="edit-title">Edit Cabinet Details</h2>
-
           <form className="edit-form" onSubmit={handleSubmit}>
             <div className="form-group">
               <label>Cabinet Name</label>
-              <input
-                type="text"
-                name="name"
-                value={cabinet.name}
-                onChange={handleChange}
-                placeholder="Cabinet name"
-              />
+              <input type="text" name="name" value={cabinet.name} onChange={handleChange} placeholder="Cabinet name" />
             </div>
 
             <div className="form-group">
               <label>Location (text)</label>
-              <input
-                type="text"
-                name="location"
-                value={cabinet.location}
-                onChange={handleChange}
-                placeholder="Street, city..."
-              />
+              <input type="text" name="location" value={cabinet.location} onChange={handleChange} placeholder="Street, city..." />
             </div>
 
             <div className="form-group">
@@ -248,48 +201,22 @@ function EditCabinet() {
               <input type="text" value={cabinet.lng} disabled />
             </div>
 
-            <MapPicker
-              coordinates={{ lat: cabinet.lat, lng: cabinet.lng }}
-              setCoordinates={(coords) => updateLocationFromMap(coords.lat, coords.lng)}
-              setAddress={(addr) =>
-                setCabinet((prev) => ({ ...prev, location: addr }))
-              }
-            />
+            <MapPicker coordinates={{ lat: cabinet.lat, lng: cabinet.lng }} setCoordinates={(coords) => updateLocationFromMap(coords.lat, coords.lng)} setAddress={(addr) => setCabinet((prev) => ({ ...prev, location: addr }))} />
 
             <div className="form-group">
               <label>Working Days & Hours</label>
-
               <div className="working-days-container">
                 {Object.entries(cabinet.workingDays).map(([day, info]) => (
                   <div key={day} className="day-hour-card">
                     <label className="day-checkbox">
-                      <input
-                        type="checkbox"
-                        checked={info.active}
-                        onChange={(e) =>
-                          handleDayChange(day, "active", e.target.checked)
-                        }
-                      />
+                      <input type="checkbox" checked={info.active} onChange={(e) => handleDayChange(day, "active", e.target.checked)} />
                       {day}
                     </label>
-
                     {info.active && (
                       <div className="time-inputs">
-                        <input
-                          type="time"
-                          value={info.from}
-                          onChange={(e) =>
-                            handleDayChange(day, "from", e.target.value)
-                          }
-                        />
+                        <input type="time" value={info.from} onChange={(e) => handleDayChange(day, "from", e.target.value)} />
                         <span>to</span>
-                        <input
-                          type="time"
-                          value={info.to}
-                          onChange={(e) =>
-                            handleDayChange(day, "to", e.target.value)
-                          }
-                        />
+                        <input type="time" value={info.to} onChange={(e) => handleDayChange(day, "to", e.target.value)} />
                       </div>
                     )}
                   </div>
@@ -298,9 +225,7 @@ function EditCabinet() {
             </div>
 
             <div className="form-button">
-              <HashLink to="/super-admin/cabinets">
-                <BackButton />
-              </HashLink>
+              <HashLink to="/super-admin/cabinets"><BackButton /></HashLink>
               <SaveButton onClick={handleSubmit} />
             </div>
           </form>
