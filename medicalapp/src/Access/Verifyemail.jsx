@@ -1,22 +1,42 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import axios from "axios";
 import "./forgetpass.css";
 import { BackButton } from "../components/buttons";
 
 function Verifyemail() {
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
     const form = e.target;
-    const Email = form.email.value.trim();
+    const email = form.email.value.trim();
 
-    if (!Email) {
-      return alert("Please enter your email");
-    }else{
-      alert(`A verification code has been sent to ${Email}`);
-      navigate("/Access/Verifycode");
+    if (!email) return alert("Please enter your email");
+
+    setLoading(true);
+
+    try {
+      // Use full localhost path or proxy
+      const response = await axios.post(
+        "http://127.0.0.1/Backend/Home/Passwordreset/verifyemail.php",
+        { email }
+      );
+
+      const data = response.data;
+
+      if (data.success) {
+        alert("Verification code sent to your email");
+        navigate("/Access/Verifycode", { state: { email, user_id: data.user_id } });
+      } else {
+        alert(data.message);
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Network error. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -27,22 +47,20 @@ function Verifyemail() {
         <p className="text">
           Enter your registered email address to receive a verification code.
         </p>
+
         <form onSubmit={handleSubmit}>
           <label>Email *</label>
-          <input
-            type="email"
-            placeholder="Enter your email"
-            name="email"
-          />
+          <input type="email" name="email" placeholder="Enter your email" />
 
           <div id="btns">
             <Link to="/Access/Login">
-                <BackButton />
+              <BackButton />
             </Link>
-            <button type="submit" className="btn primary">
-                Send Verification Code
+
+            <button type="submit" className="btn primary" disabled={loading}>
+              {loading ? "Sending..." : "Send Verification Code"}
             </button>
-            </div>
+          </div>
         </form>
       </fieldset>
     </div>
