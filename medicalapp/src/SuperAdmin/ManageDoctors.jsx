@@ -1,40 +1,49 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "./superadmin.css";
 import { FaTrash, FaEdit, FaStar, FaPlus } from "react-icons/fa";
+import axios from "axios";
 
 function ManageDoctors() {
   const navigate = useNavigate();
-
-  const doctorsData = [
-    { id: 1, name: "Dr. Emily Carter", specialty: "Cardiology", contact: "123-456-789", isSuper: true },
-    { id: 2, name: "Dr. Ahmed Nour", specialty: "Neurology", contact: "987-654-321", isSuper: false },
-    { id: 3, name: "Dr. Sofia Lee", specialty: "Pediatrics", contact: "555-123-789", isSuper: false },
-    { id: 4, name: "Dr. John Smith", specialty: "Orthopedics", contact: "111-222-333", isSuper: false },
-  ];
-
   const [search, setSearch] = useState("");
-  const [doctors, setDoctors] = useState(doctorsData);
+  const [doctors, setDoctors] = useState([]);
+  const [filtered, setFiltered] = useState([]);
 
-  const handleDelete = (name) => {
+  // Fetch doctors from backend
+  useEffect(() => {
+    axios.get("http://localhost/medicalapp/backend/superadmin/get_doctors.php", { withCredentials: true })
+      .then(res => {
+        setDoctors(res.data.doctors);
+        setFiltered(res.data.doctors);
+      })
+      .catch(err => console.error(err));
+  }, []);
+
+  const handleDelete = (id, name) => {
     if (window.confirm(`Are you sure you want to delete ${name}?`)) {
-      alert(`Doctor ${name} deleted!`);
+      axios.post("http://localhost/medicalapp/backend/superadmin/delete_doctor.php", { id }, { withCredentials: true })
+        .then(() => {
+          const updated = doctors.filter(d => d.id !== id);
+          setDoctors(updated);
+          setFiltered(updated);
+        })
+        .catch(err => console.error(err));
     }
   };
 
   const handleSearch = (value) => {
     setSearch(value);
-
-    const filtered = doctorsData.filter((doc) =>
-      doc.id.toString().includes(value) ||
-      doc.name.toLowerCase().includes(value.toLowerCase()) ||
-      doc.specialty.toLowerCase().includes(value.toLowerCase()) ||
-      doc.contact.toLowerCase().includes(value.toLowerCase())
+    const s = value.toLowerCase();
+    const filteredList = doctors.filter(doc =>
+      doc.id.toString().includes(s) ||
+      doc.name.toLowerCase().includes(s) ||
+      doc.specialty.toLowerCase().includes(s) ||
+      doc.contact.toLowerCase().includes(s)
     );
-
-    setDoctors(filtered);
+    setFiltered(filteredList);
   };
 
   return (
@@ -46,12 +55,8 @@ function ManageDoctors() {
           <h2 className="page-title">Doctors Management</h2>
 
           <div className="top-actions">
-            <button
-              className="btn btn-add"
-              onClick={() => navigate("/super-admin/add-doctor")}
-            >
-              <FaPlus className="btn-icon" />
-              Add New Doctor
+            <button className="btn btn-add" onClick={() => navigate("/super-admin/add-doctor")}>
+              <FaPlus className="btn-icon" /> Add New Doctor
             </button>
           </div>
         </div>
@@ -79,35 +84,25 @@ function ManageDoctors() {
           </thead>
 
           <tbody>
-            {doctors.map((doctor) => (
-              <tr key={doctor.id}>
-                <td>{doctor.id}</td>
-                <td>{doctor.name}</td>
-                <td>{doctor.specialty}</td>
-                <td>{doctor.contact}</td>
-                <td>
-                  {doctor.isSuper && (
-                    <FaStar className="super-star" title="Super Doctor" />
-                  )}
-                </td>
+            {filtered.map(doc => (
+              <tr key={doc.id}>
+                <td>{doc.id}</td>
+                <td>{doc.name}</td>
+                <td>{doc.specialty}</td>
+                <td>{doc.contact}</td>
+                <td>{doc.isSuper == 1 && <FaStar className="super-star" title="Super Doctor" />}</td>
                 <td className="actions">
-                  <button
-                    className="edit-btn"
-                    onClick={() => navigate("/super-admin/edit-doctor")}
-                  >
+                  <button className="edit-btn" onClick={() => navigate("/super-admin/edit-doctor", { state: { doctor: doc } })}>
                     <FaEdit />
                   </button>
-                  <button
-                    className="delete-btn"
-                    onClick={() => handleDelete(doctor.name)}
-                  >
+                  <button className="delete-btn" onClick={() => handleDelete(doc.id, doc.name)}>
                     <FaTrash />
                   </button>
                 </td>
               </tr>
             ))}
 
-            {doctors.length === 0 && (
+            {filtered.length === 0 && (
               <tr>
                 <td colSpan="6" className="no-results">No doctors found.</td>
               </tr>

@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../main.css";
@@ -8,34 +9,59 @@ import { FaTrash, FaEdit, FaPlus } from "react-icons/fa";
 
 function ManageAssistants() {
   const navigate = useNavigate();
-
-  const assistantsData = [
-    { id: 1, name: "Sarah Lee", department: "Cardiology", contact: "123-456-789" },
-    { id: 2, name: "Adam Smith", department: "Neurology", contact: "987-654-321" },
-    { id: 3, name: "Amina Khan", department: "Pediatrics", contact: "555-123-789" },
-    { id: 4, name: "John Doe", department: "Orthopedics", contact: "111-222-333" },
-  ];
-
   const [search, setSearch] = useState("");
-  const [assistants, setAssistants] = useState(assistantsData);
+  const [assistants, setAssistants] = useState([]);
+  const [filtered, setFiltered] = useState([]);
 
-  const handleDelete = (name) => {
-    if (window.confirm(`Are you sure you want to delete ${name}?`)) {
-      alert(`Assistant ${name} deleted!`);
+  // Fetch assistants from backend
+  useEffect(() => {
+    async function fetchAssistants() {
+      try {
+        const res = await axios.get("http://localhost/Backend/SuperAdmin/get_assistants.php", { withCredentials: true });
+        if (res.data.success) {
+          setAssistants(res.data.assistants);
+          setFiltered(res.data.assistants);
+        } else {
+          alert("Failed to fetch assistants");
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Server error while fetching assistants");
+      }
+    }
+    fetchAssistants();
+  }, []);
+
+  const handleDelete = async (id) => {
+    if (window.confirm(`Are you sure you want to delete this assistant?`)) {
+      try {
+        const res = await axios.post("http://localhost/Backend/SuperAdmin/delete_assistant.php", { id }, { withCredentials: true });
+        if (res.data.success) {
+          setAssistants((prev) => prev.filter(a => a.id !== id));
+          setFiltered((prev) => prev.filter(a => a.id !== id));
+          alert("Assistant deleted successfully!");
+        } else {
+          alert("Failed to delete assistant");
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Server error while deleting assistant");
+      }
     }
   };
 
   const handleSearch = (value) => {
     setSearch(value);
-
-    const filtered = assistantsData.filter((a) =>
-      a.id.toString().includes(value) ||
-      a.name.toLowerCase().includes(value.toLowerCase()) ||
-      a.department.toLowerCase().includes(value.toLowerCase()) ||
-      a.contact.toLowerCase().includes(value.toLowerCase())
+    const s = value.toLowerCase();
+    setFiltered(
+      assistants.filter(
+        (a) =>
+          a.id.toString().includes(s) ||
+          a.name.toLowerCase().includes(s) ||
+          a.department.toLowerCase().includes(s) ||
+          a.contact.toLowerCase().includes(s)
+      )
     );
-
-    setAssistants(filtered);
   };
 
   return (
@@ -47,10 +73,7 @@ function ManageAssistants() {
           <h2 className="page-title">Assistants Management</h2>
 
           <div className="top-actions">
-            <button
-              className="btn btn-add"
-              onClick={() => navigate("/super-admin/add-assistant")}
-            >
+            <button className="btn btn-add" onClick={() => navigate("/super-admin/add-assistant")}>
               <FaPlus className="btn-icon" />
               Add New Assistant
             </button>
@@ -79,30 +102,27 @@ function ManageAssistants() {
           </thead>
 
           <tbody>
-            {assistants.map((assistant) => (
-              <tr key={assistant.id}>
-                <td>{assistant.id}</td>
-                <td>{assistant.name}</td>
-                <td>{assistant.department}</td>
-                <td>{assistant.contact}</td>
-                <td className="actions">
-                  <button
-                    className="edit-btn"
-                    onClick={() => navigate("/super-admin/edit-assistant")}
-                  >
-                    <FaEdit />
-                  </button>
-                  <button
-                    className="delete-btn"
-                    onClick={() => handleDelete(assistant.name)}
-                  >
-                    <FaTrash />
-                  </button>
-                </td>
-              </tr>
-            ))}
-
-            {assistants.length === 0 && (
+            {filtered.length > 0 ? (
+              filtered.map((assistant) => (
+                <tr key={assistant.id}>
+                  <td>{assistant.id}</td>
+                  <td>{assistant.name}</td>
+                  <td>{assistant.department}</td>
+                  <td>{assistant.contact}</td>
+                  <td className="actions">
+                    <button
+                      className="edit-btn"
+                      onClick={() => navigate("/super-admin/edit-assistant", { state: { assistant } })}
+                    >
+                      <FaEdit />
+                    </button>
+                    <button className="delete-btn" onClick={() => handleDelete(assistant.id)}>
+                      <FaTrash />
+                    </button>
+                  </td>
+                </tr>
+              ))
+            ) : (
               <tr>
                 <td colSpan="5" className="no-results">No assistants found.</td>
               </tr>

@@ -1,33 +1,49 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../main.css";
 import "./superadmin.css";
 import { FaUser, FaEnvelope, FaPhoneAlt, FaHospitalAlt, FaEdit } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 function Profile() {
   const navigate = useNavigate();
+  const [admin, setAdmin] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    role: "",
+    hospital: "",
+    profilePic: "",
+  });
 
-  const admin = {
-    name: "Rahim Arab",
-    email: "admin@hospital.com",
-    phone: "+213 555 789 123",
-    role: "Super Admin",
-    hospital: "ESST Hospital",
-    profilePic: "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
-  };
+  useEffect(() => {
+    // Fetch admin info from backend
+    axios.get("http://localhost/Backend/SuperAdmin/get_admin.php", { withCredentials: true })
+      .then((res) => {
+        if (res.data.success) {
+          setAdmin(res.data.admin);
+        } else {
+          alert("Failed to fetch admin info");
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        alert("Server error while fetching admin info");
+      });
+  }, []);
 
   return (
     <Layout role="superadmin">
-      <Navbar title="Profile" username="Super Admin" />
+      <Navbar title="Profile" username={admin.name || "Super Admin"} />
 
       <div className="dashboard-container">
         <div className="profile-page">
           <div className="profile-card">
             <div className="profile-header">
               <img
-                src={admin.profilePic}
+                src={admin.profilePic || "https://cdn-icons-png.flaticon.com/512/3135/3135715.png"}
                 alt="Profile"
                 className="profile-avatar"
               />
@@ -53,7 +69,7 @@ function Profile() {
             <div className="profile-button">
               <button
                 className="edit-btn"
-                onClick={() => navigate("/super-admin/edit-profile")}
+                onClick={() => navigate("/super-admin/edit-profile", { state: { admin } })}
               >
                 <FaEdit /> Edit Profile
               </button>

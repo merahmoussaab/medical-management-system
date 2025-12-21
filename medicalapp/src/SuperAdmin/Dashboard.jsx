@@ -1,91 +1,81 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "./superadmin.css";
-import { FaEdit, FaSave, FaUserMd, FaUserNurse, FaUsers } from "react-icons/fa";
+import { FaEdit } from "react-icons/fa";
 import { SaveButton } from "../components/buttons";
+import axios from "axios";
 
 function SuperAdminDashboard() {
-
-  const [stats, setStats] = useState({
-    doctors: 4,
-    patients: 18,
-    assistants: 3,
-  });
-
+  const [limits, setLimits] = useState({ doctor: 0, assistant: 0 });
+  const [editValues, setEditValues] = useState({ doctor: 0, assistant: 0 });
   const [isEditing, setIsEditing] = useState(false);
 
-  const [editValues, setEditValues] = useState(stats);
+  useEffect(() => {
+    axios.get("http://localhost/Backend/SuperAdmin/stats.php")
+      .then(res => {
+        if (res.data.success) {
+          setLimits(res.data.limits);
+          setEditValues(res.data.limits);
+        }
+      })
+      .catch(() => alert("Failed to fetch limits"));
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setEditValues({ ...editValues, [name]: Number(value) });
   };
 
-  const handleEdit = () => {
-    setIsEditing(true);
-  };
-
   const handleSave = () => {
-    setStats(editValues);
-    setIsEditing(false);
+    axios.post("http://localhost/Backend/SuperAdmin/stats.php", editValues)
+      .then(res => {
+        if (res.data.success) {
+          setLimits(editValues);
+          setIsEditing(false);
+          alert("Limits updated successfully!");
+        } else {
+          alert(res.data.error);
+        }
+      })
+      .catch(() => alert("Server error"));
   };
 
   return (
     <Layout role="superadmin">
       <Navbar title="Super Admin Dashboard" username="Super Admin" />
-
       <div className="dashboard-container">
-        <div className="dashboard-DA">
         <h2 className="page-title">Hospital Overview</h2>
-      </div>
-      
-        <div className="stats-grid">
 
+        <div className="stats-grid">
           <div className="stat-card doctors">
-            <div className="stat-icon">
-              <FaUserMd />
-            </div>
+            <p>Doctors (max)</p>
             {isEditing ? (
               <input
                 type="number"
-                name="doctors"
-                value={editValues.doctors}
+                name="doctor"
+                value={editValues.doctor}
                 onChange={handleChange}
-                className="stat-input"
                 min="1"
               />
             ) : (
-              <h2>{stats.doctors}</h2>
+              <h2>{limits.doctor}</h2>
             )}
-            <p>Doctors</p>
-          </div>
-
-          <div className="stat-card patients">
-            <div className="stat-icon">
-              <FaUsers />
-            </div>
-              <h2>{stats.patients}</h2>
-            <p>Patients</p>
           </div>
 
           <div className="stat-card assistants">
-            <div className="stat-icon">
-              <FaUserNurse />
-            </div>
+            <p>Assistants (max)</p>
             {isEditing ? (
               <input
                 type="number"
-                name="assistants"
-                value={editValues.assistants}
+                name="assistant"
+                value={editValues.assistant}
                 onChange={handleChange}
-                className="stat-input"
                 min="1"
               />
             ) : (
-              <h2>{stats.assistants}</h2>
+              <h2>{limits.assistant}</h2>
             )}
-            <p>Assistants</p>
           </div>
         </div>
 
@@ -93,7 +83,7 @@ function SuperAdminDashboard() {
           {isEditing ? (
             <SaveButton onClick={handleSave} />
           ) : (
-            <button className="btn-edit" onClick={handleEdit}>
+            <button className="btn-edit" onClick={() => setIsEditing(true)}>
               <FaEdit /> Edit Numbers
             </button>
           )}
