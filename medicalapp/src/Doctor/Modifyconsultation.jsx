@@ -1,102 +1,93 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "../main.css";
-import "./managepatients.css";
-import { BackButton, SaveButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
+import { BackButton, SaveButton } from "../components/buttons";
+import axios from "axios";
+import "./managepatients.css";
 
 function ModifyConsultation() {
   const { id } = useParams();
+  const [consultation, setConsultation] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const consultations = [
-    { id: "C001", name: "John Doe", date: "2025-10-31", diagnosis: "Flu", prescription: "Paracetamol", notes: "Patient needs rest" },
-    { id: "C002", name: "Jane Smith", date: "2025-10-29", diagnosis: "Headache", prescription: "Ibuprofen", notes: "Monitor blood pressure" },
-    { id: "C003", name: "Robert Johnson", date: "2025-10-25", diagnosis: "Back Pain", prescription: "Muscle Relaxant", notes: "Follow-up in 1 week" },
-  ];
+  useEffect(() => {
+    const fetchConsultation = async () => {
+      try {
+        const res = await axios.get("http://localhost/Backend/Doctor/Consultation.php");
+        const c = (res.data || []).find((c) => c.id.toString() === id.toString());
+        setConsultation(c);
+      } catch (err) {
+        console.error(err);
+        alert("Failed to load consultation");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchConsultation();
+  }, [id]);
 
-  const consultation = consultations.find((c) => c.id === id);
-
-  if (!consultation) return <p>Consultation not found.</p>;
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!consultation) return;
 
     const form = e.target;
+    const data = {
+      consultation_id: consultation.id,
+      diagnosis: form.diagnosis.value.trim(),
+      prescription: form.prescription.value.trim(),
+      notes: form.notes.value.trim()
+    };
 
-    const diagnosis = form.diagnosis.value.trim();
-    const prescription = form.prescription.value.trim();
-    const notes = form.notes.value.trim();
+    if (!data.diagnosis || !data.prescription) return alert("Please fill in all required fields.");
 
-    if (!diagnosis || !prescription) {
-      alert("Please fill in all required fields.");
-      return;
+    try {
+      const res = await axios.post(
+        "http://localhost/Backend/Doctor/Modifyconsultation.php",
+        data,
+        { headers: { "Content-Type": "application/json" } }
+      );
+
+      if (res.data?.success) {
+        alert(res.data.success);
+        window.location.href = "/Doctor/Consultations";
+      } else if (res.data?.error) {
+        alert(res.data.error);
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Server connection failed.");
     }
-
-    const textRegex = /^[A-Za-z0-9\s.,()-]+$/;
-
-    if (!textRegex.test(diagnosis)) {
-      alert("Diagnosis can only contain letters and numbers");
-      return;
-    }
-
-    if (!textRegex.test(prescription)) {
-      alert("Prescription can only contain letters and numbers");
-      return;
-    }
-
-    alert("Consultation updated successfully!");
   };
+
+  if (loading) return <p>Loading consultation...</p>;
+  if (!consultation) return <p>Consultation not found.</p>;
 
   return (
     <Layout role="doctor">
       <Navbar title="Modify Consultation" username="Dr. Rayan" />
-
       <div className="modify-container">
         <div className="main">
           <h2 id="modifytitle">Modify Consultation — {consultation.id}</h2>
 
           <form id="modifyform" onSubmit={handleSubmit}>
-
             <div id="grp">
               <label>Diagnosis *</label>
-              <input
-                type="text"
-                name="diagnosis"
-                defaultValue={consultation.diagnosis}
-                placeholder="Enter diagnosis"
-              />
+              <input type="text" name="diagnosis" defaultValue={consultation.diagnosis} />
             </div>
-
             <div id="grp">
               <label>Prescription *</label>
-              <input
-                type="text"
-                name="prescription"
-                defaultValue={consultation.prescription}
-                placeholder="Enter prescription"
-              />
+              <textarea name="prescription" defaultValue={consultation.prescription} />
             </div>
-
             <div id="grp">
               <label>Notes</label>
-              <textarea
-                name="notes"
-                rows="3"
-                defaultValue={consultation.notes}
-                placeholder="Enter notes (optional)"
-              ></textarea>
+              <textarea name="notes" defaultValue={consultation.notes} />
             </div>
-
             <div id="btn">
-              <HashLink to="/Doctor/Consultations">
-                <BackButton />
-              </HashLink>
-
+              <HashLink to="/Doctor/Consultations"><BackButton /></HashLink>
               <SaveButton type="submit" />
             </div>
-
           </form>
         </div>
       </div>

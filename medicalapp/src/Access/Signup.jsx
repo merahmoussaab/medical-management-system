@@ -1,82 +1,105 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import { BackButton } from "../components/buttons";
-<<<<<<< HEAD
 import axios from "axios";
-=======
->>>>>>> 055616afbc8cb92e9bfed5439ccffe8bbe68f771
 import "./login.css";
 
 function Signup() {
   const navigate = useNavigate();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
   const validatePhoneNumber = (phone) => /^[0-9]{10,15}$/.test(phone);
-
-<<<<<<< HEAD
   const validateName = (name) => /^[A-Za-z\s'-]+$/.test(name);
 
   const handleSubmit = async (e) => {
-=======
-  const validateName = (name) => /^[A-Za-z\s'-]+$/.test(name); 
-
-  const handleSubmit = (e) => {
->>>>>>> 055616afbc8cb92e9bfed5439ccffe8bbe68f771
     e.preventDefault();
 
-    const form = e.target;
-    const Firstname = form.firstname.value.trim();
-    const Lastname = form.lastname.value.trim();
-    const Email = form.email.value.trim();
-    const PhoneNumber = form.phonenumber.value.trim();
-<<<<<<< HEAD
-    const Address = form.address.value.trim();
-=======
->>>>>>> 055616afbc8cb92e9bfed5439ccffe8bbe68f771
-    const Birthdate = form.birthdate.value.trim();
-    const Password = form.password.value.trim();
+    if (isSubmitting) return; // Prevent double submission
 
-    if (!Firstname || !Lastname || !Email || !PhoneNumber || !Birthdate || !Password) {
+    const form = e.target;
+    const firstName = form.firstname.value.trim();
+    const lastName = form.lastname.value.trim();
+    const email = form.email.value.trim();
+    const contactNumber = form.phonenumber.value.trim();
+    const address = form.address.value.trim();
+    const dob = form.birthdate.value; // Don't trim dates
+    const password = form.password.value.trim();
+
+    // Client-side validation
+    if (!firstName || !lastName || !email || !contactNumber || !dob || !password) {
       alert("Please fill in all required fields.");
       return;
     }
 
-    if (!validateName(Firstname) || !validateName(Lastname)) {
+    if (!validateName(firstName) || !validateName(lastName)) {
       alert("Names can only contain letters, spaces, hyphens, or apostrophes.");
       return;
     }
 
-    if (!validateEmail(Email)) {
+    if (!validateEmail(email)) {
       alert("Please enter a valid email address!");
       return;
     }
 
-    if (!validatePhoneNumber(PhoneNumber)) {
+    if (!validatePhoneNumber(contactNumber)) {
       alert("Please enter a valid phone number (10-15 digits).");
       return;
     }
 
-<<<<<<< HEAD
+    // Validate date is not in the future
+    const selectedDate = new Date(dob);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Reset time to compare dates only
+
+    if (selectedDate > today) {
+      alert("Birthdate cannot be in the future!");
+      return;
+    }
+
+    setIsSubmitting(true);
+
     try {
-      const response = await axios.post("http://localhost/Backend/Home/API/signup.php", {
-        firstname: Firstname,
-        lastname: Lastname,
-        email: Email,
-        phonenumber: PhoneNumber,
-        address: Address,
-        birthdate: Birthdate,
-        password: Password
+      console.log("=== SIGNUP REQUEST ===");
+      console.log("Sending data:", {
+        first_name: firstName,
+        last_name: lastName,
+        email: email,
+        contact_number: contactNumber,
+        address: address || "(empty)",
+        dob: dob,
+        password: "****" // Don't log actual password
       });
 
-      const data = response.data;
+      const response = await axios.post(
+        "http://localhost/Backend/Home/API/signup.php",
+        {
+          first_name: firstName,
+          last_name: lastName,
+          email: email,
+          contact_number: contactNumber,
+          address: address,
+          dob: dob,
+          password: password
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          timeout: 10000 // 10 second timeout
+        }
+      );
 
-      if (data.status) {
+      console.log("=== SIGNUP RESPONSE ===");
+      console.log("Status:", response.status);
+      console.log("Data:", response.data);
 
+      if (response.data.success) {
         alert("Account created successfully!");
 
-        const emailPrefix = Email.toLowerCase().split("@")[0];
+        // Route based on email prefix
+        const emailPrefix = email.toLowerCase().split("@")[0];
         if (emailPrefix.startsWith("superad")) {
           navigate("/super-admin");
         } else if (emailPrefix.startsWith("superdoc")) {
@@ -89,26 +112,34 @@ function Signup() {
           navigate("/Patient/Dashboard");
         }
       } else {
-        alert(data.message || "Registration failed.");
+        alert(response.data.error || "Registration failed.");
       }
     } catch (error) {
-      console.error("Error connecting to API:", error);
-      alert("An error occurred while registering. Please try again.");
-=======
-    alert("Account created successfully!");
+      console.error("=== SIGNUP ERROR ===");
+      console.error("Full error:", error);
 
-    const emailPrefix = Email.toLowerCase().split("@")[0];
-    if (emailPrefix.startsWith("superad")) {
-      navigate("/super-admin");
-    } else if (emailPrefix.startsWith("superdoc")) {
-      navigate("/SuperDoctor/Dashboard");
-    } else if (emailPrefix.startsWith("doc")) {
-      navigate("/Doctor/Dashboard");
-    } else if (emailPrefix.startsWith("assist")) {
-      navigate("/Assistant/Dashboard");
-    } else {
-      navigate("/Patient/Dashboard");
->>>>>>> 055616afbc8cb92e9bfed5439ccffe8bbe68f771
+      if (error.response) {
+        // Server responded with an error status
+        console.error("Response status:", error.response.status);
+        console.error("Response data:", error.response.data);
+        console.error("Response headers:", error.response.headers);
+
+        const errorMessage = error.response.data.error ||
+          error.response.data.message ||
+          "Registration failed. Please try again.";
+        alert(errorMessage);
+      } else if (error.request) {
+        // Request was made but no response received
+        console.error("No response received");
+        console.error("Request:", error.request);
+        alert("No response from server. Please check:\n1. Is Apache/XAMPP running?\n2. Is the backend URL correct?");
+      } else {
+        // Something else happened
+        console.error("Error message:", error.message);
+        alert("An error occurred: " + error.message);
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -120,52 +151,95 @@ function Signup() {
           Join our medical community and access your dashboard instantly.
         </p>
 
-<<<<<<< HEAD
-        <form id="modifyform" method="POST" onSubmit={handleSubmit} >
-=======
-        <form id="modifyform" onSubmit={handleSubmit}>
->>>>>>> 055616afbc8cb92e9bfed5439ccffe8bbe68f771
+        <form id="modifyform" method="POST" onSubmit={handleSubmit}>
           <div id="grp">
             <label>First Name *</label>
-            <input type="text" name="firstname" placeholder="Enter first name" />
+            <input
+              type="text"
+              name="firstname"
+              placeholder="Enter first name"
+              required
+              disabled={isSubmitting}
+            />
           </div>
 
           <div id="grp">
             <label>Last Name *</label>
-            <input type="text" name="lastname" placeholder="Enter last name" />
+            <input
+              type="text"
+              name="lastname"
+              placeholder="Enter last name"
+              required
+              disabled={isSubmitting}
+            />
           </div>
 
           <div id="grp">
             <label>Email *</label>
-            <input type="email" name="email" placeholder="Enter email address" />
+            <input
+              type="email"
+              name="email"
+              placeholder="Enter email address"
+              required
+              disabled={isSubmitting}
+            />
           </div>
 
           <div id="grp">
             <label>Phone Number *</label>
-            <input type="tel" name="phonenumber" placeholder="Enter phone number" />
+            <input
+              type="tel"
+              name="phonenumber"
+              placeholder="Enter phone number (10-15 digits)"
+              required
+              pattern="[0-9]{10,15}"
+              disabled={isSubmitting}
+            />
           </div>
 
           <div id="grp">
             <label>Address</label>
-            <input type="text" name="address" placeholder="Enter address (optional)" />
+            <input
+              type="text"
+              name="address"
+              placeholder="Enter address (optional)"
+              disabled={isSubmitting}
+            />
           </div>
 
           <div id="grp">
             <label>Birthdate *</label>
-            <input type="date" name="birthdate" />
+            <input
+              type="date"
+              name="birthdate"
+              required
+              max={new Date().toISOString().split('T')[0]}
+              disabled={isSubmitting}
+            />
           </div>
 
           <div id="grp">
             <label>Password *</label>
-            <input type="password" name="password" placeholder="Create password" />
+            <input
+              type="password"
+              name="password"
+              placeholder="Create password (min 6 characters)"
+              required
+              minLength="6"
+              disabled={isSubmitting}
+            />
           </div>
 
           <div id="btn">
             <HashLink to="/">
               <BackButton />
             </HashLink>
-            <button type="submit" className="save-btn">
-              Sign up
+            <button
+              type="submit"
+              className="save-btn"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Signing up..." : "Sign up"}
             </button>
           </div>
         </form>
