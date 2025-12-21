@@ -59,6 +59,14 @@ CREATE TABLE cabinet_day (
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- ================== PASSWORD RESET ==================
+CREATE TABLE password_resets (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(255) NOT NULL,
+  code VARCHAR(6) NOT NULL,
+  expires_at DATETIME NOT NULL
+);
+
 -- ================== ROLE TABLES (INHERITANCE) ==================
 
 -- Super Admin
