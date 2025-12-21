@@ -1,19 +1,20 @@
-import React from "react";
+import React, { useState } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../main.css";
 import "../SuperAdmin/superadmin.css";
 import { SaveButton, BackButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
-
+import axios from "axios";
 
 function AddDoctor() {
+  const [loading, setLoading] = useState(false);
 
   const validateName = (name) => /^[A-Za-z\s'-]+$/.test(name);
   const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const validatePhoneNumber = (phone) => /^[0-9]{10,15}$/.test(phone);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const form = e.target;
@@ -24,43 +25,42 @@ function AddDoctor() {
     const experience = form.experience.value.trim();
     const password = form.password.value.trim();
 
-    // Required fields check
+    // Frontend validation
     if (!name || !email || !phone || !specialization || !experience || !password) {
-      alert("Please fill in all required fields.");
-      return;
+      return alert("Please fill in all required fields.");
     }
+    if (!validateName(name)) return alert("Invalid name.");
+    if (!validateEmail(email)) return alert("Invalid email.");
+    if (!validatePhoneNumber(phone)) return alert("Invalid phone number.");
+    if (isNaN(experience) || Number(experience) < 0) return alert("Invalid experience.");
 
-    // Name validation
-    if (!validateName(name)) {
-      alert("Name can only contain letters, spaces, hyphens, or apostrophes.");
-      return;
+    setLoading(true);
+
+    try {
+      const response = await axios.post(
+        "http://localhost/Backend/SuperDoctor/AddDoctor.php",
+        { name, email, phone, specialization, experience, password }
+      );
+
+      const data = response.data;
+
+      if (data.success) {
+        alert("Doctor added successfully!");
+        form.reset();
+      } else {
+        alert(data.message);
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Network or server error.");
+    } finally {
+      setLoading(false);
     }
-
-    // Email validation
-    if (!validateEmail(email)) {
-      alert("Please enter a valid email address.");
-      return;
-    }
-
-    // Phone validation
-    if (!validatePhoneNumber(phone)) {
-      alert("Please enter a valid phone number (10-15 digits).");
-      return;
-    }
-
-    // Experience validation
-    if (isNaN(experience) || Number(experience) < 0) {
-      alert("Please enter a valid number of years of experience.");
-      return;
-    }
-
-    alert("Doctor added successfully!");
   };
 
   return (
     <Layout role="superdoctor">
       <Navbar title="Add Doctor" username="Dr. Mohamed" />
-
       <div className="dashboard-container">
         <div className="edit-profile-card">
           <h2 className="edit-title">Add Doctor</h2>
@@ -100,7 +100,7 @@ function AddDoctor() {
               <HashLink to="/SuperDoctor/ManageDoctors">
                 <BackButton />
               </HashLink>
-              <SaveButton type="submit" />
+              <SaveButton type="submit" disabled={loading} />
             </div>
           </form>
         </div>
