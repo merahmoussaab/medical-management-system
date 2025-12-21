@@ -5,7 +5,8 @@ import Navbar from "../components/navbar";
 import "../main.css";
 import "./superadmin.css";
 import { BackButton, SaveButton } from "../components/buttons";
-import { HashLink, useParams } from "react-router-hash-link";
+import { HashLink} from "react-router-hash-link";
+import { useParams } from "react-router-dom";
 
 function EditAssistant() {
   const { id } = useParams(); // get assistant ID from URL

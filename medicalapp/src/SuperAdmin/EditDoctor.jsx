@@ -4,7 +4,8 @@ import Navbar from "../components/navbar";
 import "../main.css";
 import "./superadmin.css";
 import { BackButton, SaveButton } from "../components/buttons";
-import { HashLink, useLocation, useNavigate } from "react-router-dom";
+import {useLocation, useNavigate } from "react-router-dom";
+import { HashLink } from "react-router-hash-link";
 import axios from "axios";
 
 function EditDoctor() {

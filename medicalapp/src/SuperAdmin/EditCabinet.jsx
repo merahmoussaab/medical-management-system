@@ -4,7 +4,8 @@ import Navbar from "../components/navbar";
 import "../main.css";
 import "./superadmin.css";
 import { SaveButton, BackButton, UnlinkButton } from "../components/buttons";
-import { HashLink, useNavigate, useParams } from "react-router-dom";
+import {useNavigate, useParams } from "react-router-dom";
+import { HashLink } from "react-router-hash-link";
 import MapPicker from "../components/mappicker";
 import axios from "axios";
 
