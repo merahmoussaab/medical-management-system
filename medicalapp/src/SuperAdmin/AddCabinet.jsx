@@ -20,10 +20,15 @@ function AddCabinet() {
   const navigate = useNavigate();
 
   /* ================= FETCH DOCTORS ================= */
+  const [limit, setLimit] = useState(10);
+
   useEffect(() => {
     axios
-      .get("http://localhost/Backend/SuperAdmin/add_cabinet.php", { withCredentials: true })
-      .then(res => setDoctors(res.data.doctors))
+      .get("http://localhost/medicalapp/Backend/SuperAdmin/add_cabinet.php", { withCredentials: true })
+      .then(res => {
+        setDoctors(res.data.doctors);
+        setLimit(res.data.limit || 10);
+      })
       .catch(() => alert("Failed to fetch doctors"));
   }, []);
 
@@ -34,6 +39,12 @@ function AddCabinet() {
 
   const addDoctor = () => {
     if (!selectedDoctorId) return;
+
+    if (cabinet.doctors.length >= limit) {
+      alert(`Maximum ${limit} doctors allowed per cabinet.`);
+      return;
+    }
+
     if (cabinet.doctors.some(d => d.id === Number(selectedDoctorId))) {
       alert("Doctor already assigned.");
       return;
@@ -63,7 +74,7 @@ function AddCabinet() {
     }
     try {
       const res = await axios.post(
-        "http://localhost/Backend/SuperAdmin/add_cabinet.php",
+        "http://localhost/medicalapp/Backend/SuperAdmin/add_cabinet.php",
         { name: cabinet.name, location: cabinet.location, coordinates, doctors: cabinet.doctors },
         { withCredentials: true }
       );

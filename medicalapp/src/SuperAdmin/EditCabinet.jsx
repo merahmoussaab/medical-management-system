@@ -4,7 +4,7 @@ import Navbar from "../components/navbar";
 import "../main.css";
 import "./superadmin.css";
 import { SaveButton, BackButton, UnlinkButton } from "../components/buttons";
-import {useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import MapPicker from "../components/mappicker";
 import axios from "axios";
@@ -28,7 +28,7 @@ function EditCabinet() {
 
   // FETCH CABINET AND DOCTORS
   useEffect(() => {
-    axios.get(`http://localhost/Backend/SuperAdmin/edit_cabinet.php?id=${id}`, { withCredentials: true })
+    axios.get(`http://localhost/medicalapp/Backend/SuperAdmin/edit_cabinet.php?id=${id}`, { withCredentials: true })
       .then(res => {
         setCabinet(res.data.cabinet);
         setAllDoctors(res.data.allDoctors);
@@ -118,7 +118,7 @@ function EditCabinet() {
     }
 
     try {
-      const res = await axios.post(`http://localhost/Backend/SuperAdmin/edit_cabinet.php?id=${id}`, cabinet, { withCredentials: true });
+      const res = await axios.post(`http://localhost/medicalapp/Backend/SuperAdmin/edit_cabinet.php?id=${id}`, cabinet, { withCredentials: true });
       if (res.data.success) {
         alert("Cabinet updated successfully!");
         navigate("/super-admin/cabinets");

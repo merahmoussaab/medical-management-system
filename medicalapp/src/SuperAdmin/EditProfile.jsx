@@ -26,7 +26,7 @@ function EditProfile() {
     async function fetchAdmin() {
       try {
         const res = await axios.get(
-          "http://localhost/Backend/SuperAdmin/get_profile.php",
+          "http://localhost/medicalapp/Backend/SuperAdmin/get_profile.php",
           { withCredentials: true }
         );
         if (res.data.success) {
@@ -74,7 +74,7 @@ function EditProfile() {
 
     try {
       const res = await axios.post(
-        "http://localhost/Backend/SuperAdmin/update_profile.php",
+        "http://localhost/medicalapp/Backend/SuperAdmin/update_profile.php",
         form,
         { withCredentials: true }
       );

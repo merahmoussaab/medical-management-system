@@ -17,7 +17,7 @@ function ManageAssistants() {
   useEffect(() => {
     async function fetchAssistants() {
       try {
-        const res = await axios.get("http://localhost/Backend/SuperAdmin/get_assistants.php", { withCredentials: true });
+        const res = await axios.get("http://localhost/medicalapp/Backend/SuperAdmin/get_assistants.php", { withCredentials: true });
         if (res.data.success) {
           setAssistants(res.data.assistants);
           setFiltered(res.data.assistants);
@@ -35,7 +35,7 @@ function ManageAssistants() {
   const handleDelete = async (id) => {
     if (window.confirm(`Are you sure you want to delete this assistant?`)) {
       try {
-        const res = await axios.post("http://localhost/Backend/SuperAdmin/delete_assistant.php", { id }, { withCredentials: true });
+        const res = await axios.post("http://localhost/medicalapp/Backend/SuperAdmin/delete_assistant.php", { id }, { withCredentials: true });
         if (res.data.success) {
           setAssistants((prev) => prev.filter(a => a.id !== id));
           setFiltered((prev) => prev.filter(a => a.id !== id));
