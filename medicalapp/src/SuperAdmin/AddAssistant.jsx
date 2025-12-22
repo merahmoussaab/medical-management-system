@@ -9,18 +9,47 @@ import { HashLink } from "react-router-hash-link";
 
 function AddAssistant() {
   const [cabinets, setCabinets] = useState([]);
+  const [allDoctors, setAllDoctors] = useState([]);
+  const [filteredDoctors, setFilteredDoctors] = useState([]);
+
   const [assistant, setAssistant] = useState({
     name: "",
     email: "",
     phone: "",
     password: "",
-    cabinet_id: ""
+    cabinet_id: "",
+    doctor_ids: []
   });
+
+  const [limit, setLimit] = useState(10);
 
   // INPUT HANDLER
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    // Check limit if selecting cabinet
+    if (name === 'cabinet_id') {
+      const selectedCab = cabinets.find(c => c.cabinet_id === Number(value));
+      if (selectedCab) {
+        if (selectedCab.assistant_count >= limit) {
+          alert(`This cabinet is full (Max ${limit} assistants).`);
+          return;
+        }
+      }
+    }
+
     setAssistant({ ...assistant, [name]: value });
+  };
+
+  const handleDoctorSelect = (e) => {
+    const options = e.target.options;
+    const selected = [];
+    for (let i = 0; i < options.length; i++) {
+      if (options[i].selected) {
+        selected.push(Number(options[i].value));
+      }
+    }
+    setAssistant({ ...assistant, doctor_ids: selected });
   };
 
   // VALIDATIONS
@@ -28,14 +57,27 @@ function AddAssistant() {
   const validateName = (name) => /^[A-Za-z\s]+$/.test(name);
   const validatePhone = (phone) => /^[0-9+\-\s]{7,15}$/.test(phone);
 
-  // FETCH CABINETS
+  // FETCH DATA
   useEffect(() => {
-    axios.get("http://localhost/Backend/SuperAdmin/add_assistant.php", { withCredentials: true })
+    axios.get("http://localhost/medicalapp/Backend/SuperAdmin/add_assistant.php", { withCredentials: true })
       .then(res => {
-        setCabinets(res.data.cabinets);
+        setCabinets(res.data.cabinets || []);
+        setAllDoctors(res.data.doctors || []);
+        setLimit(res.data.limit || 10);
       })
-      .catch(() => alert("Failed to load cabinets"));
+      .catch(() => alert("Failed to load matching data"));
   }, []);
+
+  // Filter doctors when cabinet changes
+  useEffect(() => {
+    if (assistant.cabinet_id) {
+      const docs = allDoctors.filter(d => d.cabinet_id === Number(assistant.cabinet_id) || d.cabinet_id === assistant.cabinet_id);
+      setFilteredDoctors(docs);
+      setAssistant(prev => ({ ...prev, doctor_ids: [] })); // Reset selection
+    } else {
+      setFilteredDoctors([]);
+    }
+  }, [assistant.cabinet_id, allDoctors]);
 
   // SUBMIT
   const handleSubmit = async (e) => {
@@ -52,14 +94,14 @@ function AddAssistant() {
 
     try {
       const res = await axios.post(
-        "http://localhost/Backend/SuperAdmin/add_assistant.php",
+        "http://localhost/medicalapp/Backend/SuperAdmin/add_assistant.php",
         assistant,
         { withCredentials: true }
       );
 
       if (res.data.success) {
         alert("Assistant added successfully");
-        setAssistant({ name: "", email: "", phone: "", password: "", cabinet_id: "" });
+        setAssistant({ name: "", email: "", phone: "", password: "", cabinet_id: "", doctor_ids: [] });
       } else {
         alert(res.data.error);
       }
@@ -106,6 +148,17 @@ function AddAssistant() {
                 ))}
               </select>
             </div>
+
+            {filteredDoctors.length > 0 && (
+              <div className="form-group">
+                <label>Assign to Doctors (Hold Ctrl to select multiple)</label>
+                <select multiple name="doctor_ids" value={assistant.doctor_ids} onChange={handleDoctorSelect} style={{ height: '100px' }}>
+                  {filteredDoctors.map(d => (
+                    <option key={d.id} value={d.id}>{d.fullname}</option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="form-button">
               <HashLink to="/super-admin/manage-assistants"><BackButton /></HashLink>

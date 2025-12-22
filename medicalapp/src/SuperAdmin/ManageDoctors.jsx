@@ -14,7 +14,7 @@ function ManageDoctors() {
 
   // Fetch doctors from backend
   useEffect(() => {
-    axios.get("http://localhost/medicalapp/backend/superadmin/get_doctors.php", { withCredentials: true })
+    axios.get("http://localhost/medicalapp/Backend/SuperAdmin/get_doctors.php", { withCredentials: true })
       .then(res => {
         setDoctors(res.data.doctors);
         setFiltered(res.data.doctors);
@@ -24,7 +24,7 @@ function ManageDoctors() {
 
   const handleDelete = (id, name) => {
     if (window.confirm(`Are you sure you want to delete ${name}?`)) {
-      axios.post("http://localhost/medicalapp/backend/superadmin/delete_doctor.php", { id }, { withCredentials: true })
+      axios.post("http://localhost/medicalapp/Backend/SuperAdmin/delete_doctor.php", { id }, { withCredentials: true })
         .then(() => {
           const updated = doctors.filter(d => d.id !== id);
           setDoctors(updated);

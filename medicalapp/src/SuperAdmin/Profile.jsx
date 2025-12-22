@@ -20,7 +20,7 @@ function Profile() {
 
   useEffect(() => {
     // Fetch admin info from backend
-    axios.get("http://localhost/Backend/SuperAdmin/get_admin.php", { withCredentials: true })
+    axios.get("http://localhost/medicalapp/Backend/SuperAdmin/get_profile.php", { withCredentials: true })
       .then((res) => {
         if (res.data.success) {
           setAdmin(res.data.admin);
