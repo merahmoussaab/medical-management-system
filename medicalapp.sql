@@ -149,6 +149,18 @@ CREATE TABLE appointment (
     ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
+-- ================== DOCTOR AVAILABILITY ==================
+CREATE TABLE doctor_availability (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    doctor_id INT NOT NULL,
+    week VARCHAR(20) NOT NULL,
+    day VARCHAR(10) NOT NULL,
+    works TINYINT(1) DEFAULT 1,
+    from_time VARCHAR(10),
+    to_time VARCHAR(10),
+    UNIQUE KEY doctor_week_day (doctor_id, week, day)
+) ENGINE=InnoDB;
+
 -- ================== CONSULTATION ==================
 CREATE TABLE consultation (
   consultation_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -173,6 +185,8 @@ CREATE TABLE medical_record (
   FOREIGN KEY (patient_id) REFERENCES patient(id)
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+
 
 -- ================== RATING ==================
 CREATE TABLE rating (
@@ -201,25 +215,14 @@ ADD CONSTRAINT fk_cabinet_super_doctor
 FOREIGN KEY (super_doctor_id) REFERENCES super_doctor(id)
 ON DELETE SET NULL;
 
--- ================== DOCTOR AVAILABILITY ==================
-CREATE TABLE doctor_availability (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    doctor_id INT NOT NULL,
-    week VARCHAR(20) NOT NULL,
-    day VARCHAR(10) NOT NULL,
-    works TINYINT(1) DEFAULT 1,
-    from_time VARCHAR(10),
-    to_time VARCHAR(10),
-    UNIQUE KEY doctor_week_day (doctor_id, week, day),
-    FOREIGN KEY (doctor_id) REFERENCES doctor(id)
-) ENGINE=InnoDB;
+
 
 -- ================== LIMITS ==================
 CREATE TABLE limits (
     id INT PRIMARY KEY DEFAULT 1,
     max_doctors INT NOT NULL DEFAULT 10,
     max_assistants INT NOT NULL DEFAULT 10
-) ENGINE=InnoDB;
+);
 INSERT INTO limits (id, max_doctors, max_assistants) VALUES (1, 10, 10);
 
 COMMIT;
