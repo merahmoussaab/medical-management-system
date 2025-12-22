@@ -122,7 +122,7 @@ function App() {
         <Route path="/Doctor/Addappointment" element={<Addappointment />} />
         <Route path="/Doctor/Consultations/:id" element={<Consultation />} />
 
-        <Route path="/Doctor/Addconsultation" element={<AddConsultation />} />
+        <Route path="/Doctor/Addconsultation/:id" element={<AddConsultation />} />
         <Route path="/Doctor/profile" element={<ProfileD />} />
         <Route path="/Doctor/edit-profile" element={<Editprofile />} />
         <Route path="/Doctor/Appointmentcalendar" element={<AppointmentcalendarD />} />

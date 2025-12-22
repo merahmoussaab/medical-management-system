@@ -10,41 +10,22 @@ import "./managepatients.css";
 
 function Consultation() {
   const navigate = useNavigate();
-  const { id } = useParams(); // patient ID from URL
+  const { id } = useParams();
   const [consultations, setConsultations] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
+  
   useEffect(() => {
-    const fetchConsultations = async () => {
-      try {
-        let url = "http://localhost/Backend/Doctor/Consultation.php";
-        if (id) {
-          url += `?patient_id=${id}`;
-        }
+    if (!id) return;
 
-        const res = await axios.get(url);
-
-        if (!res.data || (Array.isArray(res.data) && res.data.length === 0)) {
-          setConsultations([]);
-        } else if (res.data.error) {
-          setError(res.data.error);
-        } else {
-          setConsultations(res.data);
-        }
-      } catch (err) {
-        console.error(err);
-        setError("Failed to load consultations from server.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchConsultations();
+    axios
+      .get(`http://localhost/Backend/Doctor/Consultation.php?patient_id=${id}`)
+      .then((res) => setConsultations(Array.isArray(res.data) ? res.data : []))
+      .catch(() => setConsultations([]))
+      .finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) return <p style={{ padding: "20px" }}>Loading consultations...</p>;
-  if (error) return <p style={{ padding: "20px", color: "red" }}>{error}</p>;
+  if (loading) return <p style={{ padding: 20 }}>Loading consultations...</p>;
 
   return (
     <Layout role="doctor">
@@ -55,15 +36,11 @@ function Consultation() {
           <h2 id="title">Consultations</h2>
         </div>
 
-        <div className="search">
-          <input type="text" placeholder="Search consultations..." className="search-input" />
-        </div>
-
         <table className="patienttable">
           <thead>
             <tr>
-              <th>Consultation ID</th>
-              <th>Patient Name</th>
+              <th>ID</th>
+              <th>Patient</th>
               <th>Date</th>
               <th>Diagnosis</th>
               <th>Prescription</th>
@@ -78,27 +55,19 @@ function Consultation() {
                 <td colSpan="7">No consultations found</td>
               </tr>
             ) : (
-              consultations.map((con) => (
-                <tr key={con.id} id="row">
-                  <td>{con.id}</td>
-                  <td>{con.name}</td>
-                  <td>{con.date}</td>
-                  <td>{con.diagnosis}</td>
-                  <td>{con.prescription}</td>
-                  <td>{con.notes}</td>
+              consultations.map((c) => (
+                <tr key={c.id}>
+                  <td>{c.id}</td>
+                  <td>{c.patient_name}</td>
+                  <td>{c.date}</td>
+                  <td>{c.diagnosis}</td>
+                  <td>{c.prescription}</td>
+                  <td>{c.notes}</td>
                   <td id="actions">
-                    <button
-                      className="btn-icon"
-                      title="View Consultation"
-                      onClick={() => navigate(`/Doctor/Viewconsultation/${con.id}`)}
-                    >
+                    <button onClick={() => navigate(`/Doctor/Viewconsultation/${c.id}`)}>
                       <FaEye />
                     </button>
-                    <button
-                      className="edit-btn"
-                      title="Modify Consultation"
-                      onClick={() => navigate(`/Doctor/Modifyconsultation/${con.id}`)}
-                    >
+                    <button onClick={() => navigate(`/Doctor/Modifyconsultation/${c.id}`)}>
                       <FaEdit />
                     </button>
                   </td>
@@ -108,13 +77,14 @@ function Consultation() {
           </tbody>
         </table>
 
-        <div className="dashtop" style={{ marginTop: "25px" }}>
+
+        <div className="dashtop" style={{ marginTop: 20 }}>
           <HashLink to="/Doctor/Managepatients">
             <BackButton />
           </HashLink>
 
-          {/* Add Consultation button */}
-          <HashLink to={id ? `/Doctor/Addconsultation/${id}` : "/Doctor/Addconsultation"}>
+         
+          <HashLink to={`/Doctor/Addconsultation/${id}`}>
             <button id="add">➕ Add Consultation</button>
           </HashLink>
         </div>
