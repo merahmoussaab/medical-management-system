@@ -14,7 +14,7 @@ function Cabinets() {
   // FETCH cabinets from backend
   useEffect(() => {
     axios
-      .get("http://localhost/Backend/SuperAdmin/get_cabinets.php", {
+      .get("http://localhost/medicalapp/Backend/SuperAdmin/get_cabinets.php", {
         withCredentials: true,
       })
       .then((res) => setCabinets(res.data.cabinets || []))
@@ -30,7 +30,7 @@ function Cabinets() {
 
     try {
       const res = await axios.post(
-        "http://localhost/Backend/SuperAdmin/delete_cabinet.php",
+        "http://localhost/medicalapp/Backend/SuperAdmin/delete_cabinet.php",
         { id },
         { withCredentials: true }
       );

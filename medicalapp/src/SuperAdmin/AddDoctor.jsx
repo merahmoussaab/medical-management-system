@@ -22,7 +22,7 @@ function AddDoctor() {
 
   // fetch cabinets
   useEffect(() => {
-    axios.get("http://localhost/Backend/SuperAdmin/add_doctor.php", { withCredentials: true })
+    axios.get("http://localhost/medicalapp/Backend/SuperAdmin/add_doctor.php", { withCredentials: true })
       .then(res => setCabinets(res.data.cabinets))
       .catch(() => alert("Failed to load cabinets"));
   }, []);
@@ -69,7 +69,7 @@ function AddDoctor() {
 
     try {
       const res = await axios.post(
-        "http://localhost/Backend/SuperAdmin/add_doctor.php",
+        "http://localhost/medicalapp/Backend/SuperAdmin/add_doctor.php",
         doctor,
         { withCredentials: true }
       );

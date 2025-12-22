@@ -12,7 +12,7 @@ function SuperAdminDashboard() {
   const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
-    axios.get("http://localhost/Backend/SuperAdmin/stats.php")
+    axios.get("http://localhost/medicalapp/Backend/SuperAdmin/stats.php")
       .then(res => {
         if (res.data.success) {
           setLimits(res.data.limits);
@@ -28,7 +28,7 @@ function SuperAdminDashboard() {
   };
 
   const handleSave = () => {
-    axios.post("http://localhost/Backend/SuperAdmin/stats.php", editValues)
+    axios.post("http://localhost/medicalapp/Backend/SuperAdmin/stats.php", editValues)
       .then(res => {
         if (res.data.success) {
           setLimits(editValues);

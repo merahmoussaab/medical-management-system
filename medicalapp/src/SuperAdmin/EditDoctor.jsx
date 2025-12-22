@@ -4,7 +4,7 @@ import Navbar from "../components/navbar";
 import "../main.css";
 import "./superadmin.css";
 import { BackButton, SaveButton } from "../components/buttons";
-import {useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import axios from "axios";
 
@@ -26,7 +26,7 @@ function EditDoctor() {
 
   useEffect(() => {
     // fetch doctor data from backend
-    axios.get(`http://localhost/Backend/SuperAdmin/edit_doctor.php?id=${doctorId}`, { withCredentials: true })
+    axios.get(`http://localhost/medicalapp/Backend/SuperAdmin/edit_doctor.php?id=${doctorId}`, { withCredentials: true })
       .then(res => {
         const data = res.data;
         if (data.startDate) {
@@ -72,7 +72,7 @@ function EditDoctor() {
     if (!doctor.startDate) { alert("Please select start date"); return; }
 
     try {
-      const res = await axios.post(`http://localhost/Backend/SuperAdmin/edit_doctor.php?id=${doctorId}`, doctor, { withCredentials: true });
+      const res = await axios.post(`http://localhost/medicalapp/Backend/SuperAdmin/edit_doctor.php?id=${doctorId}`, doctor, { withCredentials: true });
       if (res.data.success) {
         alert("Doctor updated successfully!");
         navigate("/super-admin/manage-doctors");

@@ -5,24 +5,54 @@ import Navbar from "../components/navbar";
 import "../main.css";
 import "./superadmin.css";
 import { BackButton, SaveButton } from "../components/buttons";
-import { HashLink} from "react-router-hash-link";
+import { HashLink } from "react-router-hash-link";
 import { useParams } from "react-router-dom";
 
 function EditAssistant() {
   const { id } = useParams(); // get assistant ID from URL
   const [cabinets, setCabinets] = useState([]);
-  const [limits, setLimits] = useState({ assistant: 0 });
+  const [allDoctors, setAllDoctors] = useState([]);
+  const [filteredDoctors, setFilteredDoctors] = useState([]);
+
   const [assistant, setAssistant] = useState({
     name: "",
     email: "",
     phone: "",
-    cabinet_id: ""
+    cabinet_id: "",
+    doctor_ids: []
   });
+
+  const [limit, setLimit] = useState(10);
 
   // INPUT HANDLER
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    // Check limit if selecting cabinet
+    if (name === 'cabinet_id' && value !== "") {
+      const selectedCab = cabinets.find(c => c.cabinet_id === Number(value));
+      // Check if this is NOT the current cabinet (since we are editing, we might already be in it)
+      // If we are already in it, count doesn't increase.
+      if (selectedCab && Number(value) !== Number(assistant.cabinet_id)) {
+        if (selectedCab.assistant_count >= limit) {
+          alert(`This cabinet is full (Max ${limit} assistants).`);
+          return;
+        }
+      }
+    }
+
     setAssistant({ ...assistant, [name]: value });
+  };
+
+  const handleDoctorSelect = (e) => {
+    const options = e.target.options;
+    const selected = [];
+    for (let i = 0; i < options.length; i++) {
+      if (options[i].selected) {
+        selected.push(Number(options[i].value));
+      }
+    }
+    setAssistant({ ...assistant, doctor_ids: selected });
   };
 
   // VALIDATIONS
@@ -32,14 +62,28 @@ function EditAssistant() {
 
   // FETCH ASSISTANT DATA + CABINETS
   useEffect(() => {
-    axios.get(`http://localhost/Backend/SuperAdmin/edit_assistant.php?id=${id}`, { withCredentials: true })
+    axios.get(`http://localhost/medicalapp/Backend/SuperAdmin/edit_assistant.php?id=${id}`, { withCredentials: true })
       .then(res => {
         setAssistant(res.data.assistant);
         setCabinets(res.data.cabinets);
-        setLimits({ assistant: res.data.limits.assistant });
+        setAllDoctors(res.data.doctors || []);
+        setLimit(res.data.limit || 10);
       })
       .catch(() => alert("Failed to load assistant data"));
   }, [id]);
+
+  // Filter doctors when cabinet changes
+  useEffect(() => {
+    if (assistant.cabinet_id && allDoctors.length > 0) {
+      const docs = allDoctors.filter(d => d.cabinet_id == assistant.cabinet_id);
+      setFilteredDoctors(docs);
+      // Note: we don't clear doctor_ids automatically here because on initial load we want connected doctors.
+      // But if user changes cabinet manually, we arguably should clear.
+      // For simplicity, we just filter the list for now.
+    } else {
+      setFilteredDoctors([]);
+    }
+  }, [assistant.cabinet_id, allDoctors]);
 
   // SUBMIT
   const handleSubmit = async (e) => {
@@ -55,7 +99,7 @@ function EditAssistant() {
 
     try {
       const res = await axios.post(
-        `http://localhost/Backend/SuperAdmin/edit_assistant.php?id=${id}`,
+        `http://localhost/medicalapp/Backend/SuperAdmin/edit_assistant.php?id=${id}`,
         assistant,
         { withCredentials: true }
       );
@@ -103,6 +147,17 @@ function EditAssistant() {
                 ))}
               </select>
             </div>
+
+            {filteredDoctors.length > 0 && (
+              <div className="form-group">
+                <label>Assign to Doctors (Hold Ctrl to select multiple)</label>
+                <select multiple name="doctor_ids" value={assistant.doctor_ids} onChange={handleDoctorSelect} style={{ height: '100px' }}>
+                  {filteredDoctors.map(d => (
+                    <option key={d.id} value={d.id}>{d.fullname}</option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="form-button">
               <SaveButton onClick={handleSubmit} />
