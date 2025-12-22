@@ -107,7 +107,7 @@ function Cabinets() {
                     <button
                       className="edit-btn"
                       onClick={() =>
-                        navigate("/super-admin/edit-cabinet", {
+                        navigate(`/super-admin/edit-cabinet/${cabinet.id}`, {
                           state: { cabinet },
                         })
                       }

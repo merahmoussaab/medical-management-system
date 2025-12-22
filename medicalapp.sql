@@ -1,4 +1,3 @@
-
 -- phpMyAdmin SQL Dump
 -- version 5.2.1
 -- https://www.phpmyadmin.net/
@@ -34,7 +33,7 @@ CREATE TABLE cabinet (
   cabinet_location VARCHAR(200) NOT NULL,
   cabinet_latitude DOUBLE NOT NULL,
   cabinet_longitude DOUBLE NOT NULL,
-  super_doctor_id INT UNIQUE
+  super_doctor_id INT DEFAULT NULL
 ) ENGINE=InnoDB;
 
 -- ================== DAYS ==================
@@ -80,8 +79,12 @@ CREATE TABLE super_admin (
 -- Super Doctor
 CREATE TABLE super_doctor (
     id INT PRIMARY KEY,
+    fullname VARCHAR(100) NOT NULL,
+    pn VARCHAR(20) NOT NULL,
     specialty VARCHAR(255),
-    FOREIGN KEY (id) REFERENCES users(id) ON DELETE CASCADE
+    cabinet_id INT,
+    FOREIGN KEY (id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (cabinet_id) REFERENCES cabinet(cabinet_id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- Doctor
@@ -89,10 +92,11 @@ CREATE TABLE doctor (
     id INT PRIMARY KEY,
     fullname VARCHAR(100) NOT NULL,
     pn VARCHAR(20) NOT NULL,
+    specialty VARCHAR(255),
     experience TINYINT NOT NULL,
-    cabinet_id INT NOT NULL,
+    cabinet_id INT,
     FOREIGN KEY (id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (cabinet_id) REFERENCES cabinet(cabinet_id) ON DELETE RESTRICT
+    FOREIGN KEY (cabinet_id) REFERENCES cabinet(cabinet_id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- Assistant
@@ -100,9 +104,9 @@ CREATE TABLE assistant (
     id INT PRIMARY KEY,
     fullname VARCHAR(100) NOT NULL,
     pn VARCHAR(20) NOT NULL,
-    cabinet_id INT NOT NULL,
+    cabinet_id INT,
     FOREIGN KEY (id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (cabinet_id) REFERENCES cabinet(cabinet_id) ON DELETE RESTRICT
+    FOREIGN KEY (cabinet_id) REFERENCES cabinet(cabinet_id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- Patient
@@ -145,6 +149,18 @@ CREATE TABLE appointment (
     ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
+-- ================== DOCTOR AVAILABILITY ==================
+CREATE TABLE doctor_availability (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    doctor_id INT NOT NULL,
+    week VARCHAR(20) NOT NULL,
+    day VARCHAR(10) NOT NULL,
+    works TINYINT(1) DEFAULT 1,
+    from_time VARCHAR(10),
+    to_time VARCHAR(10),
+    UNIQUE KEY doctor_week_day (doctor_id, week, day)
+) ENGINE=InnoDB;
+
 -- ================== CONSULTATION ==================
 CREATE TABLE consultation (
   consultation_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -170,31 +186,7 @@ CREATE TABLE medical_record (
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ================== DOCTOR AVAILABILITY ==================
-CREATE TABLE doctor_availability (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    doctor_id INT NOT NULL,
-    week VARCHAR(20) NOT NULL,
-    day VARCHAR(10) NOT NULL,
-    works TINYINT(1) DEFAULT 1,
-    from_time VARCHAR(10),
-    to_time VARCHAR(10),
-    UNIQUE KEY doctor_week_day (doctor_id, week, day)
-);
 
--- ================== STATS LIMITS ==================
-
-CREATE TABLE IF NOT EXISTS stats_limits (
-    role ENUM('doctor','assistant','patient') PRIMARY KEY,
-    max_count INT NOT NULL
-);
-
--- Insert initial values if not exists
-INSERT INTO stats_limits (role, max_count) VALUES
-('doctor', 4),
-('assistant', 3),
-('patient', 100)
-ON DUPLICATE KEY UPDATE max_count = VALUES(max_count);
 
 -- ================== RATING ==================
 CREATE TABLE rating (
@@ -218,11 +210,20 @@ CREATE TABLE rating (
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ================== SUPER DOCTOR ↔ CABINET ==================
 ALTER TABLE cabinet
 ADD CONSTRAINT fk_cabinet_super_doctor
 FOREIGN KEY (super_doctor_id) REFERENCES super_doctor(id)
-ON DELETE RESTRICT;
+ON DELETE SET NULL;
+
+
+
+-- ================== LIMITS ==================
+CREATE TABLE limits (
+    id INT PRIMARY KEY DEFAULT 1,
+    max_doctors INT NOT NULL DEFAULT 10,
+    max_assistants INT NOT NULL DEFAULT 10
+);
+INSERT INTO limits (id, max_doctors, max_assistants) VALUES (1, 10, 10);
 
 COMMIT;
 

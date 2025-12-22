@@ -112,7 +112,7 @@ function ManageAssistants() {
                   <td className="actions">
                     <button
                       className="edit-btn"
-                      onClick={() => navigate("/super-admin/edit-assistant", { state: { assistant } })}
+                      onClick={() => navigate(`/super-admin/edit-assistant/${assistant.id}`, { state: { assistant } })}
                     >
                       <FaEdit />
                     </button>

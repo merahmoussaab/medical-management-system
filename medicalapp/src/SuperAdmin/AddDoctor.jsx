@@ -13,7 +13,7 @@ function AddDoctor() {
     name: "",
     email: "",
     phone: "",
-    specialization: "",
+    specialty: "",
     startDate: "",
     experience: { years: 0, months: 0 },
     password: "",
@@ -56,9 +56,9 @@ function AddDoctor() {
   // submit
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const { name, email, phone, specialization, startDate, password, cabinet_id } = doctor;
+    const { name, email, phone, specialty, startDate, password, cabinet_id } = doctor;
 
-    if (!name || !email || !phone || !specialization || !startDate || !password || !cabinet_id) {
+    if (!name || !email || !phone || !specialty || !startDate || !password || !cabinet_id) {
       alert("Please fill in all fields!");
       return;
     }
@@ -77,7 +77,7 @@ function AddDoctor() {
       if (res.data.success) {
         alert("Doctor added successfully!");
         setDoctor({
-          name: "", email: "", phone: "", specialization: "",
+          name: "", email: "", phone: "", specialty: "",
           startDate: "", experience: { years: 0, months: 0 },
           password: "", cabinet_id: ""
         });
@@ -114,8 +114,8 @@ function AddDoctor() {
             </div>
 
             <div className="form-group">
-              <label>Specialization</label>
-              <input type="text" name="specialization" value={doctor.specialization} onChange={handleChange} placeholder="Specialization" />
+              <label>Specialty</label>
+              <input type="text" name="specialty" value={doctor.specialty} onChange={handleChange} placeholder="Specialty" />
             </div>
 
             <div className="form-group">
@@ -134,6 +134,13 @@ function AddDoctor() {
             </div>
 
             <div className="form-group">
+              <label className="checkbox-wrapper">
+                <input type="checkbox" name="isSuperDoctor" checked={doctor.isSuperDoctor || false} onChange={(e) => setDoctor(prev => ({ ...prev, isSuperDoctor: e.target.checked }))} className="styled-checkbox" />
+                <span className="checkbox-label">Mark as Super Doctor ⭐</span>
+              </label>
+            </div>
+
+            <div className="form-group">
               <label>Assign to Cabinet</label>
               <select name="cabinet_id" value={doctor.cabinet_id} onChange={handleChange}>
                 <option value="">-- Select Cabinet --</option>
@@ -145,7 +152,7 @@ function AddDoctor() {
 
             <div className="form-button">
               <HashLink to="/super-admin/manage-doctors"><BackButton /></HashLink>
-              <SaveButton />
+              <SaveButton type="submit" />
             </div>
 
           </form>

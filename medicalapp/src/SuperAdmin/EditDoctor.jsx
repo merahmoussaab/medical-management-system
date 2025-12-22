@@ -4,18 +4,17 @@ import Navbar from "../components/navbar";
 import "../main.css";
 import "./superadmin.css";
 import { BackButton, SaveButton } from "../components/buttons";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import axios from "axios";
 
 function EditDoctor() {
-  const location = useLocation();
+  const { id } = useParams();
   const navigate = useNavigate();
-  const doctorId = location.state?.id || 1; // you can pass doctor id via state
+  const doctorId = id;
 
   const [doctor, setDoctor] = useState({
-    firstName: "",
-    lastName: "",
+    name: "",
     phone: "",
     email: "",
     specialty: "",
@@ -29,15 +28,21 @@ function EditDoctor() {
     axios.get(`http://localhost/medicalapp/Backend/SuperAdmin/edit_doctor.php?id=${doctorId}`, { withCredentials: true })
       .then(res => {
         const data = res.data;
-        if (data.startDate) {
-          const [year, month] = data.startDate.split("-").map(Number);
+        // Make sure we use 'name' if backend returns 'name' or 'fullname'
+        const mappedData = {
+          ...data,
+          name: data.name || data.fullname || ""
+        };
+
+        if (mappedData.startDate) {
+          const [year, month] = mappedData.startDate.split("-").map(Number);
           const today = new Date();
           let years = today.getFullYear() - year;
           let months = today.getMonth() + 1 - month;
           if (months < 0) { years -= 1; months += 12; }
-          data.experience = { years, months };
+          mappedData.experience = { years, months };
         }
-        setDoctor(data);
+        setDoctor(mappedData);
       })
       .catch(err => alert("Failed to fetch doctor data"));
   }, [doctorId]);
@@ -64,11 +69,10 @@ function EditDoctor() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!doctor.firstName.trim() || !validateName(doctor.firstName)) { alert("Invalid first name"); return; }
-    if (!doctor.lastName.trim() || !validateName(doctor.lastName)) { alert("Invalid last name"); return; }
-    if (!doctor.phone.trim() || !validatePhone(doctor.phone)) { alert("Invalid phone"); return; }
-    if (!doctor.email.trim() || !validateEmail(doctor.email)) { alert("Invalid email"); return; }
-    if (!doctor.specialty.trim()) { alert("Please enter specialty"); return; }
+    if (!doctor.name || !doctor.name.trim() || !validateName(doctor.name)) { alert("Invalid name"); return; }
+    if (!doctor.phone || !doctor.phone.trim() || !validatePhone(doctor.phone)) { alert("Invalid phone"); return; }
+    if (!doctor.email || !doctor.email.trim() || !validateEmail(doctor.email)) { alert("Invalid email"); return; }
+    if (!doctor.specialty || !doctor.specialty.trim()) { alert("Please enter specialty"); return; }
     if (!doctor.startDate) { alert("Please select start date"); return; }
 
     try {
@@ -94,28 +98,23 @@ function EditDoctor() {
 
         <form className="edit-form" onSubmit={handleSubmit}>
           <div className="form-group">
-            <label>First Name:</label>
-            <input type="text" name="firstName" value={doctor.firstName} onChange={handleChange} />
-          </div>
-
-          <div className="form-group">
-            <label>Last Name:</label>
-            <input type="text" name="lastName" value={doctor.lastName} onChange={handleChange} />
+            <label>Full Name:</label>
+            <input type="text" name="name" value={doctor.name} onChange={handleChange} placeholder="Enter Full Name" />
           </div>
 
           <div className="form-group">
             <label>Phone Number:</label>
-            <input type="text" name="phone" value={doctor.phone} onChange={handleChange} />
+            <input type="text" name="phone" value={doctor.phone} onChange={handleChange} placeholder="Enter Phone Number" />
           </div>
 
           <div className="form-group">
             <label>Email:</label>
-            <input type="text" name="email" value={doctor.email} onChange={handleChange} />
+            <input type="text" name="email" value={doctor.email} onChange={handleChange} placeholder="Enter Email" />
           </div>
 
           <div className="form-group">
             <label>Specialty:</label>
-            <input type="text" name="specialty" value={doctor.specialty} onChange={handleChange} />
+            <input type="text" name="specialty" value={doctor.specialty} onChange={handleChange} placeholder="Enter Specialty" />
           </div>
 
           <div className="form-group">
@@ -137,7 +136,7 @@ function EditDoctor() {
 
           <div className="form-button">
             <HashLink to="/super-admin/manage-doctors"><BackButton /></HashLink>
-            <SaveButton onClick={handleSubmit} />
+            <SaveButton type="submit" />
           </div>
         </form>
       </div>

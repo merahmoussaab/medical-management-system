@@ -31,8 +31,6 @@ function EditAssistant() {
     // Check limit if selecting cabinet
     if (name === 'cabinet_id' && value !== "") {
       const selectedCab = cabinets.find(c => c.cabinet_id === Number(value));
-      // Check if this is NOT the current cabinet (since we are editing, we might already be in it)
-      // If we are already in it, count doesn't increase.
       if (selectedCab && Number(value) !== Number(assistant.cabinet_id)) {
         if (selectedCab.assistant_count >= limit) {
           alert(`This cabinet is full (Max ${limit} assistants).`);
@@ -64,9 +62,38 @@ function EditAssistant() {
   useEffect(() => {
     axios.get(`http://localhost/medicalapp/Backend/SuperAdmin/edit_assistant.php?id=${id}`, { withCredentials: true })
       .then(res => {
-        setAssistant(res.data.assistant);
-        setCabinets(res.data.cabinets);
-        setAllDoctors(res.data.doctors || []);
+        if (!res.data.success) {
+          alert(res.data.error || "Failed to load assistant data");
+          return;
+        }
+
+        // Convert cabinet_id and doctor_ids to numbers
+        const assistantData = {
+          name: res.data.assistant.name || "",
+          email: res.data.assistant.email || "",
+          phone: res.data.assistant.phone || "",
+          cabinet_id: res.data.assistant.cabinet_id ? Number(res.data.assistant.cabinet_id) : "",
+          doctor_ids: (res.data.assistant.doctor_ids || []).map(Number)
+        };
+
+        setAssistant(assistantData);
+
+        const cabinetsData = (res.data.cabinets || []).map(c => ({
+          ...c,
+          cabinet_id: Number(c.cabinet_id),
+          assistant_count: Number(c.assistant_count)
+        }));
+
+        setCabinets(cabinetsData);
+
+        const doctorsData = (res.data.doctors || []).map(d => ({
+          ...d,
+          id: Number(d.id),
+          cabinet_id: d.cabinet_id ? Number(d.cabinet_id) : null
+        }));
+
+        setAllDoctors(doctorsData);
+
         setLimit(res.data.limit || 10);
       })
       .catch(() => alert("Failed to load assistant data"));
@@ -75,11 +102,8 @@ function EditAssistant() {
   // Filter doctors when cabinet changes
   useEffect(() => {
     if (assistant.cabinet_id && allDoctors.length > 0) {
-      const docs = allDoctors.filter(d => d.cabinet_id == assistant.cabinet_id);
+      const docs = allDoctors.filter(d => d.cabinet_id === assistant.cabinet_id);
       setFilteredDoctors(docs);
-      // Note: we don't clear doctor_ids automatically here because on initial load we want connected doctors.
-      // But if user changes cabinet manually, we arguably should clear.
-      // For simplicity, we just filter the list for now.
     } else {
       setFilteredDoctors([]);
     }
