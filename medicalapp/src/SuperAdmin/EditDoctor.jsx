@@ -4,14 +4,14 @@ import Navbar from "../components/navbar";
 import "../main.css";
 import "./superadmin.css";
 import { BackButton, SaveButton } from "../components/buttons";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import axios from "axios";
 
 function EditDoctor() {
-  const location = useLocation();
+  const { id } = useParams();
   const navigate = useNavigate();
-  const doctorId = location.state?.id || 1; // you can pass doctor id via state
+  const doctorId = id;
 
   const [doctor, setDoctor] = useState({
     firstName: "",

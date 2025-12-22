@@ -69,7 +69,7 @@ function ViewConsultation() {
           className="dashtop"
           style={{ marginTop: "30px", justifyContent: "center" }}
         >
-          <HashLink to="/Doctor/Consultations">
+          <HashLink to="/Doctor/Consultation/{id}">
             <BackButton />
           </HashLink>
         </div>

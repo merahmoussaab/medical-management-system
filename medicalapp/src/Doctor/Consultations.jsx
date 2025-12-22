@@ -10,22 +10,42 @@ import "./managepatients.css";
 
 function Consultation() {
   const navigate = useNavigate();
-  const { id } = useParams();
+  const { id } = useParams(); // patient_id (users.id)
   const [consultations, setConsultations] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  
   useEffect(() => {
-    if (!id) return;
+    if (!id) {
+      setError("Patient ID is missing");
+      setLoading(false);
+      return;
+    }
 
-    axios
-      .get(`http://localhost/Backend/Doctor/Consultation.php?patient_id=${id}`)
-      .then((res) => setConsultations(Array.isArray(res.data) ? res.data : []))
-      .catch(() => setConsultations([]))
-      .finally(() => setLoading(false));
+    const fetchConsultations = async () => {
+      try {
+        const res = await axios.get(
+          `http://localhost/Backend/Doctor/Consultation.php?patient_id=${id}`
+        );
+
+        if (res.data.error) {
+          setError(res.data.error);
+        } else {
+          setConsultations(Array.isArray(res.data) ? res.data : []);
+        }
+      } catch (err) {
+        console.error(err);
+        setError("Failed to load consultations");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchConsultations();
   }, [id]);
 
   if (loading) return <p style={{ padding: 20 }}>Loading consultations...</p>;
+  if (error) return <p style={{ padding: 20, color: "red" }}>{error}</p>;
 
   return (
     <Layout role="doctor">
@@ -77,13 +97,11 @@ function Consultation() {
           </tbody>
         </table>
 
-
         <div className="dashtop" style={{ marginTop: 20 }}>
           <HashLink to="/Doctor/Managepatients">
             <BackButton />
           </HashLink>
 
-         
           <HashLink to={`/Doctor/Addconsultation/${id}`}>
             <button id="add">➕ Add Consultation</button>
           </HashLink>

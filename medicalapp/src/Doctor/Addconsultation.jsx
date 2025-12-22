@@ -1,80 +1,76 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import axios from "axios";
-import { useParams } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
+import "./modifypatient.css";
 import { HashLink } from "react-router-hash-link";
 import { BackButton, SaveButton } from "../components/buttons";
-import "./modifypatient.css";
 
-function AddConsultation() {
-  const { patientId } = useParams(); // get ID from URL
+function AddConsultation({ onAdded }) {
   const [loading, setLoading] = useState(false);
-  const [patientName, setPatientName] = useState("");
-
-  useEffect(() => {
-    if (!patientId) return;
-
-    axios
-      .get(`http://localhost/Backend/Doctor/GetPatient.php?patient_id=${patientId}`)
-      .then((res) => {
-        if (res.data.name && res.data.last_name) {
-          setPatientName(`${res.data.name} ${res.data.last_name}`);
-        } else {
-          setPatientName("Unknown patient");
-        }
-      })
-      .catch((err) => {
-        console.error("Failed to fetch patient:", err);
-        setPatientName("Unknown patient");
-      });
-  }, [patientId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const form = e.target;
 
     const data = {
-      patient_id: Number(patientId),
+      patientname: form.patientname.value.trim(),
       date: form.date.value,
       diagnosis: form.diagnosis.value.trim(),
       prescription: form.prescription.value.trim(),
       notes: form.notes.value.trim(),
     };
 
-    // Validate required fields
-    const missing = [];
-    if (!data.patient_id) missing.push("patient_id");
-    if (!data.date) missing.push("date");
-    if (!data.diagnosis) missing.push("diagnosis");
-    if (!data.prescription) missing.push("prescription");
+    // ---------------- Validation ----------------
+    if (!data.patientname) return alert("Please enter the patient name.");
+    if (!/^[A-Za-z\s]+$/.test(data.patientname))
+      return alert("Patient name should contain only letters.");
 
-    if (missing.length > 0) {
-      return alert("Please fill required fields: " + missing.join(", "));
-    }
+    if (!data.date) return alert("Please select a date.");
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (new Date(data.date) < today)
+      return alert("The selected date cannot be in the past.");
+
+    if (!data.diagnosis) return alert("Please enter a diagnosis.");
+    if (!data.prescription) return alert("Please enter a prescription.");
+    // --------------------------------------------
 
     try {
       setLoading(true);
+      console.log("Sending consultation:", data);
+
       const res = await axios.post(
-        "http://localhost/Backend/Doctor/AddConsultation.php",
+        "http://localhost/Backend/Doctor/Addconsultation.php",
         data,
         { headers: { "Content-Type": "application/json" } }
       );
 
-      if (res.data.success) {
+      console.log("Server response:", res.data);
+
+      if (res.data?.success) {
         alert(res.data.success);
-        window.location.href = `/Doctor/Consultations/${patientId}`;
-      } else if (res.data.error) {
+
+        // Callback to update parent table dynamically
+        if (onAdded) onAdded(res.data.consultation_id);
+
+        const addAppointment = window.confirm(
+          "Do you want to schedule an appointment for this patient?"
+        );
+
+        if (addAppointment) {
+          window.location.href = "/Doctor/Addappointment";
+        } else {
+          window.location.href = "/Doctor/Consultations";
+        }
+      } else if (res.data?.error) {
         alert("Error: " + res.data.error);
+      } else {
+        alert("Unexpected server response.");
       }
     } catch (err) {
-      if (err.response) {
-        console.error("Server error:", err.response.data);
-        alert("Server error: " + JSON.stringify(err.response.data));
-      } else {
-        console.error(err);
-        alert("Network error");
-      }
+      console.error(err);
+      alert("Server connection failed.");
     } finally {
       setLoading(false);
     }
@@ -83,19 +79,19 @@ function AddConsultation() {
   return (
     <Layout role="doctor">
       <Navbar title="Doctor Dashboard" username="Dr. Rayan" />
+
       <div className="modify-container">
         <div className="main">
           <h2 id="modifytitle">Add Consultation</h2>
 
           <form id="modifyform" onSubmit={handleSubmit}>
             <div id="grp">
-              <label>Patient ID</label>
-              <input type="text" value={patientId || ''} disabled />
-            </div>
-
-            <div id="grp">
-              <label>Patient Name</label>
-              <input type="text" value={patientName} disabled />
+              <label>Patient Name *</label>
+              <input
+                type="text"
+                name="patientname"
+                placeholder="Enter patient name"
+              />
             </div>
 
             <div id="grp">
@@ -105,21 +101,28 @@ function AddConsultation() {
 
             <div id="grp">
               <label>Diagnosis *</label>
-              <input type="text" name="diagnosis" placeholder="Enter diagnosis" />
+              <input
+                type="text"
+                name="diagnosis"
+                placeholder="Enter diagnosis"
+              />
             </div>
 
             <div id="grp">
               <label>Prescription *</label>
-              <textarea name="prescription" placeholder="Enter prescription" />
+              <textarea
+                name="prescription"
+                placeholder="Enter prescribed medications..."
+              />
             </div>
 
             <div id="grp">
               <label>Notes</label>
-              <textarea name="notes" placeholder="Optional notes" />
+              <textarea name="notes" placeholder="Additional notes (optional)" />
             </div>
 
             <div id="btn">
-              <HashLink to={`/Doctor/Consultations/${patientId}`}>
+              <HashLink to="/Doctor/Consultations">
                 <BackButton />
               </HashLink>
               <SaveButton type="submit" disabled={loading} />
@@ -131,4 +134,4 @@ function AddConsultation() {
   );
 }
 
-export default AddConsultation;
+export default AddConsultation;   

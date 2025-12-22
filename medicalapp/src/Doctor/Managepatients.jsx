@@ -11,6 +11,7 @@ function ManagePatient() {
   const navigate = useNavigate();
   const [patients, setPatients] = useState([]);
 
+  // Fetch patients from backend
   const fetchPatients = async () => {
     try {
       const res = await axios.get("http://localhost/Backend/Doctor/Managepatients.php");
@@ -26,15 +27,21 @@ function ManagePatient() {
     fetchPatients();
   }, []);
 
+  // Delete patient
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this patient?")) return;
 
     try {
-      await axios.post("http://localhost/Backend/Doctor/deletepatient.php", { id });
-      setPatients(patients.filter((p) => p.id !== id));
+      const res = await axios.post("http://localhost/Backend/Doctor/DeletePatient.php", { id });
+      if (res.data.success) {
+        alert("✅ Patient deleted successfully!");
+        setPatients(patients.filter((p) => p.id !== id));
+      } else {
+        alert("❌ Error: " + (res.data.error || "Delete failed"));
+      }
     } catch (err) {
       console.error(err);
-      alert("Failed to delete patient");
+      alert("❌ Failed to delete patient");
     }
   };
 
@@ -62,23 +69,24 @@ function ManagePatient() {
             </tr>
           </thead>
           <tbody>
-            {patients.map((p) => (
-              <tr key={p.id}>
-                <td>{p.id}</td>
-                <td>{p.name}</td>
-                <td>{p.last_name}</td>
-                <td>{p.email}</td>
-                <td>{p.pn}</td>
-                <td id="actions">
-                  <button onClick={() => navigate(`/Doctor/Appointment/${p.id}`)}><FaCalendarAlt /></button>
-                  <button onClick={() => navigate(`/Doctor/Consultations/${p.id}`)}><FaStethoscope /></button>
-                  <button onClick={() => navigate(`/Doctor/Medicalrecord/${p.id}`)}><FaEye /></button>
-                  <button onClick={() => navigate(`/Doctor/Modifypatient/${p.id}`)}><FaEdit /></button>
-                  <button onClick={() => handleDelete(p.id)}><FaTrash /></button>
-                </td>
-              </tr>
-            ))}
-            {patients.length === 0 && (
+            {patients.length > 0 ? (
+              patients.map((p) => (
+                <tr key={p.id}>
+                  <td>{p.id}</td>
+                  <td>{p.name}</td>
+                  <td>{p.last_name}</td>
+                  <td>{p.email}</td>
+                  <td>{p.pn}</td>
+                  <td id="actions">
+                    <button onClick={() => navigate(`/Doctor/Appointment/${p.id}`)}><FaCalendarAlt /></button>
+                    <button onClick={() => navigate(`/Doctor/Consultations/${p.id}`)}><FaStethoscope /></button>
+                    <button onClick={() => navigate(`/Doctor/ViewMedicalRecords/${p.id}`)}><FaEye /></button>
+                    <button onClick={() => navigate(`/Doctor/Modifypatient/${p.id}`)}><FaEdit /></button>
+                    <button onClick={() => handleDelete(p.id)}><FaTrash /></button>
+                  </td>
+                </tr>
+              ))
+            ) : (
               <tr>
                 <td colSpan="6">No patients found</td>
               </tr>

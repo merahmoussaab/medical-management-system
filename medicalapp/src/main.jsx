@@ -114,15 +114,15 @@ function App() {
         <Route path="/Access/Verifycode" element={<Verifycode />} />
         <Route path="/Doctor/Dashboard" element={<DoctorDashboard />} />
         <Route path="/Doctor/availability" element={<Availability />} />
-        <Route path="/Doctor/Medicalrecord" element={<DoctorMedicalRecord />} />
+        <Route path="/Doctor/Medicalrecord/:id" element={<Medicalrecord />} />
         <Route path="/Doctor/Managepatients" element={<ManagePatients />} />
-        <Route path="/Doctor/Modifypatient" element={<Modifypatient />} />
+        <Route path="/Doctor/Modifypatient/:id" element={<Modifypatient />} />
         <Route path="/Doctor/Addpatient" element={<Addpatient />} />
         <Route path="/Doctor/Appointment" element={<Appointment />} />
         <Route path="/Doctor/Addappointment" element={<Addappointment />} />
         <Route path="/Doctor/Consultations/:id" element={<Consultation />} />
 
-        <Route path="/Doctor/Addconsultation/:id" element={<AddConsultation />} />
+       <Route path="/Doctor/AddConsultation/:patientId" element={<AddConsultation />} />
         <Route path="/Doctor/profile" element={<ProfileD />} />
         <Route path="/Doctor/edit-profile" element={<Editprofile />} />
         <Route path="/Doctor/Appointmentcalendar" element={<AppointmentcalendarD />} />
