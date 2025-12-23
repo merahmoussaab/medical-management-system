@@ -14,12 +14,16 @@ function Cabinets() {
   // FETCH cabinets from backend
   useEffect(() => {
     axios
-      .get("http://localhost/medicalapp/Backend/SuperAdmin/get_cabinets.php", {
+      .get("http://localhost/Backend/SuperAdmin/get_cabinets.php", {
         withCredentials: true,
       })
-      .then((res) => setCabinets(res.data.cabinets || []))
+      .then((res) => {
+        console.log("API Response:", res.data); // DEBUG
+        console.log("Cabinets:", res.data.cabinets); // DEBUG
+        setCabinets(res.data.cabinets || []);
+      })
       .catch((err) => {
-        console.error(err);
+        console.error("Error:", err);
         alert("Failed to fetch cabinets from server");
       });
   }, []);
@@ -30,7 +34,7 @@ function Cabinets() {
 
     try {
       const res = await axios.post(
-        "http://localhost/medicalapp/Backend/SuperAdmin/delete_cabinet.php",
+        "http://localhost/Backend/SuperAdmin/delete_cabinet.php",
         { id },
         { withCredentials: true }
       );

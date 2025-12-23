@@ -11,21 +11,19 @@ import MapPicker from "../components/mappicker";
 function AddCabinet() {
   const [doctors, setDoctors] = useState([]);
   const [superDoctors, setSuperDoctors] = useState([]);
+  const weekDays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
   const [cabinet, setCabinet] = useState({
     name: "",
     location: "",
     doctors: [],
     superDoctorId: "",
-    workingDays: {
-      sunday: { active: false, from: "", to: "" },
-      monday: { active: false, from: "", to: "" },
-      tuesday: { active: false, from: "", to: "" },
-      wednesday: { active: false, from: "", to: "" },
-      thursday: { active: false, from: "", to: "" },
-      friday: { active: false, from: "", to: "" },
-      saturday: { active: false, from: "", to: "" },
-    },
+    workingDays: weekDays.reduce((acc, day) => ({
+      ...acc,
+      [day]: { active: false, from: "09:00", to: "17:00" }
+    }), {}),
   });
+
   const [selectedDoctorId, setSelectedDoctorId] = useState("");
   const [coordinates, setCoordinates] = useState({ lat: "", lng: "" });
   const [limit, setLimit] = useState(10);
@@ -33,13 +31,15 @@ function AddCabinet() {
 
   useEffect(() => {
     axios
-      .get("http://localhost/medicalapp/Backend/SuperAdmin/add_cabinet.php", { withCredentials: true })
+      .get("http://localhost/Backend/SuperAdmin/add_cabinet.php", { withCredentials: true })
       .then(res => {
-        setDoctors(res.data.doctors || []);
-        setSuperDoctors(res.data.superDoctors || []);
-        setLimit(res.data.limit || 10);
+        if (res.data.success) {
+          setDoctors(res.data.doctors || []);
+          setSuperDoctors(res.data.superDoctors || []);
+          setLimit(res.data.limit || 10);
+        }
       })
-      .catch(() => alert("Failed to fetch doctors"));
+      .catch((err) => console.error("Error fetching data:", err));
   }, []);
 
   const handleChange = (e) => {
@@ -50,7 +50,10 @@ function AddCabinet() {
   const handleDayChange = (day, field, value) => {
     setCabinet(prev => ({
       ...prev,
-      workingDays: { ...prev.workingDays, [day]: { ...prev.workingDays[day], [field]: value } },
+      workingDays: {
+        ...prev.workingDays,
+        [day]: { ...prev.workingDays[day], [field]: value }
+      },
     }));
   };
 
@@ -76,14 +79,14 @@ function AddCabinet() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!cabinet.name.trim() || !cabinet.location.trim()) {
-      alert("Please fill cabinet name and location");
+    if (!cabinet.name.trim() || !coordinates.lat || !coordinates.lng) {
+      alert("Please fill cabinet name and select location on map");
       return;
     }
 
     try {
       const res = await axios.post(
-        "http://localhost/medicalapp/Backend/SuperAdmin/add_cabinet.php",
+        "http://localhost/Backend/SuperAdmin/add_cabinet.php",
         { ...cabinet, coordinates },
         { withCredentials: true }
       );
@@ -103,9 +106,10 @@ function AddCabinet() {
     <Layout role="superadmin">
       <Navbar title="Add Cabinet" username="Super Admin" />
       <div className="dashboard-container">
-        {/* Assign Doctors */}
+
+        {/* Step 1: Assignment */}
         <div className="edit-profile-card">
-          <h2 className="edit-title">Assign Doctors</h2>
+          <h2 className="edit-title">Assign Doctors (Optional)</h2>
           <div className="doctor-list">
             {cabinet.doctors.length === 0 ? <p>No doctors assigned.</p> :
               cabinet.doctors.map(doc => (
@@ -126,46 +130,62 @@ function AddCabinet() {
             </select>
             <button type="button" onClick={addDoctor} className="assign-doctor-btn">Assign Doctor</button>
           </div>
-          <select name="superDoctorId" value={cabinet.superDoctorId} onChange={handleChange}>
-            <option value="">-- Select Super Doctor --</option>
-            {superDoctors.map(sd => <option key={sd.id} value={sd.id}>{sd.specialty}</option>)}
-          </select>
+          <div className="form-group">
+            <label>Super Doctor (Optional)</label>
+            <select name="superDoctorId" value={cabinet.superDoctorId} onChange={handleChange}>
+              <option value="">-- Select Super Doctor --</option>
+              {superDoctors.map(sd => <option key={sd.id} value={sd.id}>{sd.specialty}</option>)}
+            </select>
+          </div>
         </div>
 
-        {/* Cabinet Details */}
+        {/* Step 2: Cabinet Details */}
         <div className="edit-profile-card">
-          <h2 className="edit-title">Cabinet Details & Working Days</h2>
+          <h2 className="edit-title">Cabinet Details</h2>
           <form className="edit-form" onSubmit={handleSubmit}>
             <div className="form-group">
-              <label>Cabinet Name</label>
-              <input type="text" name="name" value={cabinet.name} onChange={handleChange} />
+              <label>Cabinet Name *</label>
+              <input type="text" name="name" value={cabinet.name} onChange={handleChange} required />
             </div>
+
             <div className="form-group">
-              <label>Location</label>
-              <input type="text" name="location" value={cabinet.location} onChange={handleChange} />
+              <label>Location Address</label>
+              <input type="text" value={cabinet.location || ""} readOnly placeholder="Select on map..." />
             </div>
+
             <div className="form-group">
               <label>Latitude</label>
-              <input type="text" value={coordinates.lat} disabled />
+              <input type="text" value={coordinates.lat || ""} disabled placeholder="0.0000" />
             </div>
+
             <div className="form-group">
               <label>Longitude</label>
-              <input type="text" value={coordinates.lng} disabled />
+              <input type="text" value={coordinates.lng || ""} disabled placeholder="0.0000" />
             </div>
-            <MapPicker coordinates={coordinates} setCoordinates={setCoordinates} setAddress={addr => setCabinet(prev => ({ ...prev, location: addr }))} />
 
+            <div className="form-group">
+              <label>Select Location on Map *</label>
+              <MapPicker
+                coordinates={coordinates}
+                setCoordinates={setCoordinates}
+                setAddress={addr => setCabinet(prev => ({ ...prev, location: addr }))}
+              />
+            </div>
+
+            <h3 className="section-title">Working Days</h3>
             <div className="working-days-container">
-              {Object.entries(cabinet.workingDays).map(([day, info]) => (
+              {weekDays.map(day => (
                 <div key={day} className="day-card">
-                  <label>
-                    <input type="checkbox" checked={info.active} onChange={e => handleDayChange(day, 'active', e.target.checked)} />
-                    {day}
+                  <label className="day-label">
+                    <input type="checkbox" checked={cabinet.workingDays[day].active} onChange={e => handleDayChange(day, 'active', e.target.checked)} />
+                    <span style={{ textTransform: 'capitalize' }}>{day}</span>
                   </label>
-                  {info.active && (
-                    <>
-                      <input type="time" value={info.from} onChange={e => handleDayChange(day, 'from', e.target.value)} />
-                      <input type="time" value={info.to} onChange={e => handleDayChange(day, 'to', e.target.value)} />
-                    </>
+                  {cabinet.workingDays[day].active && (
+                    <div className="time-inputs">
+                      <input type="time" value={cabinet.workingDays[day].from} onChange={e => handleDayChange(day, 'from', e.target.value)} />
+                      <span>to</span>
+                      <input type="time" value={cabinet.workingDays[day].to} onChange={e => handleDayChange(day, 'to', e.target.value)} />
+                    </div>
                   )}
                 </div>
               ))}
@@ -173,7 +193,7 @@ function AddCabinet() {
 
             <div className="form-button">
               <HashLink to="/super-admin/cabinets"><BackButton /></HashLink>
-              <SaveButton onClick={handleSubmit} />
+              <SaveButton type="submit" />
             </div>
           </form>
         </div>

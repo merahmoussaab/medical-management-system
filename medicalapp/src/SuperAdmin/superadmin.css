@@ -1,9 +1,16 @@
 @import "leaflet/dist/leaflet.css";
+
+/* Hide Leaflet attribution */
 .leaflet-control-attribution a[href*="leaflet"] {
   display: none !important;
 }
 
+/* ========================================
+   DASHBOARD LAYOUT
+   ======================================== */
+
 .dashboard-container {
+
   padding: 20px;
 }
 
@@ -14,35 +21,131 @@
   color: #333;
 }
 
+.dashboard-DA {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+
+/* ========================================
+   CABINET SELECTOR (NEW)
+   ======================================== */
+
+.cabinet-selector {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  margin-bottom: 25px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border: 1px solid #e1e8ed;
+}
+
+.cabinet-selector label {
+  font-weight: 600;
+  color: #1d3557;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cabinet-selector select {
+  flex: 1;
+  max-width: 350px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e0;
+  background-color: #f8f9fa;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+}
+
+.cabinet-selector select:focus {
+  border-color: #3498db;
+}
+
+.cabinet-selector select:disabled {
+  background-color: #f1f1f1;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* ========================================
+   STATS CARDS (MODIFIED)
+   ======================================== */
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 25px;
+  margin-bottom: 30px;
 }
 
 .stat-card {
   background-color: #fff;
   width: 100%;
-  padding: 20px;
+  padding: 30px 20px;
+  /* Increased padding for better look */
   border-radius: 12px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
   text-align: center;
-  transition: transform 0.2s;
-}
-.stat-card h3 {
-  font-size: 16px;
-  margin-bottom: 10px;
-  color: #555;
-}
-.stat-card p {
-  font-size: 24px;
-  font-weight: bold;
-  color: #1e90ff;
-}
-.stat-card:hover {
-  transform: translateY(-5px);
+  transition: transform 0.2s, box-shadow 0.2s;
+  border-top: 5px solid #1e90ff;
+  /* Added top accent color */
 }
 
+/* Second card (Assistants) gets a different accent color */
+.stat-card:nth-child(2) {
+  border-top-color: #0d9488;
+}
+
+.stat-card p {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+  color: #555;
+  font-weight: 600;
+}
+
+.stat-card h2 {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #1e90ff;
+  margin: 0;
+}
+
+.stat-card:nth-child(2) h2 {
+  color: #0d9488;
+}
+
+/* Styled Input for Edit Mode */
+.stat-card input[type="number"] {
+  width: 100px;
+  font-size: 2rem;
+  font-weight: bold;
+  text-align: center;
+  border: 2px dashed #3498db;
+  border-radius: 8px;
+  color: #1e90ff;
+  background: #f0f7ff;
+  outline: none;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* ========================================
+   PAGE TITLES
+   ======================================== */
 
 .page-title {
   margin-bottom: 20px;
@@ -50,6 +153,16 @@
   font-size: 1.5rem;
   text-align: center;
 }
+
+.edit-title {
+  text-align: center;
+  color: #2c3e50;
+  margin-bottom: 5px;
+}
+
+/* ========================================
+   TABLES
+   ======================================== */
 
 .assistants-table {
   width: 90%;
@@ -77,6 +190,10 @@
 .assistants-table tr:hover {
   background-color: #f4f6f8;
 }
+
+/* ========================================
+   ACTION BUTTONS IN TABLE
+   ======================================== */
 
 .actions {
   display: flex;
@@ -116,80 +233,75 @@
   font-size: 1.3rem;
 }
 
-.edit-form {
-  max-width: 700px;
-  margin: 50px auto;
-  padding: 35px 30px;
-  background-color: #f9fafa;
-  border-radius: 12px;
-  border: 1px solid #dde1e7;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-  font-family: "Roboto", sans-serif;
-}
-
-.page-title {
-  text-align: center;
-  font-size: 1.7rem;
-  font-weight: 600;
-  color: #34495e;
-  margin-bottom: 30px;
-}
-
-
-
-.styled-checkbox:hover {
-  border-color: #457b9d;
-}
-
-.checkbox-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 8px; 
-  cursor: pointer;
-}
-
-.styled-checkbox {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 18px;        
-  height: 18px;       
-  border: 2px solid #1d3557;
-  border-radius: 50%;  
-  background-color: #fff;
-  cursor: pointer;
-  position: relative;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-.styled-checkbox:hover {
-  box-shadow: 0 0 6px rgba(29, 53, 87, 0.3); 
-  transform: scale(1.05);                     
-}
-
-.styled-checkbox:checked::after {
-  content: "✓";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);   
-  font-size: 12px;   
-  color: #1d3557;
-}
-
-.form-button {
-display: flex;
-flex-direction: row;
-align-items: center;
-gap: 12px;
-margin-top: 25px;
-width: 100%;
-}
+/* ========================================
+   SEARCH BAR
+   ======================================== */
 
 .search {
   text-align: center;
   margin-bottom: 25px;
 }
 
+.search-input {
+  width: 100%;
+  max-width: 500px;
+  padding: 10px 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s;
+}
+
+.search-input:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 4px rgba(52, 152, 219, 0.3);
+}
+
+/* ========================================
+   TOP ACTION BUTTONS
+   ======================================== */
+
+.top-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: 0.3s ease;
+}
+
+.btn-add {
+  background-color: #1e90ff;
+  color: #fff;
+  padding: 10px 18px;
+  gap: 8px;
+  box-shadow: 0 4px 10px rgba(30, 144, 255, 0.3);
+}
+
+.btn-add:hover {
+  background-color: #0c74d4;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(12, 116, 212, 0.35);
+}
+
+.btn-icon {
+  margin-right: 8px;
+  font-size: 1rem;
+}
+
+/* ========================================
+   PROFILE PAGE
+   ======================================== */
 
 .profile-page {
   display: flex;
@@ -203,7 +315,7 @@ width: 100%;
   border-radius: 18px;
   width: 400px;
   padding: 30px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
   text-align: center;
   transition: 0.3s ease;
 }
@@ -258,24 +370,48 @@ width: 100%;
   margin-top: 20px;
 }
 
-.edit-btn:hover {
+.profile-button .edit-btn {
+  background: #3498db;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.profile-button .edit-btn:hover {
   background: #2178ba;
 }
+
+/* ========================================
+   EDIT PROFILE CARD
+   ======================================== */
 
 .edit-profile-card {
   background: #fff;
   width: 600px;
   max-width: 90%;
   border-radius: 18px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
   padding: 35px 30px;
   margin: 40px auto;
 }
 
-.edit-title {
-  text-align: center;
-  color: #2c3e50;
-  margin-bottom: 5px;
+/* ========================================
+   FORMS
+   ======================================== */
+
+.edit-form {
+  max-width: 700px;
+  margin: 50px auto;
+  padding: 35px 30px;
+  background-color: #f9fafa;
+  border-radius: 12px;
+  border: 1px solid #dde1e7;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  font-family: "Roboto", sans-serif;
 }
 
 .edit-form .form-group {
@@ -290,7 +426,8 @@ width: 100%;
   margin-bottom: 5px;
 }
 
-.edit-form input {
+.edit-form input,
+.edit-form select {
   padding: 10px;
   border: 1px solid #ccc;
   border-radius: 8px;
@@ -298,102 +435,22 @@ width: 100%;
   transition: 0.2s;
 }
 
-.edit-form input:focus {
+.edit-form input:focus,
+.edit-form select:focus {
   border-color: #3498db;
-  box-shadow: 0 0 4px rgba(52,152,219,0.3);
+  box-shadow: 0 0 4px rgba(52, 152, 219, 0.3);
 }
 
-.profile-button .edit-btn {
-  background: #3498db;
-  color: #fff; 
-  border: none;
-  padding: 10px 18px;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.profile-button .edit-btn:hover {
-  background: #2178ba;
-}
-
-.password-wrapper {
-  position: relative;
+.form-button {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  margin-top: 25px;
   width: 100%;
 }
 
-.password-wrapper input {
-  width: 100%;           
-  padding: 10px 40px 10px 12px; 
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  outline: none;
-  transition: 0.2s;
-}
-
-.edit-form input[type="password"] {
-  width: 100%;            
-  padding: 12px 40px 12px 12px; 
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  outline: none;
-  transition: 0.2s;
-}
-
-.eye-icon {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  cursor: pointer;
-  color: #008080;
-  font-size: 18px;
-}
-
-.eye-icon:hover {
-  color: #00b3b3;
-}
-
-.top-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 20px;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.95rem;
-  font-weight: 600;
-  border: none;
-  cursor: pointer;
-  border-radius: 8px;
-  transition: 0.3s ease;
-}
-
-.btn-add{
-  background-color: #1e90ff;
-  color: #fff;
-  padding: 10px 18px;
-  gap: 8px;
-  box-shadow: 0 4px 10px rgba(30, 144, 255, 0.3);
-}
-
-.btn-add:hover {
-  background-color: #0c74d4;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(12, 116, 212, 0.35);
-}
-
-.btn-icon {
-  margin-right: 8px;
-  font-size: 1rem;
-}
-
-
-#confirm{
+#confirm {
   display: flex;
   gap: 10px;
 }
@@ -421,71 +478,91 @@ width: 100%;
 .btn-edit:hover {
   background-color: #0b7f77;
 }
-.dashboard-DA{
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 20px;
+
+/* ========================================
+   PASSWORD INPUT WITH EYE ICON
+   ======================================== */
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
 }
 
-.working-days-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
-  margin-top: 10px;
-}
-
-.day-hour-card {
-  flex: 1 1 220px;
-  background-color: #f9fafa;
-  border: 1px solid #dde1e7;
-  border-radius: 12px;
-  padding: 12px 15px;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.05);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.day-hour-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 5px 12px rgba(0,0,0,0.1);
-}
-
-.day-checkbox {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  color: #34495e;
-}
-
-.time-inputs {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.time-inputs input[type="time"] {
-  flex: 1;
-  padding: 8px;
+.password-wrapper input {
+  width: 100%;
+  padding: 10px 40px 10px 12px;
   border-radius: 8px;
   border: 1px solid #ccc;
+  outline: none;
   transition: 0.2s;
 }
 
-.time-inputs input[type="time"]:focus {
-  border-color: #3498db;
-  box-shadow: 0 0 4px rgba(52,152,219,0.3);
+.edit-form input[type="password"] {
+  width: 100%;
+  padding: 12px 40px 12px 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  outline: none;
+  transition: 0.2s;
 }
 
-.time-inputs span {
-  font-weight: 500;
-  color: #555;
+.eye-icon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #008080;
+  font-size: 18px;
 }
+
+.eye-icon:hover {
+  color: #00b3b3;
+}
+
+/* ========================================
+   CHECKBOXES
+   ======================================== */
+
+.checkbox-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.styled-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #1d3557;
+  border-radius: 50%;
+  background-color: #fff;
+  cursor: pointer;
+  position: relative;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.styled-checkbox:hover {
+  box-shadow: 0 0 6px rgba(29, 53, 87, 0.3);
+  transform: scale(1.05);
+  border-color: #457b9d;
+}
+
+.styled-checkbox:checked::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  color: #1d3557;
+}
+
+/* ========================================
+   DOCTOR LIST & ASSIGNMENT
+   ======================================== */
 
 .doctor-list {
   display: flex;
@@ -501,13 +578,13 @@ width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   transition: 0.2s;
 }
 
 .doctor-item:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 .doctor-left {
@@ -545,12 +622,26 @@ width: 100%;
   margin-bottom: 12px;
 }
 
+.doctor-select-row select {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  outline: none;
+  transition: 0.2s;
+}
+
+.doctor-select-row select:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 4px rgba(52, 152, 219, 0.3);
+}
+
 .assign-doctor-btn {
   background: #28a745;
   color: white;
   border: none;
   border-radius: 8px;
-  padding: 6px 16px;
+  padding: 8px 16px;
   cursor: pointer;
   font-weight: 500;
   transition: 0.2s;
@@ -558,6 +649,11 @@ width: 100%;
 
 .assign-doctor-btn:hover {
   background: #1e7e34;
+}
+
+.assign-doctor-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
 }
 
 .add-new-doctor-btn {
@@ -580,6 +676,181 @@ width: 100%;
   color: #666;
   font-size: 14px;
 }
+
+/* ========================================
+   WORKING DAYS SECTION - IMPROVED
+   ======================================== */
+
+.working-days-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+.day-card {
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border: 2px solid #e1e8ed;
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.day-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(180deg, #3498db, #2ecc71);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.day-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  border-color: #3498db;
+}
+
+.day-card:hover::before {
+  opacity: 1;
+}
+
+/* Day Label with Checkbox */
+.day-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  color: #2c3e50;
+  cursor: pointer;
+  margin-bottom: 12px;
+  user-select: none;
+}
+
+.day-label input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: #3498db;
+  transition: transform 0.2s ease;
+}
+
+.day-label input[type="checkbox"]:hover {
+  transform: scale(1.1);
+}
+
+.day-label span {
+  text-transform: capitalize;
+  letter-spacing: 0.3px;
+}
+
+/* Time Inputs Container */
+.time-inputs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e1e8ed;
+}
+
+.time-inputs input[type="time"] {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e0;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #2c3e50;
+  background-color: #ffffff;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.time-inputs input[type="time"]:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+  background-color: #f0f8ff;
+}
+
+.time-inputs input[type="time"]:hover {
+  border-color: #3498db;
+}
+
+.time-inputs span {
+  font-weight: 600;
+  color: #7f8c8d;
+  font-size: 13px;
+  padding: 0 4px;
+}
+
+/* Section Title for Working Days */
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 25px 0 15px 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e1e8ed;
+}
+
+/* Active Day Card (when checkbox is checked) */
+.day-card:has(input[type="checkbox"]:checked) {
+  background: linear-gradient(135deg, #ebf8ff 0%, #ffffff 100%);
+  border-color: #3498db;
+}
+
+.day-card:has(input[type="checkbox"]:checked) .day-label {
+  color: #3498db;
+}
+
+/* Disabled State */
+.day-card:has(input[type="checkbox"]:not(:checked)) .time-inputs {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Legacy day-hour-card (kept for backward compatibility) */
+.day-hour-card {
+  flex: 1 1 220px;
+  background-color: #f9fafa;
+  border: 1px solid #dde1e7;
+  border-radius: 12px;
+  padding: 12px 15px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.day-hour-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
+}
+
+.day-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #34495e;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+   ======================================== */
 
 @media (max-width: 992px) {
   .dashboard-container {
@@ -609,8 +880,15 @@ width: 100%;
     padding: 20px;
   }
 
+  .working-days-container {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+  }
+
+  .day-card,
   .day-hour-card {
     flex: 1 1 48%;
+    padding: 14px 16px;
   }
 }
 
@@ -713,8 +991,34 @@ width: 100%;
     gap: 10px;
   }
 
+  .working-days-container {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .day-card,
   .day-hour-card {
     flex: 1 1 100%;
+    padding: 14px;
+  }
+
+  .day-label {
+    font-size: 14px;
+  }
+
+  .time-inputs {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .time-inputs span {
+    text-align: center;
+    display: block;
+  }
+
+  .time-inputs input[type="time"] {
+    width: 100%;
   }
 }
 
@@ -736,4 +1040,17 @@ width: 100%;
   .stat-card h3 {
     font-size: 0.95rem;
   }
-} 
+
+  .section-title {
+    font-size: 16px;
+  }
+
+  .day-label {
+    font-size: 13px;
+  }
+
+  .time-inputs input[type="time"] {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+}

@@ -217,13 +217,13 @@ ON DELETE SET NULL;
 
 
 
--- ================== LIMITS ==================
-CREATE TABLE limits (
-    id INT PRIMARY KEY DEFAULT 1,
-    max_doctors INT NOT NULL DEFAULT 10,
-    max_assistants INT NOT NULL DEFAULT 10
-);
-INSERT INTO limits (id, max_doctors, max_assistants) VALUES (1, 10, 10);
+CREATE TABLE IF NOT EXISTS `limits` (
+  `cabinet_id` INT(11) NOT NULL,
+  `max_doctors` INT(11) DEFAULT 10,
+  `max_assistants` INT(11) DEFAULT 10,
+  PRIMARY KEY (`cabinet_id`),
+  CONSTRAINT `fk_cabinet` FOREIGN KEY (`cabinet_id`) REFERENCES `cabinet` (`cabinet_id`) ON DELETE CASCADE
+) ENGINE=InnoDB;
 
 COMMIT;
 

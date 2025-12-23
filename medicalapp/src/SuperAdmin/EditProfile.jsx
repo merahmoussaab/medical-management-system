@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "../main.css";
-import "./superadmin.css";
 import { FaUserEdit, FaEye, FaEyeSlash } from "react-icons/fa";
 import { BackButton, SaveButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
+import "../main.css";
+import "./superadmin.css";
 
 function EditProfile() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -21,14 +23,10 @@ function EditProfile() {
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
 
-  // Fetch admin info on mount
   useEffect(() => {
     async function fetchAdmin() {
       try {
-        const res = await axios.get(
-          "http://localhost/medicalapp/Backend/SuperAdmin/get_profile.php",
-          { withCredentials: true }
-        );
+        const res = await axios.get("http://localhost/Backend/SuperAdmin/get_profile.php", { withCredentials: true });
         if (res.data.success) {
           setForm((prev) => ({
             ...prev,
@@ -37,62 +35,48 @@ function EditProfile() {
             phone: res.data.admin.phone,
             hospital: res.data.admin.hospital,
           }));
-        } else {
-          alert("Failed to fetch admin info");
         }
       } catch (err) {
-        console.error(err);
-        alert("Server error while fetching admin info");
+        console.error("Fetch Error:", err);
       }
     }
     fetchAdmin();
   }, []);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
-  };
-
-  const validateForm = () => {
-    if (!form.name.trim()) { alert("Full name cannot be empty."); return false; }
-    if (!/^[A-Za-z\s]+$/.test(form.name)) { alert("Full name cannot contain numbers or symbols."); return false; }
-    if (!form.email.trim()) { alert("Email cannot be empty."); return false; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) { alert("Please enter a valid email address."); return false; }
-    if (!form.phone.trim()) { alert("Phone number cannot be empty."); return false; }
-    if (!/^[0-9+\s-]{6,}$/.test(form.phone)) { alert("Please enter a valid phone number."); return false; }
-    if (!form.hospital.trim()) { alert("Hospital name cannot be empty."); return false; }
-    if (!form.password.trim()) { alert("Current password cannot be empty."); return false; }
-    if (form.password.length < 6) { alert("Current password must be at least 6 characters."); return false; }
-    if (!form.newPassword.trim()) { alert("New password cannot be empty."); return false; }
-    if (form.newPassword.length < 6) { alert("New password must be at least 6 characters."); return false; }
-    return true;
+    setForm({ ...form, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validateForm()) return;
+
+    // Simple Validation
+    if (!form.password) {
+      alert("Please enter your current password to confirm changes.");
+      return;
+    }
 
     try {
       const res = await axios.post(
-        "http://localhost/medicalapp/Backend/SuperAdmin/update_profile.php",
+        "http://localhost/Backend/SuperAdmin/update_profile.php",
         form,
         { withCredentials: true }
       );
 
       if (res.data.success) {
         alert("Profile updated successfully!");
+        navigate("/super-admin/profile"); // Redirect back to profile view
       } else {
-        alert("Error: " + (res.data.error || "Unknown error"));
+        alert(res.data.error || "Update failed.");
       }
     } catch (err) {
-      console.error(err);
       alert("Server error while updating profile.");
     }
   };
 
   return (
     <Layout role="superadmin">
-      <Navbar title="Edit Profile" username="Super Admin" />
+      <Navbar title="Edit Profile" username={form.name || "Super Admin"} />
 
       <div className="dashboard-container">
         <div className="edit-profile-card">
@@ -109,17 +93,17 @@ function EditProfile() {
 
             <div className="form-group">
               <label>Full Name</label>
-              <input type="text" name="name" value={form.name} onChange={handleChange} />
+              <input type="text" name="name" value={form.name} onChange={handleChange} required />
             </div>
 
             <div className="form-group">
               <label>Email Address</label>
-              <input type="email" name="email" value={form.email} onChange={handleChange} />
+              <input type="email" name="email" value={form.email} onChange={handleChange} required />
             </div>
 
             <div className="form-group">
               <label>Phone Number</label>
-              <input type="text" name="phone" value={form.phone} onChange={handleChange} />
+              <input type="text" name="phone" value={form.phone} onChange={handleChange} required />
             </div>
 
             <div className="form-group">
@@ -128,14 +112,15 @@ function EditProfile() {
             </div>
 
             <div className="form-group password-group">
-              <label>Current Password</label>
+              <label>Current Password (Required to save)</label>
               <div className="password-wrapper">
                 <input
                   type={showPassword ? "text" : "password"}
                   name="password"
                   value={form.password}
                   onChange={handleChange}
-                  placeholder="••••••••"
+                  placeholder="Confirm current password"
+                  required
                 />
                 <span className="eye-icon" onClick={() => setShowPassword(!showPassword)}>
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
@@ -144,14 +129,14 @@ function EditProfile() {
             </div>
 
             <div className="form-group password-group">
-              <label>New Password</label>
+              <label>New Password (Optional)</label>
               <div className="password-wrapper">
                 <input
                   type={showNewPassword ? "text" : "password"}
                   name="newPassword"
                   value={form.newPassword}
                   onChange={handleChange}
-                  placeholder="••••••••"
+                  placeholder="Leave blank to keep current"
                 />
                 <span className="eye-icon" onClick={() => setShowNewPassword(!showNewPassword)}>
                   {showNewPassword ? <FaEyeSlash /> : <FaEye />}
@@ -159,9 +144,9 @@ function EditProfile() {
               </div>
             </div>
 
-            <div id="confirm">
-              <HashLink to="/super-admin/profile"><BackButton /></HashLink>
+            <div className="form-button">
               <SaveButton onClick={handleSubmit} />
+              <HashLink to="/super-admin/profile"><BackButton /></HashLink>
             </div>
           </form>
         </div>

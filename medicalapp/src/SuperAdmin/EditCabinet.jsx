@@ -33,7 +33,7 @@ function EditCabinet() {
 
   // Fetch cabinet data
   useEffect(() => {
-    axios.get(`http://localhost/medicalapp/Backend/SuperAdmin/edit_cabinet.php?id=${id}`, { withCredentials: true })
+    axios.get(`http://localhost/Backend/SuperAdmin/edit_cabinet.php?id=${id}`, { withCredentials: true })
       .then(res => {
         const data = res.data;
         const workingDays = { ...cabinet.workingDays, ...(data.cabinet?.workingDays || {}) };
@@ -100,7 +100,7 @@ function EditCabinet() {
 
     try {
       const res = await axios.post(
-        `http://localhost/medicalapp/Backend/SuperAdmin/edit_cabinet.php?id=${id}`,
+        `http://localhost/Backend/SuperAdmin/edit_cabinet.php?id=${id}`,
         {
           ...cabinet,
           workingDays: cabinet.workingDays,
