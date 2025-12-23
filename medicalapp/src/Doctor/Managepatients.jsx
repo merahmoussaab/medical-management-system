@@ -11,7 +11,7 @@ function ManagePatient() {
   const navigate = useNavigate();
   const [patients, setPatients] = useState([]);
 
-  
+
   const fetchPatients = async () => {
     try {
       const res = await axios.get("http://localhost/Backend/Doctor/Managepatients.php");
