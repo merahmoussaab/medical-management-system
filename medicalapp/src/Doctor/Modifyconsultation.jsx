@@ -1,92 +1,160 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import axios from "axios";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import { HashLink } from "react-router-hash-link";
 import { BackButton, SaveButton } from "../components/buttons";
-import axios from "axios";
-import "./managepatients.css";
+import { useNavigate, useParams } from "react-router-dom";
+import "./modifypatient.css";
 
 function ModifyConsultation() {
-  const { id } = useParams();
-  const [consultation, setConsultation] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+  const { consultation_id } = useParams(); // matches route :consultation_id
 
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    patient_id: "",
+    patient_name: "",
+    consultation_date: "",
+    diagnosis: "",
+    prescription: "",
+    notes: "",
+  });
+
+  // Fetch consultation from server
   useEffect(() => {
-    const fetchConsultation = async () => {
-      try {
-        const res = await axios.get("http://localhost/Backend/Doctor/Consultation.php");
-        const c = (res.data || []).find((c) => c.id.toString() === id.toString());
-        setConsultation(c);
-      } catch (err) {
+    if (!consultation_id) {
+      alert("Consultation ID missing");
+      navigate("/Doctor/Managepatients");
+      return;
+    }
+
+    axios
+      .get(`http://localhost/Backend/Doctor/GetConsultation.php?id=${consultation_id}`)
+      .then((res) => {
+        if (res.data.success) {
+          const c = res.data.consultation;
+          setFormData({
+            patient_id: c.patient_id,
+            patient_name: c.patient_name || "",
+            consultation_date: c.consultation_date,
+            diagnosis: c.consultation_diagnosis,
+            prescription: c.consultation_prescription,
+            notes: c.consultation_notes || "",
+          });
+        } else {
+          alert(res.data.error || "Failed to fetch consultation");
+        }
+      })
+      .catch((err) => {
         console.error(err);
-        alert("Failed to load consultation");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchConsultation();
-  }, [id]);
+        alert("Server error fetching consultation");
+      });
+  }, [consultation_id, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!consultation) return;
+    setLoading(true);
 
-    const form = e.target;
     const data = {
-      consultation_id: consultation.id,
-      diagnosis: form.diagnosis.value.trim(),
-      prescription: form.prescription.value.trim(),
-      notes: form.notes.value.trim()
+      consultation_id,
+      patient_id: formData.patient_id,
+      consultation_date: formData.consultation_date,
+      diagnosis: formData.diagnosis,
+      prescription: formData.prescription,
+      notes: formData.notes,
+      doctor_id: 1, // TEMP: replace with session later
     };
 
-    if (!data.diagnosis || !data.prescription) return alert("Please fill in all required fields.");
+    if (!data.patient_id || !data.consultation_date || !data.diagnosis || !data.prescription) {
+      alert("Please fill all required fields.");
+      setLoading(false);
+      return;
+    }
 
     try {
       const res = await axios.post(
-        "http://localhost/Backend/Doctor/Modifyconsultation.php",
+        "http://localhost/Backend/Doctor/ModifyConsultation.php",
         data,
         { headers: { "Content-Type": "application/json" } }
       );
 
-      if (res.data?.success) {
-        alert(res.data.success);
-        window.location.href = "/Doctor/Consultations";
-      } else if (res.data?.error) {
-        alert(res.data.error);
+      if (res.data.success) {
+        alert("✅ Consultation updated successfully!");
+        navigate(`/Doctor/Consultations/${data.patient_id}`);
+      } else {
+        alert(res.data.error || "Failed to update consultation");
       }
     } catch (err) {
       console.error(err);
-      alert("Server connection failed.");
+      alert("Server error");
+    } finally {
+      setLoading(false);
     }
   };
 
-  if (loading) return <p>Loading consultation...</p>;
-  if (!consultation) return <p>Consultation not found.</p>;
-
   return (
     <Layout role="doctor">
-      <Navbar title="Modify Consultation" username="Dr. Rayan" />
+      <Navbar title="Doctor Dashboard" username="Dr. Rayan" />
+
       <div className="modify-container">
         <div className="main">
-          <h2 id="modifytitle">Modify Consultation — {consultation.id}</h2>
+          <h2 id="modifytitle">Modify Consultation</h2>
 
           <form id="modifyform" onSubmit={handleSubmit}>
             <div id="grp">
-              <label>Diagnosis *</label>
-              <input type="text" name="diagnosis" defaultValue={consultation.diagnosis} />
+              <label>Patient</label>
+              <input type="text" value={formData.patient_name} disabled />
+              <input type="hidden" name="patient_id" value={formData.patient_id} />
             </div>
+
+            <div id="grp">
+              <label>Date *</label>
+              <input
+                type="date"
+                name="date"
+                value={formData.consultation_date}
+                onChange={(e) =>
+                  setFormData({ ...formData, consultation_date: e.target.value })
+                }
+                required
+              />
+            </div>
+
+            <div id="grp">
+              <label>Diagnosis *</label>
+              <input
+                type="text"
+                name="diagnosis"
+                value={formData.diagnosis}
+                onChange={(e) => setFormData({ ...formData, diagnosis: e.target.value })}
+                required
+              />
+            </div>
+
             <div id="grp">
               <label>Prescription *</label>
-              <textarea name="prescription" defaultValue={consultation.prescription} />
+              <textarea
+                name="prescription"
+                value={formData.prescription}
+                onChange={(e) =>
+                  setFormData({ ...formData, prescription: e.target.value })
+                }
+                required
+              />
             </div>
+
             <div id="grp">
               <label>Notes</label>
-              <textarea name="notes" defaultValue={consultation.notes} />
+              <textarea
+                name="notes"
+                value={formData.notes}
+                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+              />
             </div>
+
             <div id="btn">
-              <HashLink to="/Doctor/Consultations"><BackButton /></HashLink>
-              <SaveButton type="submit" />
+              <BackButton onClick={() => navigate(-1)} />
+              <SaveButton type="submit" disabled={loading} />
             </div>
           </form>
         </div>

@@ -116,7 +116,7 @@ function App() {
         <Route path="/Doctor/availability" element={<Availability />} />
         <Route path="/Doctor/Medicalrecord" element={<DoctorMedicalRecord />} />
         <Route path="/Doctor/Managepatients" element={<ManagePatients />} />
-        <Route path="/Doctor/Modifypatient" element={<Modifypatient />} />
+        <Route path="/Doctor/Modifypatient/:id" element={<Modifypatient />} />
         <Route path="/Doctor/Addpatient" element={<Addpatient />} />
         <Route path="/Doctor/Appointment" element={<Appointment />} />
         <Route path="/Doctor/Addappointment" element={<Addappointment />} />
@@ -129,7 +129,9 @@ function App() {
         <Route path="/Doctor/Viewconsultation/:id" element={<ViewConsultation />} />
         <Route path="/Doctor/Modifyappointment" element={<ModifyAppointment />} />
         <Route path="/Doctor/Viewappointment/:id" element={<ViewAppointment />} />
-        <Route path="/Doctor/Modifyconsultation/:id" element={<ModifyConsultation />} />
+        <Route path="/Doctor/ModifyConsultation/:consultation_id" element={<ModifyConsultation />} />
+
+
 
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="/super-admin/manage-doctors" element={<ManageDoctors />} />

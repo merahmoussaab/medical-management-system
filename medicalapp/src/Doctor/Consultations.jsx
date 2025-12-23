@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import { HashLink } from "react-router-hash-link";
 import { BackButton } from "../components/buttons";
 import { FaEye, FaEdit } from "react-icons/fa";
 import { useNavigate, useParams } from "react-router-dom";
@@ -11,6 +10,7 @@ import "./managepatients.css";
 function Consultation() {
   const navigate = useNavigate();
   const { id } = useParams(); // patient_id (users.id)
+
   const [consultations, setConsultations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -97,19 +97,31 @@ function Consultation() {
           </tbody>
         </table>
 
-        <div className="dashtop" style={{ marginTop: 20 }}>
-          <HashLink to="/Doctor/Managepatients">
-            <BackButton />
-          </HashLink>
 
-          <HashLink to={`/Doctor/Addconsultation/${id}`}>
-            <button id="add">➕ Add Consultation</button>
-          </HashLink>
+        <div className="dashtop" style={{ marginTop: 20, display: "flex", gap: "10px" }}>
+          <div style={{ display: "inline-block" }}>
+            <BackButton onClick={() => navigate("/Doctor/Managepatients")} />
+          </div>
+
+          <div style={{ display: "inline-block" }}>
+            <button
+              id="add"
+              onClick={() =>
+                navigate("/Doctor/Addconsultation", {
+                  state: { patient_id: id },
+                })
+              }
+            >
+              ➕ Add Consultation
+            </button>
+          </div>
+
         </div>
       </div>
     </Layout>
   );
 }
+
 
 export default Consultation;
 
