@@ -9,9 +9,13 @@ import { useNavigate } from "react-router-dom";
 import MapPicker from "../components/mappicker";
 
 function AddCabinet() {
-  const [doctors, setDoctors] = useState([]);
-  const [superDoctors, setSuperDoctors] = useState([]);
+  const navigate = useNavigate();
   const weekDays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+  const [availableDocs, setAvailableDocs] = useState([]);
+  const [selectedDoctorId, setSelectedDoctorId] = useState("");
+  const [coordinates, setCoordinates] = useState({ lat: "", lng: "" });
+  const [limit, setLimit] = useState(10);
 
   const [cabinet, setCabinet] = useState({
     name: "",
@@ -24,161 +28,150 @@ function AddCabinet() {
     }), {}),
   });
 
-  const [selectedDoctorId, setSelectedDoctorId] = useState("");
-  const [coordinates, setCoordinates] = useState({ lat: "", lng: "" });
-  const [limit, setLimit] = useState(10);
-  const navigate = useNavigate();
-
   useEffect(() => {
-    axios
-      .get("http://localhost/Backend/SuperAdmin/add_cabinet.php", { withCredentials: true })
+    axios.get("http://localhost/Backend/SuperAdmin/add_cabinet.php", { withCredentials: true })
       .then(res => {
         if (res.data.success) {
-          setDoctors(res.data.doctors || []);
-          setSuperDoctors(res.data.superDoctors || []);
+          setAvailableDocs(res.data.doctors || []);
           setLimit(res.data.limit || 10);
         }
       })
-      .catch((err) => console.error("Error fetching data:", err));
+      .catch(err => console.error("Error fetching unassigned doctors:", err));
   }, []);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setCabinet(prev => ({ ...prev, [name]: value }));
-  };
 
   const handleDayChange = (day, field, value) => {
     setCabinet(prev => ({
       ...prev,
-      workingDays: {
-        ...prev.workingDays,
-        [day]: { ...prev.workingDays[day], [field]: value }
-      },
+      workingDays: { ...prev.workingDays, [day]: { ...prev.workingDays[day], [field]: value } },
     }));
   };
 
-  const addDoctor = () => {
+  const addDoctorToList = () => {
     if (!selectedDoctorId) return;
-    if (cabinet.doctors.length >= limit) {
-      alert(`Maximum ${limit} doctors allowed`);
-      return;
-    }
-    if (cabinet.doctors.some(d => d.id === Number(selectedDoctorId))) {
-      alert("Doctor already assigned.");
-      return;
-    }
-    const doctor = doctors.find(d => d.id === Number(selectedDoctorId));
-    if (!doctor) return;
+    const docId = Number(selectedDoctorId);
+
+    if (cabinet.doctors.length >= limit) return alert(`Limit is ${limit}`);
+    if (cabinet.doctors.some(d => d.id === docId)) return alert("Already in list");
+
+    const doctor = availableDocs.find(d => d.id === docId);
     setCabinet(prev => ({ ...prev, doctors: [...prev.doctors, doctor] }));
     setSelectedDoctorId("");
   };
 
-  const removeDoctor = (id) => {
-    setCabinet(prev => ({ ...prev, doctors: prev.doctors.filter(d => d.id !== id) }));
+  // --- MODIFICATION START: UNLINK ALERT ---
+  const removeDoctorFromList = (id, name) => {
+    const confirmUnlink = window.confirm(`Are you sure you want to remove Dr. ${name} from this cabinet?`);
+
+    if (confirmUnlink) {
+      setCabinet(prev => ({
+        ...prev,
+        doctors: prev.doctors.filter(d => d.id !== id),
+        // If the unlinked doctor was the manager, reset the manager field
+        superDoctorId: prev.superDoctorId == id ? "" : prev.superDoctorId
+      }));
+    }
   };
+  // --- MODIFICATION END ---
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!cabinet.name.trim() || !coordinates.lat || !coordinates.lng) {
-      alert("Please fill cabinet name and select location on map");
+      alert("Please enter a cabinet name and select a location on the map.");
       return;
     }
 
     try {
-      const res = await axios.post(
-        "http://localhost/Backend/SuperAdmin/add_cabinet.php",
-        { ...cabinet, coordinates },
-        { withCredentials: true }
-      );
+      const res = await axios.post("http://localhost/Backend/SuperAdmin/add_cabinet.php",
+        { ...cabinet, coordinates }, { withCredentials: true });
       if (res.data.success) {
-        alert("Cabinet added successfully!");
+        alert("Cabinet Created Successfully!");
         navigate("/super-admin/cabinets");
       } else {
-        alert(res.data.error || "Add failed");
+        alert(res.data.error);
       }
-    } catch (err) {
-      console.error(err);
-      alert("Server error");
-    }
+    } catch (err) { alert("Server Error while saving cabinet"); }
   };
 
   return (
     <Layout role="superadmin">
-      <Navbar title="Add Cabinet" username="Super Admin" />
+      <Navbar title="Add New Cabinet" username="Super Admin" />
       <div className="dashboard-container">
 
-        {/* Step 1: Assignment */}
         <div className="edit-profile-card">
-          <h2 className="edit-title">Assign Doctors (Optional)</h2>
+          <h2 className="edit-title">Assign Doctors & Manager</h2>
+
           <div className="doctor-list">
-            {cabinet.doctors.length === 0 ? <p>No doctors assigned.</p> :
+            {cabinet.doctors.length === 0 ? <p className="empty-msg">No doctors added yet.</p> :
               cabinet.doctors.map(doc => (
                 <div className="doctor-item" key={doc.id}>
-                  <div className="doctor-info">
-                    <span>{doc.fullname}</span>
-                    <span>{doc.specialty}</span>
-                  </div>
-                  <UnlinkButton onClick={() => removeDoctor(doc.id)} />
+                  <span>{doc.fullname} ({doc.specialty})</span>
+                  {/* Pass the name to the alert function */}
+                  <UnlinkButton onClick={() => removeDoctorFromList(doc.id, doc.fullname)} />
                 </div>
               ))
             }
           </div>
+
           <div className="doctor-select-row">
             <select value={selectedDoctorId} onChange={e => setSelectedDoctorId(e.target.value)}>
-              <option value="">-- Select Doctor --</option>
-              {doctors.map(d => <option key={d.id} value={d.id}>{d.fullname} ({d.specialty})</option>)}
+              <option value="">-- Select Unassigned Doctor --</option>
+              {availableDocs.filter(ad => !cabinet.doctors.some(cd => cd.id === ad.id)).map(d => (
+                <option key={d.id} value={d.id}>{d.fullname}</option>
+              ))}
             </select>
-            <button type="button" onClick={addDoctor} className="assign-doctor-btn">Assign Doctor</button>
+            <button type="button" onClick={addDoctorToList} className="assign-doctor-btn">Add to Cabinet</button>
           </div>
-          <div className="form-group">
-            <label>Super Doctor (Optional)</label>
-            <select name="superDoctorId" value={cabinet.superDoctorId} onChange={handleChange}>
-              <option value="">-- Select Super Doctor --</option>
-              {superDoctors.map(sd => <option key={sd.id} value={sd.id}>{sd.specialty}</option>)}
+
+          <div className="form-group" style={{ marginTop: "20px" }}>
+            <label>Cabinet Manager (Super Doctor)</label>
+            <select
+              value={cabinet.superDoctorId}
+              onChange={e => setCabinet({ ...cabinet, superDoctorId: e.target.value })}
+            >
+              <option value="">-- No Manager Assigned --</option>
+              {cabinet.doctors.map(d => (
+                <option key={d.id} value={d.id}>{d.fullname}</option>
+              ))}
             </select>
           </div>
         </div>
 
-        {/* Step 2: Cabinet Details */}
         <div className="edit-profile-card">
           <h2 className="edit-title">Cabinet Details</h2>
-          <form className="edit-form" onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} className="edit-form">
             <div className="form-group">
               <label>Cabinet Name *</label>
-              <input type="text" name="name" value={cabinet.name} onChange={handleChange} required />
+              <input type="text" placeholder="Enter cabinet name" value={cabinet.name} onChange={e => setCabinet({ ...cabinet, name: e.target.value })} required />
             </div>
 
             <div className="form-group">
               <label>Location Address</label>
-              <input type="text" value={cabinet.location || ""} readOnly placeholder="Select on map..." />
+              <input type="text" value={cabinet.location} readOnly placeholder="Select a point on the map..." />
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label>Latitude</label>
+                <input type="text" value={coordinates.lat} disabled placeholder="0.000000" />
+              </div>
+              <div className="form-group">
+                <label>Longitude</label>
+                <input type="text" value={coordinates.lng} disabled placeholder="0.000000" />
+              </div>
             </div>
 
             <div className="form-group">
-              <label>Latitude</label>
-              <input type="text" value={coordinates.lat || ""} disabled placeholder="0.0000" />
+              <label>Pick Location on Map *</label>
+              <MapPicker coordinates={coordinates} setCoordinates={setCoordinates} setAddress={addr => setCabinet(prev => ({ ...prev, location: addr }))} />
             </div>
 
-            <div className="form-group">
-              <label>Longitude</label>
-              <input type="text" value={coordinates.lng || ""} disabled placeholder="0.0000" />
-            </div>
-
-            <div className="form-group">
-              <label>Select Location on Map *</label>
-              <MapPicker
-                coordinates={coordinates}
-                setCoordinates={setCoordinates}
-                setAddress={addr => setCabinet(prev => ({ ...prev, location: addr }))}
-              />
-            </div>
-
-            <h3 className="section-title">Working Days</h3>
+            <h3 className="section-title">Schedule / Working Days</h3>
             <div className="working-days-container">
               {weekDays.map(day => (
                 <div key={day} className="day-card">
                   <label className="day-label">
                     <input type="checkbox" checked={cabinet.workingDays[day].active} onChange={e => handleDayChange(day, 'active', e.target.checked)} />
-                    <span style={{ textTransform: 'capitalize' }}>{day}</span>
+                    <span>{day}</span>
                   </label>
                   {cabinet.workingDays[day].active && (
                     <div className="time-inputs">

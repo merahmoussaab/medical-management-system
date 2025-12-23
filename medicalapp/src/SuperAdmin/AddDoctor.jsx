@@ -5,6 +5,7 @@ import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { SaveButton, BackButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
+import { FaEye, FaEyeSlash } from "react-icons/fa"; // Added for password toggle
 import "../main.css";
 import "./superadmin.css";
 
@@ -12,6 +13,7 @@ function AddDoctor() {
   const navigate = useNavigate();
   const [cabinets, setCabinets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showPassword, setShowPassword] = useState(false); // Toggle state
   const [doctor, setDoctor] = useState({
     name: "",
     email: "",
@@ -36,7 +38,6 @@ function AddDoctor() {
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
-    // Check doctor limit when selecting a cabinet
     if (name === "cabinet_id" && value !== "") {
       const selected = cabinets.find(c => c.cabinet_id == value);
       if (selected && Number(selected.doctor_count) >= Number(selected.max_doctors)) {
@@ -54,12 +55,27 @@ function AddDoctor() {
   const handleStartDateChange = (e) => {
     const startDate = e.target.value;
     if (!startDate) return;
-    const [year, month] = startDate.split("-").map(Number);
+
+    const selectedDate = new Date(startDate + "-01");
     const today = new Date();
-    let years = today.getFullYear() - year;
-    let months = (today.getMonth() + 1) - month;
-    if (months < 0) { years -= 1; months += 12; }
-    setDoctor(prev => ({ ...prev, startDate, experience: { years, months } }));
+
+    let years = today.getFullYear() - selectedDate.getFullYear();
+    let months = today.getMonth() - selectedDate.getMonth();
+
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+
+    // Ensure we don't show negative experience if they pick a future date
+    const finalYears = Math.max(0, years);
+    const finalMonths = Math.max(0, months);
+
+    setDoctor(prev => ({
+      ...prev,
+      startDate,
+      experience: { years: finalYears, months: finalMonths }
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -104,14 +120,45 @@ function AddDoctor() {
               <label>Specialty *</label>
               <input type="text" name="specialty" value={doctor.specialty} onChange={handleChange} required />
             </div>
+
             <div className="form-group">
               <label>Start Date (to calculate experience) *</label>
               <input type="month" name="startDate" value={doctor.startDate} onChange={handleStartDateChange} required />
             </div>
+
+            {/* EXPERIENCE DISPLAY FIELD */}
             <div className="form-group">
-              <label>Password *</label>
-              <input type="password" name="password" value={doctor.password} onChange={handleChange} minLength="6" required />
+              <label>Calculated Experience</label>
+              <input
+                type="text"
+                readOnly
+                className="readonly-input"
+                value={doctor.startDate ? `${doctor.experience.years} Years, ${doctor.experience.months} Months` : "Select a start date"}
+                style={{ backgroundColor: "#f0f2f5", color: "#555", fontWeight: "600", border: "1px dashed #ccc" }}
+              />
             </div>
+
+            <div className="form-group" style={{ position: 'relative' }}>
+              <label>Password *</label>
+              <div className="password-wrapper" style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                <input
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  value={doctor.password}
+                  onChange={handleChange}
+                  minLength="6"
+                  required
+                  style={{ width: '100%' }}
+                />
+                <span
+                  onClick={() => setShowPassword(!showPassword)}
+                  style={{ position: 'absolute', right: '15px', cursor: 'pointer', color: '#666' }}
+                >
+                  {showPassword ? <FaEyeSlash /> : <FaEye />}
+                </span>
+              </div>
+            </div>
+
             <div className="form-group">
               <label className="checkbox-wrapper">
                 <input
@@ -124,6 +171,7 @@ function AddDoctor() {
                 <span className="checkbox-label">Mark as Super Doctor ⭐</span>
               </label>
             </div>
+
             <div className="form-group">
               <label>Assign to Cabinet *</label>
               <select name="cabinet_id" value={doctor.cabinet_id} onChange={handleChange} required>
@@ -135,6 +183,7 @@ function AddDoctor() {
                 ))}
               </select>
             </div>
+
             <div className="form-button">
               <HashLink to="/super-admin/manage-doctors"><BackButton /></HashLink>
               <SaveButton type="submit" />

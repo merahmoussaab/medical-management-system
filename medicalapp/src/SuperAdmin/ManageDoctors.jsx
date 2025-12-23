@@ -31,7 +31,6 @@ function ManageDoctors() {
       })
       .catch((err) => {
         console.error("Failed to fetch doctors:", err);
-        alert("Failed to fetch doctors from server");
         setLoading(false);
       });
   }, []);
@@ -41,12 +40,10 @@ function ManageDoctors() {
     setSearch(value);
     const s = value.toLowerCase();
     const filteredList = doctors.filter((doc) =>
-      (doc.id?.toString() || "").includes(s) ||
       (doc.name || "").toLowerCase().includes(s) ||
       (doc.specialty || "").toLowerCase().includes(s) ||
-      (doc.phone || "").toLowerCase().includes(s) ||
-      (doc.email || "").toLowerCase().includes(s) ||
-      (doc.cabinet_name || "").toLowerCase().includes(s)
+      (doc.cabinet_name || "").toLowerCase().includes(s) ||
+      (doc.email || "").toLowerCase().includes(s)
     );
     setFiltered(filteredList);
   };
@@ -71,21 +68,16 @@ function ManageDoctors() {
         alert(res.data.error || "Failed to delete doctor");
       }
     } catch (err) {
-      console.error("Failed to delete doctor:", err);
       alert("Server error while deleting doctor");
     }
   };
 
-  if (loading) {
-    return (
-      <Layout role="superadmin">
-        <Navbar title="Doctors Management" username="Super Admin" />
-        <div className="dashboard-container">
-          <p>Loading doctors...</p>
-        </div>
-      </Layout>
-    );
-  }
+  if (loading) return (
+    <Layout role="superadmin">
+      <Navbar title="Doctors Management" />
+      <div className="dashboard-container"><p>Loading doctors...</p></div>
+    </Layout>
+  );
 
   return (
     <Layout role="superadmin">
@@ -95,10 +87,7 @@ function ManageDoctors() {
         <div className="dashboard-DA">
           <h2 className="page-title">Doctors Management</h2>
           <div className="top-actions">
-            <button
-              className="btn btn-add"
-              onClick={() => navigate("/super-admin/add-doctor")}
-            >
+            <button className="btn btn-add" onClick={() => navigate("/super-admin/add-doctor")}>
               <FaPlus className="btn-icon" /> Add New Doctor
             </button>
           </div>
@@ -107,7 +96,7 @@ function ManageDoctors() {
         <div className="search">
           <input
             type="text"
-            placeholder="Search by name, specialty, cabinet, email, or phone..."
+            placeholder="Search by name, specialty, cabinet, or email..."
             className="search-input"
             value={search}
             onChange={(e) => handleSearch(e.target.value)}
@@ -135,11 +124,12 @@ function ManageDoctors() {
                   <td>{index + 1}</td>
                   <td>
                     {doc.name}
-                    {doc.is_super && (
+                    {/* Only show star if doctor is a Super Doctor AND assigned to a cabinet */}
+                    {doc.is_super && doc.cabinet_id && (
                       <FaStar
                         className="super-star"
-                        title="Super Doctor"
-                        style={{ marginLeft: "8px" }}
+                        title="Cabinet Manager"
+                        style={{ marginLeft: "8px", color: "#f1c40f" }}
                       />
                     )}
                   </td>
@@ -148,44 +138,24 @@ function ManageDoctors() {
                   <td>{doc.specialty}</td>
                   <td>
                     {doc.cabinet_name ? (
-                      <span style={{ color: "#4b5050ff", fontWeight: "500" }}>
-                        {doc.cabinet_name}
-                      </span>
+                      <span style={{ color: "#2c3e50", fontWeight: "600" }}>{doc.cabinet_name}</span>
                     ) : (
-                      <span style={{ color: "#95a5a6", fontStyle: "italic" }}>
-                        Unassigned
-                      </span>
+                      <span style={{ color: "#e74c3c", fontStyle: "italic" }}>Unassigned</span>
                     )}
                   </td>
                   <td>{doc.experience} years</td>
                   <td className="actions">
-                    <button
-                      className="edit-btn"
-                      onClick={() =>
-                        navigate(`/super-admin/edit-doctor/${doc.id}`, {
-                          state: { doctor: doc }
-                        })
-                      }
-                      title="Edit Doctor"
-                    >
+                    <button className="edit-btn" onClick={() => navigate(`/super-admin/edit-doctor/${doc.id}`, { state: { doctor: doc } })}>
                       <FaEdit />
                     </button>
-                    <button
-                      className="delete-btn"
-                      onClick={() => handleDelete(doc.id, doc.name)}
-                      title="Delete Doctor"
-                    >
+                    <button className="delete-btn" onClick={() => handleDelete(doc.id, doc.name)}>
                       <FaTrash />
                     </button>
                   </td>
                 </tr>
               ))
             ) : (
-              <tr>
-                <td colSpan="8" style={{ textAlign: "center", padding: "20px" }}>
-                  No doctors found.
-                </td>
-              </tr>
+              <tr><td colSpan="8" style={{ textAlign: "center", padding: "20px" }}>No doctors found.</td></tr>
             )}
           </tbody>
         </table>

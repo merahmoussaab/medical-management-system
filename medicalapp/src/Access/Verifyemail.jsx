@@ -10,31 +10,41 @@ function Verifyemail() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const form = e.target;
-    const email = form.email.value.trim();
+    const email = e.target.email.value.trim();
 
-    if (!email) return alert("Please enter your email");
+    if (!email) {
+      alert("Please enter your email address.");
+      return;
+    }
 
     setLoading(true);
 
     try {
-      // Use full localhost path or proxy
+      // Use localhost to avoid 127.0.0.1 CORS conflicts
       const response = await axios.post(
-        "http://127.0.0.1/Backend/Home/Passwordreset/verifyemail.php",
-        { email }
+        "http://localhost/Backend/Home/Passwordreset/verifyemail.php",
+        { email },
+        {
+          headers: { "Content-Type": "application/json" },
+          withCredentials: true
+        }
       );
 
-      const data = response.data;
-
-      if (data.success) {
-        alert("Verification code sent to your email");
-        navigate("/Access/Verifycode", { state: { email, user_id: data.user_id } });
+      if (response.data.success) {
+        alert("A verification code has been sent to your inbox.");
+        // Passing state to the next page
+        navigate("/Access/Verifycode", {
+          state: {
+            email: email,
+            user_id: response.data.user_id
+          }
+        });
       } else {
-        alert(data.message);
+        alert(response.data.message || "Failed to verify email.");
       }
     } catch (error) {
-      console.error(error);
-      alert("Network error. Please try again.");
+      console.error("Axios Error:", error);
+      alert("Network Error: Could not connect to the server. Check your CORS settings.");
     } finally {
       setLoading(false);
     }
@@ -43,14 +53,18 @@ function Verifyemail() {
   return (
     <div className="forget-page">
       <fieldset>
-        <h2 className="title">Verify Your Email</h2>
-        <p className="text">
-          Enter your registered email address to receive a verification code.
-        </p>
+        <h2 className="title">Reset Password</h2>
+        <p className="text">Enter your email to receive a 6-digit verification code.</p>
 
         <form onSubmit={handleSubmit}>
-          <label>Email *</label>
-          <input type="email" name="email" placeholder="Enter your email" />
+          <label>Email Address</label>
+          <input
+            type="email"
+            name="email"
+            placeholder="example@mail.com"
+            required
+            disabled={loading}
+          />
 
           <div id="btns">
             <Link to="/Access/Login">
@@ -58,7 +72,7 @@ function Verifyemail() {
             </Link>
 
             <button type="submit" className="btn primary" disabled={loading}>
-              {loading ? "Sending..." : "Send Verification Code"}
+              {loading ? "Sending..." : "Send Code"}
             </button>
           </div>
         </form>
