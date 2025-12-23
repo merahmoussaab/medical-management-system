@@ -33,7 +33,7 @@ function EditCabinet() {
 
   // Fetch cabinet data
   useEffect(() => {
-    axios.get(`http://localhost/medicalapp/Backend/SuperAdmin/edit_cabinet.php?id=${id}`, { withCredentials: true })
+    axios.get(`http://localhost/Backend/SuperAdmin/edit_cabinet.php?id=${id}`, { withCredentials: true })
       .then(res => {
         const data = res.data;
         const workingDays = { ...cabinet.workingDays, ...(data.cabinet?.workingDays || {}) };
@@ -100,7 +100,7 @@ function EditCabinet() {
 
     try {
       const res = await axios.post(
-        `http://localhost/medicalapp/Backend/SuperAdmin/edit_cabinet.php?id=${id}`,
+        `http://localhost/Backend/SuperAdmin/edit_cabinet.php?id=${id}`,
         {
           ...cabinet,
           workingDays: cabinet.workingDays,
@@ -116,7 +116,9 @@ function EditCabinet() {
       if (res.data.success) {
         alert("Cabinet updated successfully!");
         navigate("/super-admin/cabinets");
-      } else alert(res.data.error || "Update failed");
+      } else {
+        alert(res.data.error || "Update failed");
+      }
     } catch (err) {
       console.error(err);
       alert("Server error");
@@ -188,7 +190,7 @@ function EditCabinet() {
 
             <div>
               <HashLink to="/super-admin/cabinets"><BackButton /></HashLink>
-              <SaveButton onClick={handleSubmit} />
+              <SaveButton type="submit" />
             </div>
           </form>
         </div>

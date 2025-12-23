@@ -14,9 +14,7 @@ function Login() {
     return regex.test(email);
   };
 
-
   const handleSubmit = async (e) => {
-
     e.preventDefault();
 
     const form = e.target;
@@ -34,11 +32,14 @@ function Login() {
     }
 
     try {
-      const response = await axios.post("http://localhost/Backend/Home/API/login.php", { email, password });
+      const response = await axios.post(
+        "http://localhost/Backend/Home/API/login.php",
+        { email, password }
+      );
+
       const data = response.data;
 
       if (data.success) {
-
         const emailPrefix = email.toLowerCase().split("@")[0];
 
         if (emailPrefix.startsWith("superad")) {
@@ -58,16 +59,12 @@ function Login() {
           navigate("/Patient/Dashboard");
         }
       } else {
-
         alert(data.message || "User not found. Please register.");
       }
     } catch (error) {
       console.log(error);
       alert("Network error. Please try again.");
     }
-
-
-
   };
 
   return (
@@ -76,18 +73,10 @@ function Login() {
         <h2 id="modifytitle">Login To Your Account</h2>
         <form onSubmit={handleSubmit}>
           <label>Email *</label>
-          <input
-            type="email"
-            placeholder="Enter your email"
-            name="email"
-          />
+          <input type="email" placeholder="Enter your email" name="email" />
 
           <label>Password *</label>
-          <input
-            type="password"
-            placeholder="Enter your password"
-            name="password"
-          />
+          <input type="password" placeholder="Enter your password" name="password" />
 
           <div className="forgot-container">
             <HashLink to="/Access/Verifyemail" className="forgot-link">

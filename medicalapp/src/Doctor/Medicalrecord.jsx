@@ -3,14 +3,11 @@ import axios from "axios";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { BackButton, SaveButton } from "../components/buttons";
-import { useParams, useNavigate } from "react-router-dom";
+import { HashLink } from "react-router-hash-link";
 import "../main.css";
 import "./managepatients.css";
 
 function Medicalrecord() {
-  const { id } = useParams(); // Patient ID from URL
-  const navigate = useNavigate();
-
   const [notes, setNotes] = useState("");
   const [file, setFile] = useState(null);
 
@@ -27,7 +24,6 @@ function Medicalrecord() {
     const formData = new FormData();
     formData.append("file", file);
     formData.append("notes", notes);
-    formData.append("patient_id", id); // Pass patient ID to backend
 
     try {
       const res = await axios.post(
@@ -37,7 +33,7 @@ function Medicalrecord() {
 
       if (res.data?.success) {
         alert(res.data.success);
-        navigate("/Doctor/Managepatients"); // Redirect after success
+        window.location.href = "/Doctor/Managepatients";
       } else if (res.data?.error) {
         alert("Error: " + res.data.error);
       } else {
@@ -51,10 +47,10 @@ function Medicalrecord() {
 
   return (
     <Layout role="doctor">
-      <Navbar title="Add Patient Medical Record" username="Dr. Rayan" />
+      <Navbar title="Patient Medical Folder" username="Dr. Rayan" />
 
       <div className="dashboard-container">
-        <h2 className="page-title">Add Medical Record</h2>
+        <h2 className="page-title">Patient Medical Folder</h2>
 
         <form className="medical-form" onSubmit={handleSubmit}>
           <div className="form-group">
@@ -78,7 +74,9 @@ function Medicalrecord() {
           </div>
 
           <div className="button-group">
-            <BackButton onClick={() => navigate("/Doctor/Managepatients")} />
+            <HashLink to="/Doctor/Managepatients">
+              <BackButton />
+            </HashLink>
             <SaveButton type="submit" />
           </div>
         </form>

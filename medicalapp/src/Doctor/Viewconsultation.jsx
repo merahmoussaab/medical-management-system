@@ -11,6 +11,7 @@ function ViewConsultation() {
   const { id } = useParams();
   const [consultation, setConsultation] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchConsultation = async () => {
@@ -18,10 +19,15 @@ function ViewConsultation() {
         const res = await axios.get(
           `http://localhost/Backend/Doctor/Viewconsultation.php?id=${id}`
         );
-        setConsultation(res.data);
+
+        if (res.data.error) {
+          setError(res.data.error);
+        } else {
+          setConsultation(res.data);
+        }
       } catch (err) {
         console.error(err);
-        alert("Failed to load consultation");
+        setError("Failed to load consultation");
       } finally {
         setLoading(false);
       }
@@ -33,6 +39,7 @@ function ViewConsultation() {
   return (
     <Layout role="doctor">
       <Navbar title="Doctor Dashboard" username="Dr. Rayan" />
+
       <div className="dashboard">
         <div className="dashtop">
           <h2 id="title">Consultation Details</h2>
@@ -40,6 +47,8 @@ function ViewConsultation() {
 
         {loading ? (
           <p style={{ textAlign: "center", marginTop: "40px" }}>Loading...</p>
+        ) : error ? (
+          <p style={{ textAlign: "center", marginTop: "40px", color: "red" }}>{error}</p>
         ) : consultation ? (
           <div
             style={{
@@ -65,14 +74,17 @@ function ViewConsultation() {
           </p>
         )}
 
-        <div
-          className="dashtop"
-          style={{ marginTop: "30px", justifyContent: "center" }}
-        >
-          <HashLink to="/Doctor/Consultation/{id}">
-            <BackButton />
-          </HashLink>
-        </div>
+       
+        {consultation?.patient_id && (
+          <div
+            className="dashtop"
+            style={{ marginTop: "30px", justifyContent: "center" }}
+          >
+            <HashLink to={`/Doctor/Consultations/${consultation.patient_id}#title`}>
+              <BackButton />
+            </HashLink>
+          </div>
+        )}
       </div>
     </Layout>
   );
