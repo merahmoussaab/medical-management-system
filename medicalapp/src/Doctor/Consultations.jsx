@@ -9,7 +9,8 @@ import "./managepatients.css";
 
 function Consultation() {
   const navigate = useNavigate();
-  const { id } = useParams(); 
+  const { id } = useParams(); // patient_id (users.id)
+
   const [consultations, setConsultations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -96,13 +97,12 @@ function Consultation() {
           </tbody>
         </table>
 
+
         <div className="dashtop" style={{ marginTop: 20, display: "flex", gap: "10px" }}>
-          {/* Back Button in "second snippet" style */}
           <div style={{ display: "inline-block" }}>
             <BackButton onClick={() => navigate("/Doctor/Managepatients")} />
           </div>
 
-          {/* Add Consultation Button in "second snippet" style */}
           <div style={{ display: "inline-block" }}>
             <button
               id="add"
@@ -115,10 +115,13 @@ function Consultation() {
               ➕ Add Consultation
             </button>
           </div>
+
         </div>
       </div>
     </Layout>
   );
 }
 
+
 export default Consultation;
+
