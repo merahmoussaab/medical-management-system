@@ -8,39 +8,58 @@ function ViewConsultationPatient() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  // Same data as ConsultationPatient
-  const consultations = {
-    C101: {
-      date: "2025-10-30",
-      diagnosis: "Allergic Rhinitis",
-      prescription: "Cetirizine 10mg",
-      notes: "Follow-up in 2 weeks",
-      doctorId: "D101",
-      doctorName: "Dr. Alice Smith",
-    },
-    C099: {
-      date: "2025-09-15",
-      diagnosis: "Sore Throat",
-      prescription: "Amoxicillin",
-      notes: "Condition improved",
-      doctorId: "D102",
-      doctorName: "Dr. Bob Johnson",
-    },
-    C098: {
-      date: "2025-08-10",
-      diagnosis: "Fever and Cough",
-      prescription: "Paracetamol",
-      notes: "Rest and hydration",
-      doctorId: "D103",
-      doctorName: "Dr. Clara Lee",
-    },
-  };
+  const [consultation, setConsultation] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const consultation = consultations[id];
+  useEffect(() => {
+    const fetchConsultation = async () => {
+      try {
+        const response = await axios.get(
+          "http://localhost/Backend/patient/ViewConsultation.php?consultation_id=" + id
+        );
 
+        if (response.data.success) {
+          setConsultation(response.data.consultation);
+        } else {
+          setError(response.data.error || "Consultation introuvable");
+        }
+      } catch (err) {
+        setError("Impossible de charger les details de la consultation.");
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchConsultation();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <Layout role="patient">
+        <Navbar title="Details Consultation" username="Patient" />
+        <div className="loading-center">
+          <p>Chargement des details... </p>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (error || !consultation) {
+    return (
+      <Layout role="patient">
+        <Navbar title="Details Consultation" username="Patient" />
+        <div className="error-center">
+          <p style={{ color: "#d32f2f" }}>{error || "Consultation introuvable"}</p>
+          <BackButton onClick={() => navigate("/Patient/Consultation")} />
+        </div>
+      </Layout>
+    );
+  }
   return (
     <Layout role="patient">
-      <Navbar title="Patient Dashboard" username="John Doe" />
+      <Navbar title="Patient Dashboard" username="Patient" />
 
       <div className="dashboard">
         <div className="dashtop">
@@ -64,7 +83,7 @@ function ViewConsultationPatient() {
             <p><strong>Diagnosis:</strong> {consultation.diagnosis}</p>
             <p><strong>Prescription:</strong> {consultation.prescription}</p>
             <p><strong>Notes:</strong> {consultation.notes}</p>
-            <p><strong>Doctor:</strong> {consultation.doctorName}</p>
+            <p><strong>Doctor:</strong> {consultation.doctor_name}</p>
 
             <div style={{ marginTop: "25px", textAlign: "center" }}>
               <button
@@ -78,7 +97,7 @@ function ViewConsultationPatient() {
                   cursor: "pointer",
                   fontSize: "16px",
                 }}
-                onClick={() => navigate(`/Patient/RateDoctor/${consultation.doctorId}`)}
+                onClick={() => navigate(`/Patient/RateDoctor/${consultation.doctor_id}?consultation=${consultation.consultation_id}`)}
               >
                 ⭐ Rate This Doctor
               </button>

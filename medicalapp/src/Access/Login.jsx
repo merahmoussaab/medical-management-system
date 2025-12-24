@@ -39,6 +39,9 @@ function Login() {
 
       if (data.success) {
 
+        // Save user info for subsequent requests
+        localStorage.setItem("user", JSON.stringify(data.user));
+
         const emailPrefix = email.toLowerCase().split("@")[0];
 
         if (emailPrefix.startsWith("superad")) {

@@ -231,6 +231,43 @@ function Dashboard() {
 
   /* ======================= RENDER ======================= */
 
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const res = await axios.get("http://localhost/Backend/Patient/Dashboard.php");
+        const doctors = res.data.doctors.map(doc => ({
+          ...doc,
+          ratings: {
+            reception: doc.reception,
+            place: doc.place,
+            hygiene: doc.hygiene,
+            punctuality: doc.punctuality,
+            equipment: doc.equipment,
+            competence: doc.competence,
+          }
+        }));
+        setData({
+          doctors,
+          nextAppointment: res.data.nextAppointment
+        });
+      } catch (err) {
+        alert("Erreur lors du chargement du tableau de bord");
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    const close = e => dropdownRef.current && !dropdownRef.current.contains(e.target) && setDropdownOpen(false);
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+
+
   return (
     <Layout role="patient">
       <Navbar title="Patient Dashboard" username="Walid rez" />
@@ -258,10 +295,10 @@ function Dashboard() {
           </div>
         </div>
 
-       
+
         <div className="search-box">
           <div className="search-container">
-           
+
             {search && (
               <button className="clear-btn" onClick={() => setSearch("")}>
                 ×
@@ -350,4 +387,8 @@ function Dashboard() {
     </Layout>
   );
 }
-export default Dashboard; 
+export default Dashboard;
+
+
+
+

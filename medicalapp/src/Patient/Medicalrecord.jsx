@@ -6,22 +6,39 @@ import { HashLink } from "react-router-hash-link";
 import "../main.css";
 import "../Doctor/managepatients.css";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 
 function Medicalrecord() {
+  const [records, setRecords] = useState([]);
   const [notes, setNotes] = useState("");
   const [file, setFile] = useState(null);
-  const [filesList] = useState([
-    {
-      id: "r1",
-      name: "gastrology documents.pdf",
-      url: "/files/gastrology documents.pdf",
-    },
-    { id: "r2", name: "neurology documents.pdf", url: "/files/neurology documents.pdf" },
-    { id: "r3", name: "dermatology documents.pdf", url: "/files/dermatology documents.pdf" },
-  ]);
-  const [selectedFileUrl, setSelectedFileUrl] = useState("");
-  const fileInputRef = useRef(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [selectedFileUrl, setSelectedFileUrl] = useState(""); 
+
+  const navigate = useNavigate();
+  const fileInputRef = useRef(null); 
+
+  const fetchRecords = async () => {
+    try {
+      const res = await axios.get("http://localhost/Backend/Patient/GetMedicalRecords.php");
+      if (res.data.success) {
+        setRecords(res.data.records);
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Erreur lors du chargement du dossier médical");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  
+  React.useEffect(() => {
+    fetchRecords();
+  }, []);
+
 
   const handleFileChange = (e) => {
     setFile(e.target.files[0]);
@@ -29,35 +46,56 @@ function Medicalrecord() {
 
   const handleSelectChange = (e) => {
     setSelectedFileUrl(e.target.value);
-  };
+  }
 
   const handleDownloadSelected = () => {
     if (!selectedFileUrl) {
-      alert("Please select a file to download.");
+      alert("Please select a file to download");
       return;
     }
-    const link = document.createElement("a");
-    link.href = selectedFileUrl;
     
-    const parts = selectedFileUrl.split("/");
-    link.download = parts[parts.length - 1] || "download";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  };
+    window.open("http://localhost/Backend/" + selectedFileUrl, "_blank");
+  }
 
-  const navigate = useNavigate();
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const form = e.target;
-    const file = form.file.files[0];
-    const notes = form.notes.value.trim();
-    if (!file || !notes) {
-      alert("Please upload before saving.");
+
+    if (!notes.trim() && !file) {
+      alert("Veuillez ajouter une note ou un fichier.");
       return;
     }
-    alert("Your data saved successfully!");
-    navigate("/Patient/Dashboard");
+
+    setSubmitting(true);
+
+    const formData = new FormData();
+    formData.append("notes", notes);
+    if (file) {
+      formData.append("file", file);
+    }
+
+    try {
+      const res = await axios.post(
+        "http://localhost/Backend/Patient/UploadsMedicalRecords.php",
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      
+
+      
+      fetchRecords();
+
+      setNotes("");
+      setFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      setSelectedFileUrl(""); 
+    } catch (err) {
+      alert("Erreur : " + (err.response?.data?.error || "Échec de l'ajout"));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -69,8 +107,11 @@ function Medicalrecord() {
 
         <form className="medical-form" onSubmit={handleSubmit}>
 
+          
+          {loading && <p>Loading records...</p>}
+
           <div className="form-group">
-            <label htmlFor="existing-files">Available files:</label>
+            <label htmlFor="existing-files">Available records (Notes & Files):</label>
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
               <select
                 id="existing-files"
@@ -78,24 +119,49 @@ function Medicalrecord() {
                 value={selectedFileUrl}
                 onChange={handleSelectChange}
               >
-                <option value="">Select file</option>
-                {filesList.map((f) => (
-                  <option key={f.id} value={f.url}>
-                    {f.name}
+                <option value="">Select a record...</option>
+                {records.map((rec) => (
+                  <option key={rec.record_id} value={rec.record_file || ""}>
+                   
+                    #{rec.record_id} {rec.record_notes ? `- ${rec.record_notes.substring(0, 30)}...` : ""} {rec.record_file ? "(File)" : "(No File)"}
                   </option>
                 ))}
               </select>
-              <button type="button" className="download-file-btn" onClick={handleDownloadSelected}>
-                Download
+              <button type="button" className="download-file-btn" onClick={handleDownloadSelected} disabled={!selectedFileUrl}>
+                Download File
               </button>
             </div>
+            
+            {selectedFileUrl === "" && records.length === 0 && !loading && <small>No records found.</small>}
           </div>
 
-          
+          <div className="form-group">
+            <label>Add New Note:</label>
+            <textarea
+              className="form-control"
+              rows="3"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Enter medical notes..."
+            ></textarea>
+          </div>
 
+          <div className="form-group">
+            <label>Upload File:</label>
+            <input
+              type="file"
+              className="form-control"
+              onChange={handleFileChange}
+              ref={fileInputRef}
+            />
+          </div>
 
-          <div className="button-group">
-            <HashLink to= "/Patient/Dashboard">
+          <div className="button-group" style={{ marginTop: "20px" }}>
+            <button type="submit" className="save-btn" disabled={submitting}>
+              {submitting ? "Saving..." : "Save Record"}
+            </button>
+
+            <HashLink to="/Patient/Dashboard">
               <BackButton />
             </HashLink>
           </div>

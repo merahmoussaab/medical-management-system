@@ -4,39 +4,44 @@ import Navbar from "../components/navbar";
 import { FaEye } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import "./Consultation.css";
+import { useState, useEffect } from "react";
+import axios from "axios";
+
+
+
 
 function ConsultationPatient() {
+  const [consultations, setConsultations] = useState([]);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  const consultations = [
-    {
-      id: "C101",
-      date: "2025-10-30",
-      diagnosis: "Allergic Rhinitis",
-      prescription: "Cetirizine 10mg",
-      notes: "Follow-up in 2 weeks",
-      doctorId: "D101",
-      doctorName: "Dr. Alice Smith",
-    },
-    {
-      id: "C099",
-      date: "2025-09-15",
-      diagnosis: "Sore Throat",
-      prescription: "Amoxicillin",
-      notes: "Condition improved",
-      doctorId: "D102",
-      doctorName: "Dr. Bob Johnson",
-    },
-    {
-      id: "C098",
-      date: "2025-08-10",
-      diagnosis: "Fever and Cough",
-      prescription: "Paracetamol",
-      notes: "Rest and hydration",
-      doctorId: "D103",
-      doctorName: "Dr. Clara Lee",
-    },
-  ];
+  useEffect(() => {
+    const fetchConsultations = async () => {
+      const user = JSON.parse(localStorage.getItem("user"));
+      if (!user || !user.user_id) {
+        alert("User not logged in");
+        navigate("/Access/Login");
+        return;
+      }
+
+      try {
+        const res = await axios.get(`http://localhost/Backend/patient/GetConsultations.php?patient_id=${user.user_id}`);
+        if (res.data.success) {
+          setConsultations(res.data.consultations);
+        } else {
+          
+          setConsultations([]);
+        }
+      } catch (err) {
+        alert("Erreur lors du chargement des consultations");
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchConsultations();
+  }, []);
 
   return (
     <Layout role="patient">
@@ -68,18 +73,18 @@ function ConsultationPatient() {
 
             <tbody>
               {consultations.map((c) => (
-                <tr key={c.id}>
-                  <td><span id="pid">{c.id}</span></td>
+                <tr key={c.consultation_id}>
+                  <td><span id="pid">{c.consultation_id}</span></td>
                   <td>{c.date}</td>
                   <td>{c.diagnosis}</td>
                   <td>{c.prescription}</td>
-                  <td>{c.doctorName}</td>
+                  <td>{c.doctor_name}</td>
                   <td id="actions">
                     <button
                       id="more"
                       className="btn-icon"
                       title="View Consultation Details"
-                      onClick={() => navigate(`/Patient/ViewConsultation/${c.id}`)}
+                      onClick={() => navigate(`/Patient/ViewConsultation/${c.consultation_id}`)}
                     >
                       <FaEye />
                     </button>

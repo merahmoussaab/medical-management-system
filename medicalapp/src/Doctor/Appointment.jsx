@@ -32,7 +32,7 @@ function Appointment() {
           </thead>
 
           <tbody>
-       
+
             <tr id="row">
               <td>Current Appointment</td>
               <td>2025-11-01</td>
@@ -46,7 +46,7 @@ function Appointment() {
               </td>
             </tr>
 
-           
+
             <tr>
               <td>Past Appointment</td>
               <td>2025-10-28</td>
@@ -60,7 +60,7 @@ function Appointment() {
               </td>
             </tr>
 
-         
+
             <tr>
               <td>Past Appointment</td>
               <td>2025-10-20</td>
@@ -74,7 +74,7 @@ function Appointment() {
               </td>
             </tr>
 
-            
+
             <tr>
               <td>Past Appointment</td>
               <td>2025-10-12</td>

@@ -19,8 +19,7 @@ function Addappointment() {
       time: form.time.value,
       notes: form.notes.value.trim(),
     };
-
-    // Validation
+     
     if (!data.cabinet) return alert("Select a cabinet");
     if (!data.patientname) return alert("Patient name required");
     if (!data.doctorname) return alert("Doctor name required");

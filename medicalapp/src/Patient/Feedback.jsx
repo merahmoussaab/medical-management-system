@@ -7,129 +7,93 @@ import "../main.css";
 import "../Doctor/managepatients.css";
 import "./feedback.css";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
+
 const criteriaLabels = [
-  "Equipment",
-  "Reception",
-  "Punctuality",
-  "Hygiene",
-  "Competence",
-  "Disponibility",
-  "Place"
+  "Équipement",
+  "Accueil",
+  "Ponctualité",
+  "Hygiène",
+  "Compétence",
+  "Disponibilité",
+  "Lieu / Ambiance",
 ];
 
-const criteriaWeights = [
-  0.15, 
-  0.10, 
-  0.15, 
-  0.10, 
-  0.25, 
-  0.15, 
-  0.10  
+const criteriaKeys = [
+  "equipment",
+  "reception",
+  "punctuality",
+  "hygiene",
+  "competence",
+  "disponibility",
+  "place",
 ];
 
-
-
-function StarRating({ value = 0, max = 5, onChange, name, index }) {
-  const stars = [];
-  for (let i = 1; i <= max; i++) {
-    const filled = i <= value;
-    stars.push(
-      <button
-        key={i}
-        type="button"
-        aria-label={`${name || "rating"}-${index ?? ""}-star-${i}`}
-        onClick={() => onChange && onChange(i)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") onChange && onChange(i);
-        }}
-        style={{
-          cursor: "pointer",
-          background: "transparent",
-          border: "none",
-          padding: "2px 4px",
-          fontSize: "22px",
-          lineHeight: 1,
-        }}
-      >
-        <span
-          style={{
-            color: filled ? "#f5b301" : "#cfcfcf",
-            fontSize: "22px",
-          }}
+function StarRating({ value = 0, onChange }) {
+  return (
+    <div className="star-rating">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <button
+          key={i}
+          type="button"
+          onClick={() => onChange(i)}
+          style={{ background: "none", border: "none", cursor: "pointer", fontSize: "26px" }}
         >
-          {filled ? "★" : "☆"}
-        </span>
-      </button>
-    );
-  }
-  return <div className="star-rating">{stars}</div>;
+          <span style={{ color: i <= value ? "#f5b301" : "#cfcfcf" }}>
+            {i <= value ? "★" : "☆"}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
 }
 
 function Feedback() {
-    const [form, setForm] = useState({
-      criteria: Array(criteriaLabels.length).fill(0),
-      satisfaction: 0,
-      recommend: 0,
-      comments: "",
-    });
+  const [criteria, setCriteria] = useState(
+    criteriaKeys.reduce((acc, key) => ({ ...acc, [key]: 0 }), {})
+  );
+  const [satisfaction, setSatisfaction] = useState(0);
+  const [comments, setComments] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-    const handleInputChange = (e) => {
-      const { name, value, type } = e.target;
-      setForm((prev) => ({
-        ...prev,
-        [name]: type === "number" ? Number(value) : value,
-      }));
-    };
+  const navigate = useNavigate();
 
-    const handleStarChange = (field, val, idx = null) => {
-      if (field === "criteria") {
-        setForm((prev) => {
-          const newCriteria = [...prev.criteria];
-          newCriteria[idx] = val;
-          return { ...prev, criteria: newCriteria };
-        });
-      } else {
-        setForm((prev) => ({ ...prev, [field]: val }));
-      }
-    };
+  const handleStarChange = (key, value) => {
+    setCriteria((prev) => ({ ...prev, [key]: value }));
+  };
 
-    const calculateWSM = (criteria, weights) => {
-      
-      const normalized = criteria.map((v) => v / 5);
-      let score = 0;
-      for (let i = 0; i < normalized.length; i++) {
-        score += normalized[i] * weights[i];
-      }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-      return score; 
-    };
+    if (satisfaction === 0) {
+      alert("Veuillez donner une note de satisfaction globale ⭐");
+      return;
+    }
 
+    setSubmitting(true);
 
-    const navigate = useNavigate();
-    const handleSubmit = (e) => {
-      e.preventDefault();
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (!user || !user.user_id) {
+      alert("User not logged in");
+      navigate("/Access/Login");
+      return;
+    }
 
-      const { criteria, satisfaction, recommend, comments } = form;
+    try {
+      const res = await axios.post("http://localhost/Backend/patient/Feedback.php", {
+        patient_id: user.user_id,
+        subject: "General Feedback",
+        message: comments || "Satisfaction: " + satisfaction + "/5",
+      });
 
-      const hasAnyCriterion =
-        Array.isArray(criteria) && criteria.some((c) => c > 0);
-      const hasAnyRating =
-        hasAnyCriterion || Number(satisfaction) > 0 || Number(recommend) > 0;
-
-      if (!hasAnyRating) {
-        alert("Veuillez noter au moins une étoile avant d'enregistrer.");
-        return;
-      }
-
-    
-      const wsmScore = calculateWSM(criteria, criteriaWeights);
-
-      console.log("WSM Score =", wsmScore.toFixed(4));
-
-      alert("Your data saved successfully!\nWSM Score: " + wsmScore.toFixed(4));
-
+      alert(res.data.success);
       navigate("/Patient/Dashboard");
-    };
+    } catch (err) {
+      alert("Erreur : " + (err.response?.data?.error || "Échec de l'envoi"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
 
   return (
@@ -175,7 +139,7 @@ function Feedback() {
               onChange={(val) => handleStarChange("satisfaction", val)}
             />
           </div>
-          
+
           <div className="form-group">
             <label>Additional Comments:</label>
             <textarea
@@ -187,8 +151,8 @@ function Feedback() {
             ></textarea>
           </div>
 
-         <div className="button-group">
-            <HashLink to= "/Patient/Dashboard">
+          <div className="button-group">
+            <HashLink to="/Patient/Dashboard">
               <BackButton />
             </HashLink>
             <SaveButton type="submit" />
