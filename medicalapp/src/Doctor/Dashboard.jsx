@@ -1,107 +1,106 @@
-import React from "react";
-import { Link } from "react-router-dom";
-
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import Layout from "../components/layout";
-import Navbar from "../components/navbar"
-
+import Navbar from "../components/navbar";
 import "../SuperDoctor/Dashboard.css";
 
-
 function getToday() {
-  return new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+    return new Date().toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+    });
 }
 
 const name = "Dr. rayan";
 
 function Dashboard() {
-  return (
-    <Layout role="doctor">
-        <Navbar title="Doctor Dashboard" username="Dr. rayan" />
+    const [data, setData] = useState({
+        summary: { today: 0, next: "None", pending: 0, totalPatients: 0, totalAssistants: 0, totalDoctors: 0 },
+        appointments: []
+    });
 
-        <div className="dash">
+    useEffect(() => {
+        axios.get("http://localhost/Backend/Doctor/Dashboard.php", { withCredentials: true })
+            .then(res => {
+                if (res.data.success) {
+                    setData(res.data);
+                }
+            })
+            .catch(err => console.error("Database connection error:", err));
+    }, []);
 
+    return (
+        <Layout role="doctor">
+            <Navbar title="Doctor Dashboard" username="Dr. rayan" />
+            <div className="dash">
                 <div className="dashtop">
                     <h2 id="title">Welcome, {name}</h2>
                     <p id="today-date">{getToday()}</p>
+
                 </div>
 
-            
                 <div className="dashmid">
-                    
                     <div id="card">
                         <h3>Today's Appointments</h3>
-                        <p>5</p>
+                        <p>{data.summary.today}</p>
                     </div>
-
                     <div id="card">
                         <h3>Next Appointment</h3>
-                        <p>John Doe — 09:00 AM</p>
+                        <p>{data.summary.next}</p>
                     </div>
-                    
                     <div id="card">
                         <h3>Pending Confirmations</h3>
-                        <p>2</p>
+                        <p>{data.summary.pending}</p>
                     </div>
-
                 </div>
 
-            
                 <div className="todayapp">
-                    <h3>Upcoming Appointments</h3>
+                    <h3>Upcoming Appointments (Max 6)</h3>
                     <table>
                         <thead>
                             <tr>
-                            <th>Time</th>
-                            <th>Patient</th>
-                            <th>Status</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Patient</th>
+                                <th>Status</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                            <td>09:00 AM</td>
-                            <td>John Doe</td>
-                            <td>Confirmed</td>
-                            </tr>
-                            <tr>
-                            <td>10:30 AM</td>
-                            <td>Sarah Smith</td>
-                            <td>Pending</td>
-                            </tr>
-                            <tr>
-                            <td>12:00 PM</td>
-                            <td>Alex Johnson</td>
-                            <td>pending</td>
-                            </tr>
+                            {data.appointments.length > 0 ? data.appointments.map((app, index) => (
+                                <tr key={index}>
+                                    <td>{new Date(app.appointment_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</td>
+                                    <td>{app.appointment_time.substring(0, 5)}</td>
+                                    <td>{app.name} {app.last_name}</td>
+                                    <td>{app.appointment_status}</td>
+                                </tr>
+                            )) : (
+                                <tr><td colSpan="4">No upcoming appointments</td></tr>
+                            )}
                         </tbody>
                     </table>
                 </div>
 
-
                 <div className="dashbottom">
                     <div className="dashmid">
-                        <div id="card" >
+                        <div id="card">
                             <h3>Total Patients</h3>
-                            <p>34</p>
+                            <p>{data.summary.totalPatients}</p>
                         </div>
                         <div id="card">
                             <h3>Total Assistants</h3>
-                            <p>5</p>
+                            <p>{data.summary.totalAssistants}</p>
                         </div>
-
                         <div id="card">
                             <h3>Total Doctors</h3>
-                            <p>4</p>
+                            <p>{data.summary.totalDoctors}</p>
                         </div>
-                    </div>  
+                    </div>
                 </div>
-
-        </div>
-    </Layout>
-  );
+            </div>
+        </Layout>
+    );
 }
+
 export default Dashboard;

@@ -8,7 +8,7 @@ import { BackButton, SaveButton } from "../components/buttons";
 function Medicalrecord() {
   const { id } = useParams(); // This catches '16' from your URL
   const navigate = useNavigate();
-  
+
   const [notes, setNotes] = useState("");
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -25,8 +25,8 @@ function Medicalrecord() {
     setLoading(true);
     try {
       const res = await axios.post(
-        "http://localhost/Backend/Doctor/MedicalRecord.php", 
-        formData, 
+        "http://localhost/Backend/Doctor/MedicalRecord.php",
+        formData,
         { withCredentials: true }
       );
 
@@ -47,24 +47,24 @@ function Medicalrecord() {
     <Layout role="doctor">
       <Navbar title="Patient Record" username="Dr. Rayan" />
       <div className="dashboard-container">
-        <h2 style={{marginTop: "20px"}}>Upload Record for Patient #{id}</h2>
-        <form onSubmit={handleSubmit} style={{display: "flex", flexDirection: "column", gap: "15px", maxWidth: "500px"}}>
+        <h2 style={{ marginTop: "20px" }}>Upload Record for Patient #{id}</h2>
+        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "15px", maxWidth: "500px" }}>
           <div>
             <label>Select PDF Report:</label>
-            <input 
-              type="file" 
-              accept="application/pdf" 
-              onChange={(e) => setFile(e.target.files[0])} 
-              required 
+            <input
+              type="file"
+              accept="application/pdf"
+              onChange={(e) => setFile(e.target.files[0])}
+              required
             />
           </div>
           <div>
             <label>Notes / Diagnosis:</label>
-            <textarea 
+            <textarea
               rows="4"
-              style={{width: "100%"}}
-              value={notes} 
-              onChange={(e) => setNotes(e.target.value)} 
+              style={{ width: "100%" }}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
               required
             />
           </div>

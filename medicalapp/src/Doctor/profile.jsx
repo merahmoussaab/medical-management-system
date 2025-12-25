@@ -1,60 +1,41 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "../main.css";
-import "../SuperAdmin/superadmin.css";
-import { FaUser, FaEnvelope, FaPhoneAlt, FaHospitalAlt, FaEdit } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { FaEnvelope, FaPhoneAlt, FaHospitalAlt, FaEdit } from "react-icons/fa";
 
 function ProfileD() {
   const navigate = useNavigate();
+  const [admin, setAdmin] = useState(null);
 
-  const admin = {
-    name: "Dr Rayan",
-    email: "Rayan@hospital.com",
-    phone: "+213 555 789 123",
-    role: "Doctor",
-    hospital: "ESST Hospital",
-    profilePic: "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
-  };
+  useEffect(() => {
+    axios.get("http://localhost/Backend/Doctor/Profile.php", { withCredentials: true })
+      .then(res => { if (res.data.success) setAdmin(res.data.data); })
+      .catch(err => console.error(err));
+  }, []);
+
+  if (!admin) return <Layout role="doctor"><div>Loading...</div></Layout>;
 
   return (
     <Layout role="doctor">
-      <Navbar title="Profile" username="Dr. Rayan" />
-
+      <Navbar title="Profile" username={admin.name} />
       <div className="dashboard-container">
         <div className="profile-page">
           <div className="profile-card">
             <div className="profile-header">
-              <img
-                src={admin.profilePic}
-                alt="Profile"
-                className="profile-avatar"
-              />
+              <img src={admin.profilePic} alt="Avatar" className="profile-avatar" />
               <h2 className="profile-name">{admin.name}</h2>
               <p className="profile-role">{admin.role}</p>
             </div>
-
             <div className="profile-info">
-              <div className="info-row">
-                <FaEnvelope className="info-icon" />
-                <span>{admin.email}</span>
-              </div>
-              <div className="info-row">
-                <FaPhoneAlt className="info-icon" />
-                <span>{admin.phone}</span>
-              </div>
-              <div className="info-row">
-                <FaHospitalAlt className="info-icon" />
-                <span>{admin.hospital}</span>
-              </div>
+              <div className="info-row"><FaEnvelope /> <span>{admin.email}</span></div>
+              <div className="info-row"><FaPhoneAlt /> <span>{admin.phone}</span></div>
+              <div className="info-row"><FaHospitalAlt /> <span>{admin.hospital || "No Cabinet"}</span></div>
             </div>
-
             <div className="profile-button">
-              <button
-                className="edit-btn"
-                onClick={() => navigate("/doctor/edit-profile")}
-              >
+              {/* Correct dynamic navigation */}
+              <button className="edit-btn" onClick={() => navigate(`/Doctor/edit-profile/${admin.id}`)}>
                 <FaEdit /> Edit Profile
               </button>
             </div>
@@ -64,5 +45,4 @@ function ProfileD() {
     </Layout>
   );
 }
-
 export default ProfileD;
