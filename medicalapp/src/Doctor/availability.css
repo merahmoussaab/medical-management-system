@@ -39,6 +39,150 @@
   font-weight: 500;
 }
 
+/* Container Tweaks */
+.days-mode {
+  max-width: 900px !important;
+}
+
+/* Week Selection View */
+.week-mode #modifyform {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* Existing Schedules List */
+.configured-weeks-list {
+  margin-top: 40px;
+  padding: 20px;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.configured-weeks-list h3 {
+  font-size: 1.1rem;
+  color: #1e293b;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.week-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  transition: all 0.2s ease;
+}
+
+.week-item:hover {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+}
+
+.week-item span {
+  font-weight: 600;
+  color: #334155;
+}
+
+.week-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.week-actions button {
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+  border: 1px solid transparent;
+}
+
+/* Edit Button Style */
+.week-actions button:first-child {
+  background: #eff6ff;
+  color: #2563eb;
+  border-color: #dbeafe;
+}
+
+.week-actions button:first-child:hover {
+  background: #dbeafe;
+}
+
+/* Delete Button Style */
+.del-btn {
+  background: #fff1f2;
+  color: #e11d48;
+  border-color: #ffe4e6 !important;
+}
+
+.del-btn:hover {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+/* Day Boxes (Compact Grid) */
+.days-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.day-box {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.day-header h3 {
+  font-size: 1rem;
+  color: #0f172a;
+  margin: 0;
+}
+
+.time-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.time-select select {
+  flex: 1;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.85rem;
+  color: #334155;
+  background-color: #fff;
+}
+
+.time-select select:disabled {
+  background-color: #f1f5f9;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
 #modifyform input[type="week"] {
   width: 100%;
   padding: 10px 12px;

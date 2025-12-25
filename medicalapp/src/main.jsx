@@ -118,8 +118,8 @@ function App() {
         <Route path="/Doctor/Managepatients" element={<ManagePatients />} />
         <Route path="/Doctor/Modifypatient/:id" element={<Modifypatient />} />
         <Route path="/Doctor/Addpatient" element={<Addpatient />} />
-        <Route path="/Doctor/Appointment" element={<Appointment />} />
-        <Route path="/Doctor/Addappointment" element={<Addappointment />} />
+        <Route path="/Doctor/Appointment/:id" element={<Appointment />} />
+        <Route path="/Doctor/Addappointment/:id" element={<Addappointment />} />
         <Route path="/Doctor/Consultations/:id" element={<Consultation />} />
 
         <Route path="/Doctor/Addconsultation" element={<AddConsultation />} />
@@ -127,7 +127,7 @@ function App() {
         <Route path="/Doctor/edit-profile" element={<Editprofile />} />
         <Route path="/Doctor/Appointmentcalendar" element={<AppointmentcalendarD />} />
         <Route path="/Doctor/Viewconsultation/:id" element={<ViewConsultation />} />
-        <Route path="/Doctor/Modifyappointment" element={<ModifyAppointment />} />
+        <Route path="/Doctor/Modifyappointment/:id" element={<ModifyAppointment />} />
         <Route path="/Doctor/Viewappointment/:id" element={<ViewAppointment />} />
         <Route path="/Doctor/ModifyConsultation/:consultation_id" element={<ModifyConsultation />} />
 

@@ -2,24 +2,28 @@ import React, { useEffect, useState } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { HashLink } from "react-router-hash-link";
-import { FaTrash, FaEdit, FaPlus, FaCalendarAlt, FaStethoscope, FaEye } from "react-icons/fa";
+import { FaTrash, FaEdit, FaPlus, FaCalendarAlt, FaStethoscope, FaEye, FaSearch } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./managepatients.css";
 
-function ManagePatient() {
+function ManagePatients() {
   const navigate = useNavigate();
   const [patients, setPatients] = useState([]);
-
+  const [searchTerm, setSearchTerm] = useState("");
 
   const fetchPatients = async () => {
     try {
+      // Matches the filename Managepatients.php
       const res = await axios.get("http://localhost/Backend/Doctor/Managepatients.php");
-      if (Array.isArray(res.data)) setPatients(res.data);
-      else setPatients([]);
+
+      if (res.data && res.data.patients) {
+        setPatients(res.data.patients);
+        // Cache cabinets for Addappointment.jsx
+        localStorage.setItem("cabinets_list", JSON.stringify(res.data.cabinets));
+      }
     } catch (err) {
-      console.error(err);
-      alert("Failed to fetch patients");
+      console.error("Fetch Error:", err);
     }
   };
 
@@ -27,21 +31,28 @@ function ManagePatient() {
     fetchPatients();
   }, []);
 
-  // Delete patient
+  // Filtering logic for the search bar
+  const filteredPatients = patients.filter((p) => {
+    const search = searchTerm.trim().toLowerCase();
+    if (!search) return true;
+
+    const fullName = `${p.name} ${p.last_name}`.toLowerCase();
+    const email = (p.email || "").toLowerCase();
+    const phone = (p.pn || "").toLowerCase();
+
+    return fullName.includes(search) || email.includes(search) || phone.includes(search);
+  });
+
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this patient?")) return;
-
     try {
       const res = await axios.post("http://localhost/Backend/Doctor/DeletePatient.php", { id });
       if (res.data.success) {
         alert("✅ Patient deleted successfully!");
         setPatients(patients.filter((p) => p.id !== id));
-      } else {
-        alert("❌ Error: " + (res.data.error || "Delete failed"));
       }
     } catch (err) {
-      console.error(err);
-      alert("❌ Failed to delete patient");
+      console.error("Delete Error:", err);
     }
   };
 
@@ -57,6 +68,25 @@ function ManagePatient() {
           </HashLink>
         </div>
 
+        {/* SEARCH BAR */}
+        <div className="search-bar-container" style={{ margin: "20px 0", position: "relative" }}>
+          <FaSearch style={{ position: "absolute", left: "15px", top: "12px", color: "#888" }} />
+          <input
+            type="text"
+            placeholder="Search patient by name, email, or phone..."
+            className="search-input"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            style={{
+              width: "100%",
+              padding: "10px 10px 10px 40px",
+              borderRadius: "8px",
+              border: "1px solid #ddd",
+              fontSize: "16px"
+            }}
+          />
+        </div>
+
         <table className="patienttable">
           <thead>
             <tr>
@@ -69,8 +99,8 @@ function ManagePatient() {
             </tr>
           </thead>
           <tbody>
-            {patients.length > 0 ? (
-              patients.map((p) => (
+            {filteredPatients.length > 0 ? (
+              filteredPatients.map((p) => (
                 <tr key={p.id}>
                   <td>{p.id}</td>
                   <td>{p.name}</td>
@@ -78,17 +108,19 @@ function ManagePatient() {
                   <td>{p.email}</td>
                   <td>{p.pn}</td>
                   <td id="actions">
-                    <button onClick={() => navigate(`/Doctor/Appointment/${p.id}`)}><FaCalendarAlt /></button>
-                    <button onClick={() => navigate(`/Doctor/Consultations/${p.id}`)}><FaStethoscope /></button>
-                    <button onClick={() => navigate(`/Doctor/ViewMedicalRecords/${p.id}`)}><FaEye /></button>
-                    <button onClick={() => navigate(`/Doctor/Modifypatient/${p.id}`)}><FaEdit /></button>
-                    <button onClick={() => handleDelete(p.id)}><FaTrash /></button>
+                    <button onClick={() => navigate(`/Doctor/Appointment/${p.id}`)} title="Schedule"><FaCalendarAlt /></button>
+                    <button onClick={() => navigate(`/Doctor/Consultations/${p.id}`)} title="Consult"><FaStethoscope /></button>
+                    <button onClick={() => navigate(`/Doctor/ViewMedicalRecords/${p.id}`)} title="Records"><FaEye /></button>
+                    <button onClick={() => navigate(`/Doctor/Modifypatient/${p.id}`)} title="Edit"><FaEdit /></button>
+                    <button onClick={() => handleDelete(p.id)} style={{ color: "red" }} title="Delete"><FaTrash /></button>
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan="6">No patients found</td>
+                <td colSpan="6" style={{ textAlign: "center", padding: "30px", color: "#777" }}>
+                  {searchTerm ? `No results found for "${searchTerm}"` : "No patients found"}
+                </td>
               </tr>
             )}
           </tbody>
@@ -98,4 +130,4 @@ function ManagePatient() {
   );
 }
 
-export default ManagePatient;
+export default ManagePatients;
