@@ -8,7 +8,7 @@ import "./modifypatient.css";
 
 function ModifyConsultation() {
   const navigate = useNavigate();
-  const { consultation_id } = useParams(); // matches route :consultation_id
+  const { consultation_id } = useParams();
 
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -29,7 +29,9 @@ function ModifyConsultation() {
     }
 
     axios
-      .get(`http://localhost/Backend/Doctor/GetConsultation.php?id=${consultation_id}`)
+      .get(`http://localhost/Backend/Doctor/GetConsultation.php?id=${consultation_id}`, {
+        withCredentials: true // 👈 Required to verify session
+      })
       .then((res) => {
         if (res.data.success) {
           const c = res.data.consultation;
@@ -62,20 +64,17 @@ function ModifyConsultation() {
       diagnosis: formData.diagnosis,
       prescription: formData.prescription,
       notes: formData.notes,
-      doctor_id: 1, // TEMP: replace with session later
+      // doctor_id is handled by PHP session
     };
-
-    if (!data.patient_id || !data.consultation_date || !data.diagnosis || !data.prescription) {
-      alert("Please fill all required fields.");
-      setLoading(false);
-      return;
-    }
 
     try {
       const res = await axios.post(
-        "http://localhost/Backend/Doctor/ModifyConsultation.php",
+        "http://localhost/Backend/Doctor/Modifyconsultation.php",
         data,
-        { headers: { "Content-Type": "application/json" } }
+        { 
+          headers: { "Content-Type": "application/json" },
+          withCredentials: true // 👈 Required to update record
+        }
       );
 
       if (res.data.success) {
@@ -86,7 +85,7 @@ function ModifyConsultation() {
       }
     } catch (err) {
       console.error(err);
-      alert("Server error");
+      alert(err.response?.data?.error || "Server error");
     } finally {
       setLoading(false);
     }
@@ -95,63 +94,47 @@ function ModifyConsultation() {
   return (
     <Layout role="doctor">
       <Navbar title="Doctor Dashboard" username="Dr. Rayan" />
-
       <div className="modify-container">
         <div className="main">
           <h2 id="modifytitle">Modify Consultation</h2>
-
           <form id="modifyform" onSubmit={handleSubmit}>
             <div id="grp">
               <label>Patient</label>
               <input type="text" value={formData.patient_name} disabled />
-              <input type="hidden" name="patient_id" value={formData.patient_id} />
             </div>
-
             <div id="grp">
               <label>Date *</label>
               <input
                 type="date"
-                name="date"
                 value={formData.consultation_date}
-                onChange={(e) =>
-                  setFormData({ ...formData, consultation_date: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, consultation_date: e.target.value })}
                 required
               />
             </div>
-
             <div id="grp">
               <label>Diagnosis *</label>
               <input
                 type="text"
-                name="diagnosis"
                 value={formData.diagnosis}
                 onChange={(e) => setFormData({ ...formData, diagnosis: e.target.value })}
                 required
               />
             </div>
-
             <div id="grp">
               <label>Prescription *</label>
               <textarea
-                name="prescription"
                 value={formData.prescription}
-                onChange={(e) =>
-                  setFormData({ ...formData, prescription: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, prescription: e.target.value })}
                 required
               />
             </div>
-
             <div id="grp">
               <label>Notes</label>
               <textarea
-                name="notes"
                 value={formData.notes}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               />
             </div>
-
             <div id="btn">
               <BackButton onClick={() => navigate(-1)} />
               <SaveButton type="submit" disabled={loading} />

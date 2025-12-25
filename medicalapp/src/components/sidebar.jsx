@@ -13,7 +13,7 @@ const Sidebar = ({ role }) => {
       { name: "Doctors", link: "/super-admin/manage-doctors" },
       { name: "Assistants", link: "/super-admin/manage-assistants" },
       { name: "Profile", link: "/super-admin/profile" },
-      { name: "Cabinets Management", link: "/super-admin/cabinets"},
+      { name: "Cabinets Management", link: "/super-admin/cabinets" },
       { name: "Logout", link: "/" },
     ],
     doctor: [
@@ -41,9 +41,9 @@ const Sidebar = ({ role }) => {
       { name: "Appointment Calendar", link: "/assistant/appointments" },
       { name: "Logout", link: "/" },
     ],
-  
 
-  patient: [
+
+    patient: [
       { name: "Dashboard", link: "/patient/Dashboard" },
       { name: "My Appointments", link: "/patient/Appointement" },
       { name: "Medical Records", link: "/Patient/Medicalrecord" },
@@ -54,14 +54,38 @@ const Sidebar = ({ role }) => {
     ]
   };
 
-  const handleNavigation = (item) => {
+  const handleNavigation = async (item) => {
     if (item.name === "Logout") {
       const confirmLogout = window.confirm("Are you sure you want to log out?");
       if (!confirmLogout) return;
+
+      try {
+        // Call the backend to destroy the session
+        const res = await axios.post(
+          "http://localhost/Backend/Home/API/logout.php",
+          {},
+          { withCredentials: true }
+        );
+
+        if (res.data.success) {
+          // Clear any local storage if you use it
+          localStorage.removeItem("user_role");
+          // Redirect to login or home
+          navigate("/login");
+          return;
+        }
+      } catch (err) {
+        console.error("Logout failed:", err);
+        // Fallback: navigate anyway if the server is down
+        navigate(item.link);
+        return;
+      }
     }
+
+    // Normal navigation for other items
     navigate(item.link);
   };
- 
+
   return (
     <aside className="sidebar">
       <h2 className="sidebar-role">
@@ -72,11 +96,10 @@ const Sidebar = ({ role }) => {
         <ul className="sidebar-list">
           {items[role]?.map((item, index) => (
             <li
-               key={index}
-                className={`sidebar-item ${
-                  location.pathname === item.link ? "active" : ""
+              key={index}
+              className={`sidebar-item ${location.pathname === item.link ? "active" : ""
                 }`}
-                onClick={() => handleNavigation(item)}
+              onClick={() => handleNavigation(item)}
             >
               {item.name}
             </li>

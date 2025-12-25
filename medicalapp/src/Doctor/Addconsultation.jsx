@@ -27,14 +27,13 @@ function AddConsultation() {
 
     const form = e.target;
 
-    // ✅ Keys exactly match PHP and DB columns
     const data = {
       patient_id: form.patient_id.value,
       consultation_date: form.date.value,
       diagnosis: form.diagnosis.value,
       prescription: form.prescription.value,
       notes: form.notes.value,
-      doctor_id: 1, // temporary; replace with session later
+ 
     };
 
     if (!data.patient_id || !data.consultation_date || !data.diagnosis || !data.prescription) {
@@ -47,7 +46,10 @@ function AddConsultation() {
       const res = await axios.post(
         "http://localhost/Backend/Doctor/AddConsultation.php",
         data,
-        { headers: { "Content-Type": "application/json" } }
+        { 
+          headers: { "Content-Type": "application/json" },
+          withCredentials: true 
+        }
       );
 
       if (res.data.success) {
@@ -58,7 +60,9 @@ function AddConsultation() {
       }
     } catch (err) {
       console.error(err);
-      alert("Server error");
+      
+      const errorMsg = err.response?.data?.error || "Server error";
+      alert(errorMsg);
     } finally {
       setLoading(false);
     }
