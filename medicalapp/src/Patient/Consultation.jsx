@@ -1,14 +1,10 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { FaEye } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
 import "./Consultation.css";
-import { useState, useEffect } from "react";
-import axios from "axios";
-
-
-
 
 function ConsultationPatient() {
   const [consultations, setConsultations] = useState([]);
@@ -16,74 +12,64 @@ function ConsultationPatient() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchConsultations = async () => {
-      const user = JSON.parse(localStorage.getItem("user"));
-      if (!user || !user.user_id) {
-        alert("User not logged in");
-        navigate("/Access/Login");
-        return;
-      }
-
+    const fetchData = async () => {
       try {
-        const res = await axios.get(`http://localhost/Backend/patient/GetConsultations.php?patient_id=${user.user_id}`);
+        const res = await axios.get(
+          "http://localhost/Backend/patient/GetConsultations.php",
+          { withCredentials: true }
+        );
+
         if (res.data.success) {
           setConsultations(res.data.consultations);
-        } else {
-          
-          setConsultations([]);
         }
       } catch (err) {
-        alert("Erreur lors du chargement des consultations");
-        console.error(err);
+        console.error("Fetch error:", err);
       } finally {
         setLoading(false);
       }
     };
-
-    fetchConsultations();
+    fetchData();
   }, []);
 
   return (
     <Layout role="patient">
-      <Navbar title="Patient Concultation" username="Misipsa" />
+      <Navbar title="Medical Records" username="Patient" />
 
       <div className="dashboard">
         <div className="dashtop">
-          <h2 id="title">My Consultations</h2>
+          <h2 id="title">My Consultation History</h2>
         </div>
 
-        {consultations.length === 0 && (
-          <p style={{ textAlign: "center", marginTop: "20px" }}>
-            You have no consultations yet.
-          </p>
-        )}
-
-        {consultations.length > 0 && (
+        {loading ? (
+          <p style={{ textAlign: "center", padding: "20px" }}>Loading records...</p>
+        ) : consultations.length === 0 ? (
+          /* DISPLAYED IF ARRAY IS EMPTY */
+          <div className="no-data-message" style={{ textAlign: "center", marginTop: "50px" }}>
+            <p style={{ fontSize: "1.2rem", color: "#666" }}>You have no consultations yet.</p>
+          </div>
+        ) : (
+          /* DISPLAYED IF DATA EXISTS */
           <table className="patienttable">
             <thead>
               <tr>
-                <th>Consultation ID</th>
+                <th>ID</th>
                 <th>Date</th>
-                <th>Diagnosis</th>
-                <th>Prescription</th>
                 <th>Doctor</th>
+                <th>Diagnosis</th>
                 <th>Actions</th>
               </tr>
             </thead>
-
             <tbody>
               {consultations.map((c) => (
                 <tr key={c.consultation_id}>
-                  <td><span id="pid">{c.consultation_id}</span></td>
+                  <td><span id="pid">#{c.consultation_id}</span></td>
                   <td>{c.date}</td>
+                  <td>Dr. {c.doctor_name}</td>
                   <td>{c.diagnosis}</td>
-                  <td>{c.prescription}</td>
-                  <td>{c.doctor_name}</td>
                   <td id="actions">
                     <button
-                      id="more"
                       className="btn-icon"
-                      title="View Consultation Details"
+                      title="View Details"
                       onClick={() => navigate(`/Patient/ViewConsultation/${c.consultation_id}`)}
                     >
                       <FaEye />

@@ -185,8 +185,8 @@ function App() {
 
 
         <Route path="/Patient/Appointement" element={<Appointement />} />
-        <Route path="/Patient/Consultation" element={<ConsultationPatient />} />
-        <Route path="/Patient/Viewconsultation/:id" element={<ViewConsultationPatient />} />
+        <Route path="/Patient/Consultation/:id" element={<ConsultationPatient />} />
+        <Route path="/Patient/ViewConsultation/:id" element={<ViewConsultationPatient />} />
         <Route path="/Patient/ContactAssistant" element={<ContactAssistant />} />
         <Route path="/Patient/Medicalrecord" element={<Medicalrecord />} />
         <Route path="/Patient/Dashboard" element={<PatientDashboard />} />

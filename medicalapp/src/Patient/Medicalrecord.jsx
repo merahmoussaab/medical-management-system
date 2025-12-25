@@ -15,10 +15,10 @@ function Medicalrecord() {
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [selectedFileUrl, setSelectedFileUrl] = useState(""); 
+  const [selectedFileUrl, setSelectedFileUrl] = useState("");
 
   const navigate = useNavigate();
-  const fileInputRef = useRef(null); 
+  const fileInputRef = useRef(null);
 
   const fetchRecords = async () => {
     try {
@@ -34,7 +34,7 @@ function Medicalrecord() {
     }
   };
 
-  
+
   React.useEffect(() => {
     fetchRecords();
   }, []);
@@ -53,7 +53,7 @@ function Medicalrecord() {
       alert("Please select a file to download");
       return;
     }
-    
+
     window.open("http://localhost/Backend/" + selectedFileUrl, "_blank");
   }
 
@@ -82,15 +82,15 @@ function Medicalrecord() {
         }
       );
 
-      
 
-      
+
+
       fetchRecords();
 
       setNotes("");
       setFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
-      setSelectedFileUrl(""); 
+      setSelectedFileUrl("");
     } catch (err) {
       alert("Erreur : " + (err.response?.data?.error || "Échec de l'ajout"));
     } finally {
@@ -107,7 +107,7 @@ function Medicalrecord() {
 
         <form className="medical-form" onSubmit={handleSubmit}>
 
-          
+
           {loading && <p>Loading records...</p>}
 
           <div className="form-group">
@@ -122,7 +122,7 @@ function Medicalrecord() {
                 <option value="">Select a record...</option>
                 {records.map((rec) => (
                   <option key={rec.record_id} value={rec.record_file || ""}>
-                   
+
                     #{rec.record_id} {rec.record_notes ? `- ${rec.record_notes.substring(0, 30)}...` : ""} {rec.record_file ? "(File)" : "(No File)"}
                   </option>
                 ))}
@@ -131,7 +131,7 @@ function Medicalrecord() {
                 Download File
               </button>
             </div>
-            
+
             {selectedFileUrl === "" && records.length === 0 && !loading && <small>No records found.</small>}
           </div>
 

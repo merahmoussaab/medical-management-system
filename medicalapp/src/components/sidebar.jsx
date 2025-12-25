@@ -44,11 +44,11 @@ const Sidebar = ({ role }) => {
 
 
     patient: [
-      { name: "Dashboard", link: "/patient/Dashboard" },
-      { name: "My Appointments", link: "/patient/Appointement" },
+      { name: "Dashboard", link: "/Patient/Dashboard" },
+      { name: "My Appointments", link: "/Patient/Appointement" },
       { name: "Medical Records", link: "/Patient/Medicalrecord" },
-      { name: "Consultations", link: "/patient/Consultation" },
-      { name: "Contact Assistant", link: "/patient/ContactAssistant" },
+      { name: "Consultations", link: "/Patient/Consultation/:id" },
+      { name: "Contact Assistant", link: "/Patient/ContactAssistant" },
       { name: "Feedback", link: "/Patient/Feedback" },
       { name: "Logout", link: "/" },
     ]
