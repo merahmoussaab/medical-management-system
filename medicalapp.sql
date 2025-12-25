@@ -150,14 +150,15 @@ CREATE TABLE appointment (
 ) ENGINE=InnoDB;
 
 -- ================== DOCTOR AVAILABILITY ==================
-CREATE TABLE doctor_availability (
+
+CREATE TABLE IF NOT EXISTS doctor_availability (
     id INT AUTO_INCREMENT PRIMARY KEY,
     doctor_id INT NOT NULL,
     week VARCHAR(20) NOT NULL,
-    day VARCHAR(10) NOT NULL,
+    day VARCHAR(20) NOT NULL,
     works TINYINT(1) DEFAULT 1,
-    from_time VARCHAR(10),
-    to_time VARCHAR(10),
+    from_time VARCHAR(20),
+    to_time VARCHAR(20),
     UNIQUE KEY doctor_week_day (doctor_id, week, day)
 ) ENGINE=InnoDB;
 
