@@ -1,7 +1,8 @@
 import React, { useState } from "react";
+import axios from "axios";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import { BackButton , SaveButton } from "../components/buttons";
+import { BackButton, SaveButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
 import "../main.css";
 import "./managepatients.css";
@@ -14,9 +15,34 @@ function Medicalrecord() {
     setFile(e.target.files[0]);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert("Patient data saved successfully!");
+
+    if (!file) return alert("Please upload a PDF file");
+    if (!notes.trim()) return alert("Please add notes");
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("notes", notes);
+
+    try {
+      const res = await axios.post(
+        "http://localhost/Backend/Doctor/MedicalRecord.php",
+        formData
+      );
+
+      if (res.data?.success) {
+        alert(res.data.success);
+        window.location.href = "/Doctor/Managepatients";
+      } else if (res.data?.error) {
+        alert("Error: " + res.data.error);
+      } else {
+        alert("Unexpected server response");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Server connection failed");
+    }
   };
 
   return (
@@ -44,14 +70,14 @@ function Medicalrecord() {
               placeholder="Write your notes here..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-            ></textarea>
+            />
           </div>
 
           <div className="button-group">
-            <HashLink to= "/Doctor/Managepatients">
+            <HashLink to="/Doctor/Managepatients">
               <BackButton />
             </HashLink>
-            <SaveButton />
+            <SaveButton type="submit" />
           </div>
         </form>
       </div>

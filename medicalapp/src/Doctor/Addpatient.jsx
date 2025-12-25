@@ -17,18 +17,13 @@ function Addpatient() {
     const lastName = form.lastname.value.trim();
     const email = form.email.value.trim();
     const phone = form.phone.value.trim();
-    const address = form.address.value.trim(); // optional
+    const address = form.address.value.trim();
     const birthdate = form.birthdate.value.trim();
     const password = form.password.value.trim();
 
-    // Validation
-    if (!firstName || !/^[A-Za-z\s]+$/.test(firstName)) return alert("Invalid first name.");
-    if (!lastName || !/^[A-Za-z\s]+$/.test(lastName)) return alert("Invalid last name.");
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert("Invalid email.");
-    if (!phone || !/^[0-9+\-\s]{6,}$/.test(phone)) return alert("Invalid phone.");
-    if (!birthdate) return alert("Please select birthdate.");
-    if (new Date(birthdate) > new Date()) return alert("Birthdate cannot be in the future.");
-    if (!password || password.length < 6) return alert("Password must be at least 6 chars.");
+    if (!firstName || !lastName || !email || !phone || !birthdate || !password) {
+      return alert("Please fill all required fields.");
+    }
 
     try {
       const res = await axios.post("http://localhost/Backend/Doctor/Addpatient.php", {
@@ -43,18 +38,15 @@ function Addpatient() {
 
       if (res.data.success) {
         alert(res.data.success);
-        navigate("/Doctor/Managepatients");
+        // Navigate back to dashboard and refresh
+        navigate("/Doctor/Managepatients", { replace: true });
       } else if (res.data.error) {
         alert("Error: " + res.data.error);
       }
     } catch (err) {
       console.error(err);
-      alert("Server connection failed. See console.");
+      alert("Server error. Check console.");
     }
-  };
-
-  const handleCancel = () => {
-    navigate("/Doctor/Managepatients");
   };
 
   return (
@@ -74,15 +66,15 @@ function Addpatient() {
             </div>
             <div id="grp">
               <label>Email *</label>
-              <input type="email" name="email" placeholder="Enter email address" />
+              <input type="email" name="email" placeholder="Enter email" />
             </div>
             <div id="grp">
-              <label>Phone Number *</label>
-              <input type="tel" name="phone" placeholder="Enter phone number" />
+              <label>Phone *</label>
+              <input type="tel" name="phone" placeholder="Enter phone" />
             </div>
             <div id="grp">
               <label>Address</label>
-              <input type="text" name="address" placeholder="Enter address (optional)" />
+              <input type="text" name="address" placeholder="Enter address" />
             </div>
             <div id="grp">
               <label>Birthdate *</label>
@@ -90,10 +82,10 @@ function Addpatient() {
             </div>
             <div id="grp">
               <label>Password *</label>
-              <input type="password" name="password" placeholder="Create password" />
+              <input type="password" name="password" placeholder="Enter password" />
             </div>
             <div id="btn">
-              <BackButton onClick={handleCancel} />
+              <BackButton onClick={() => navigate("/Doctor/Managepatients")} />
               <SaveButton type="submit" />
             </div>
           </form>
@@ -104,3 +96,4 @@ function Addpatient() {
 }
 
 export default Addpatient;
+

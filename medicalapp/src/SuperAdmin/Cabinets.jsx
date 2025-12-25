@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "./superadmin.css";
@@ -7,21 +8,46 @@ import { FaTrash, FaEdit, FaPlus } from "react-icons/fa";
 
 function Cabinets() {
   const navigate = useNavigate();
-
-  const initialCabinets = [
-    { id: 1, name: "Cardiology Cabinet", location: "Algiers" },
-    { id: 2, name: "Pediatrics Cabinet", location: "Oran" },
-    { id: 3, name: "Dermatology Cabinet", location: "Constantine" },
-    { id: 4, name: "Neurology Cabinet", location: "Setif" },
-  ];
-
+  const [cabinets, setCabinets] = useState([]);
   const [search, setSearch] = useState("");
-  const [cabinets, setCabinets] = useState(initialCabinets);
 
-  const handleDelete = (name) => {
-    if (window.confirm(`Are you sure you want to delete ${name}?`)) {
-      alert(`Cabinet "${name}" deleted!`);
-      setCabinets((prev) => prev.filter((c) => c.name !== name));
+  // FETCH cabinets from backend
+  useEffect(() => {
+    axios
+      .get("http://localhost/Backend/SuperAdmin/get_cabinets.php", {
+        withCredentials: true,
+      })
+      .then((res) => {
+        console.log("API Response:", res.data); // DEBUG
+        console.log("Cabinets:", res.data.cabinets); // DEBUG
+        setCabinets(res.data.cabinets || []);
+      })
+      .catch((err) => {
+        console.error("Error:", err);
+        alert("Failed to fetch cabinets from server");
+      });
+  }, []);
+
+  // DELETE cabinet
+  const handleDelete = async (id, name) => {
+    if (!window.confirm(`Are you sure you want to delete ${name}?`)) return;
+
+    try {
+      const res = await axios.post(
+        "http://localhost/Backend/SuperAdmin/delete_cabinet.php",
+        { id },
+        { withCredentials: true }
+      );
+
+      if (res.data.success) {
+        alert(`Cabinet "${name}" deleted!`);
+        setCabinets((prev) => prev.filter((c) => c.id !== id));
+      } else {
+        alert(res.data.error || "Failed to delete cabinet");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Server error while deleting cabinet");
     }
   };
 
@@ -85,7 +111,7 @@ function Cabinets() {
                     <button
                       className="edit-btn"
                       onClick={() =>
-                        navigate("/super-admin/edit-cabinet", {
+                        navigate(`/super-admin/edit-cabinet/${cabinet.id}`, {
                           state: { cabinet },
                         })
                       }
@@ -95,7 +121,7 @@ function Cabinets() {
 
                     <button
                       className="delete-btn"
-                      onClick={() => handleDelete(cabinet.name)}
+                      onClick={() => handleDelete(cabinet.id, cabinet.name)}
                     >
                       <FaTrash />
                     </button>

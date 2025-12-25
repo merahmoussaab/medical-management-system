@@ -1,35 +1,74 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import { useNavigate, useParams } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../main.css";
 import "./superadmin.css";
-import { BackButton, SaveButton } from "../components/buttons";
+import { SaveButton, BackButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
 
 function EditDoctor() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const [cabinets, setCabinets] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [doctor, setDoctor] = useState({
-    firstName: "Emily",
-    lastName: "Carter",
-    phone: "123-456-789",
-    email: "emily.carter@hospital.com",
-    specialty: "Cardiology",
-    startDate: "2018-05",
+    name: "",
+    email: "",
+    phone: "",
+    specialty: "",
+    startDate: "",
     experience: { years: 0, months: 0 },
-    isSuperDoctor: true,
+    cabinet_id: "",
+    isSuperDoctor: false
   });
 
+  // Fetch doctor data on mount
+  useEffect(() => {
+    console.log("Fetching doctor data for ID:", id);
+    axios
+      .get(`http://localhost/Backend/SuperAdmin/edit_doctor.php?id=${id}`)
+      .then(res => {
+        console.log("Response:", res.data);
+        if (res.data.success) {
+          setDoctor(res.data.doctor);
+          setCabinets(res.data.cabinets);
+        } else {
+          alert("Failed to load doctor: " + res.data.error);
+        }
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error("Failed to load doctor:", err.response || err);
+        alert("Failed to load doctor data");
+        setLoading(false);
+      });
+  }, [id]);
+
+  // Input handlers
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setDoctor((prev) => ({
+    setDoctor(prev => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: type === "checkbox" ? checked : value
     }));
   };
 
   const handleStartDateChange = (e) => {
     const startDate = e.target.value;
-    const [year, month] = startDate.split("-").map(Number);
 
+    if (!startDate) {
+      setDoctor(prev => ({
+        ...prev,
+        startDate: "",
+        experience: { years: 0, months: 0 }
+      }));
+      return;
+    }
+
+    const [year, month] = startDate.split("-").map(Number);
     const today = new Date();
     let years = today.getFullYear() - year;
     let months = today.getMonth() + 1 - month;
@@ -39,176 +78,210 @@ function EditDoctor() {
       months += 12;
     }
 
-    setDoctor((prev) => ({
+    years = Math.max(0, years);
+    months = Math.max(0, months);
+
+    setDoctor(prev => ({
       ...prev,
       startDate,
-      experience: { years, months },
+      experience: { years, months }
     }));
   };
 
-  // 🔍 VALIDATIONS
-  const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const validateName = (name) => /^[A-Za-z\s]+$/.test(name);
-  const validatePhone = (num) => /^[0-9+\s-]{6,}$/.test(num);
+  // Validations
+  const validateEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const validatePhone = phone => /^[0-9+\s()-]{7,15}$/.test(phone);
+  const validateFullName = name => /^[A-Za-z\s]+$/.test(name.trim());
 
-  const handleSubmit = (e) => {
+  // Submit handler
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // ** FIRST NAME **
-    if (!doctor.firstName.trim()) {
-      alert("Please enter the first name.");
-      return;
-    }
-    if (!validateName(doctor.firstName)) {
-      alert("First name cannot contain numbers or symbols.");
+    const { name, email, phone, specialty, startDate, cabinet_id } = doctor;
+
+    // Validation
+    if (!name.trim() || !email.trim() || !phone.trim() || !specialty.trim()) {
+      alert("Please fill in all required fields!");
       return;
     }
 
-    // ** LAST NAME **
-    if (!doctor.lastName.trim()) {
-      alert("Please enter the last name.");
-      return;
-    }
-    if (!validateName(doctor.lastName)) {
-      alert("Last name cannot contain numbers or symbols.");
+    if (!validateFullName(name)) {
+      alert("Name cannot contain numbers or special characters");
       return;
     }
 
-    // ** PHONE **
-    if (!doctor.phone.trim()) {
-      alert("Please enter the phone number.");
-      return;
-    }
-    if (!validatePhone(doctor.phone)) {
-      alert("Please enter a valid phone number.");
+    if (!validateEmail(email)) {
+      alert("Invalid email address");
       return;
     }
 
-    // ** EMAIL **
-    if (!doctor.email.trim() || !validateEmail(doctor.email)) {
-      alert("Please enter a valid email address.");
+    if (!validatePhone(phone)) {
+      alert("Invalid phone number (7-15 digits)");
       return;
     }
 
-    // ** SPECIALTY **
-    if (!doctor.specialty.trim()) {
-      alert("Please enter the doctor's specialty.");
+    if (!startDate) {
+      alert("Please select start date");
       return;
     }
 
-    // ** START DATE **
-    if (!doctor.startDate) {
-      alert("Please select the start date.");
+    if (!cabinet_id) {
+      alert("Please assign the doctor to a cabinet");
       return;
     }
 
-    alert(
-      `Doctor information updated successfully!
+    try {
+      const res = await axios.post(
+        `http://localhost/Backend/SuperAdmin/edit_doctor.php?id=${id}`,
+        doctor,
+        { withCredentials: true }
+      );
 
-Name: ${doctor.firstName} ${doctor.lastName}
-Specialty: ${doctor.specialty}
-Experience: ${doctor.experience.years} yrs ${doctor.experience.months} mos
-Super Doctor: ${doctor.isSuperDoctor ? "Yes" : "No"}`
-    );
+      if (res.data.success) {
+        alert("Doctor updated successfully!");
+        navigate("/super-admin/manage-doctors");
+      } else {
+        alert(res.data.error || "Failed to update doctor");
+      }
+    } catch (err) {
+      console.error("Server error:", err);
+      alert("Server error: " + (err.response?.data?.error || err.message));
+    }
   };
+
+  if (loading) {
+    return (
+      <Layout role="superadmin">
+        <Navbar title="Edit Doctor" username="Super Admin" />
+        <div className="dashboard-container">
+          <p>Loading doctor data...</p>
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout role="superadmin">
       <Navbar title="Edit Doctor" username="Super Admin" />
-
       <div className="dashboard-container">
-        <h2 className="page-title">Edit Doctor Details</h2>
+        <div className="edit-profile-card">
+          <h2 className="edit-title">Edit Doctor</h2>
+          <form className="edit-form" onSubmit={handleSubmit}>
 
-        <form className="edit-form" onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>First Name:</label>
-            <input
-              type="text"
-              name="firstName"
-              value={doctor.firstName}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Last Name:</label>
-            <input
-              type="text"
-              name="lastName"
-              value={doctor.lastName}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Phone Number:</label>
-            <input
-              type="text"
-              name="phone"
-              value={doctor.phone}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Email:</label>
-            <input
-              type="text"
-              name="email"
-              value={doctor.email}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Specialty:</label>
-            <input
-              type="text"
-              name="specialty"
-              value={doctor.specialty}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Start Date:</label>
-            <input
-              type="month"
-              name="startDate"
-              value={doctor.startDate}
-              onChange={handleStartDateChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Years of Experience:</label>
-            <input
-              type="text"
-              value={`${doctor.experience.years} yrs ${doctor.experience.months} mos`}
-              readOnly
-            />
-          </div>
-
-          <div className="form-group">
-            <label className="checkbox-wrapper">
+            <div className="form-group">
+              <label>Full Name *</label>
               <input
-                type="checkbox"
-                name="isSuperDoctor"
-                checked={doctor.isSuperDoctor}
+                type="text"
+                name="name"
+                value={doctor.name}
                 onChange={handleChange}
-                className="styled-checkbox"
+                placeholder="e.g., Dr. John Smith"
+                required
               />
-              <span className="checkbox-label">Mark as Super Doctor ⭐</span>
-            </label>
-          </div>
+            </div>
 
-          <div className="form-button">
-            <HashLink to="/super-admin/manage-doctors">
-              <BackButton />
-            </HashLink>
-            <SaveButton onClick={handleSubmit} />
-          </div>
-        </form>
+            <div className="form-group">
+              <label>Email Address *</label>
+              <input
+                type="email"
+                name="email"
+                value={doctor.email}
+                onChange={handleChange}
+                placeholder="doctor@example.com"
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Phone Number *</label>
+              <input
+                type="tel"
+                name="phone"
+                value={doctor.phone}
+                onChange={handleChange}
+                placeholder="+1234567890"
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Specialty *</label>
+              <input
+                type="text"
+                name="specialty"
+                value={doctor.specialty}
+                onChange={handleChange}
+                placeholder="e.g., Cardiology"
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Start Date *</label>
+              <input
+                type="month"
+                name="startDate"
+                value={doctor.startDate}
+                onChange={handleStartDateChange}
+                max={new Date().toISOString().slice(0, 7)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Years of Experience</label>
+              <input
+                type="text"
+                value={`${doctor.experience.years} years, ${doctor.experience.months} months`}
+                readOnly
+                placeholder="Calculated automatically"
+                style={{ backgroundColor: '#f0f0f0', cursor: 'not-allowed' }}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="checkbox-wrapper">
+                <input
+                  type="checkbox"
+                  name="isSuperDoctor"
+                  checked={doctor.isSuperDoctor}
+                  onChange={handleChange}
+                  className="styled-checkbox"
+                />
+                <span className="checkbox-label">Mark as Super Doctor ⭐</span>
+              </label>
+            </div>
+
+            <div className="form-group">
+              <label>Assign to Cabinet *</label>
+              <select
+                name="cabinet_id"
+                value={doctor.cabinet_id}
+                onChange={handleChange}
+                required
+              >
+                <option value="">-- Select Cabinet --</option>
+                {cabinets.length > 0 ? (
+                  cabinets.map(c => (
+                    <option key={c.cabinet_id} value={c.cabinet_id}>
+                      {c.cabinet_name}
+                    </option>
+                  ))
+                ) : (
+                  <option value="" disabled>No cabinets available</option>
+                )}
+              </select>
+            </div>
+
+            <div className="form-button">
+              <HashLink to="/super-admin/manage-doctors">
+                <BackButton />
+              </HashLink>
+              <SaveButton type="submit" />
+            </div>
+
+          </form>
+        </div>
       </div>
     </Layout>
   );

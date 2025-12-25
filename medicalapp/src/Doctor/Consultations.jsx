@@ -1,20 +1,51 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import { HashLink } from "react-router-hash-link";
 import { BackButton } from "../components/buttons";
 import { FaEye, FaEdit } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import "./managepatients.css";
 
 function Consultation() {
   const navigate = useNavigate();
+  const { id } = useParams(); // patient_id (users.id)
 
-  const consultations = [
-    { id: "C001", name: "John Doe", date: "2025-10-31", diagnosis: "Flu", prescription: "Paracetamol", notes: "Patient needs rest" },
-    { id: "C002", name: "Jane Smith", date: "2025-10-29", diagnosis: "Headache", prescription: "Ibuprofen", notes: "Monitor blood pressure" },
-    { id: "C003", name: "Robert Johnson", date: "2025-10-25", diagnosis: "Back Pain", prescription: "Muscle Relaxant", notes: "Follow-up in 1 week" },
-  ];
+  const [consultations, setConsultations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!id) {
+      setError("Patient ID is missing");
+      setLoading(false);
+      return;
+    }
+
+    const fetchConsultations = async () => {
+      try {
+        const res = await axios.get(
+          `http://localhost/Backend/Doctor/Consultation.php?patient_id=${id}`
+        );
+
+        if (res.data.error) {
+          setError(res.data.error);
+        } else {
+          setConsultations(Array.isArray(res.data) ? res.data : []);
+        }
+      } catch (err) {
+        console.error(err);
+        setError("Failed to load consultations");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchConsultations();
+  }, [id]);
+
+  if (loading) return <p style={{ padding: 20 }}>Loading consultations...</p>;
+  if (error) return <p style={{ padding: 20, color: "red" }}>{error}</p>;
 
   return (
     <Layout role="doctor">
@@ -25,15 +56,11 @@ function Consultation() {
           <h2 id="title">Consultations</h2>
         </div>
 
-        <div className="search">
-          <input type="text" placeholder="Search consultations by patient name or ID..." className="search-input" />
-        </div>
-
         <table className="patienttable">
           <thead>
             <tr>
-              <th>Consultation ID</th>
-              <th>Patient Name</th>
+              <th>ID</th>
+              <th>Patient</th>
               <th>Date</th>
               <th>Diagnosis</th>
               <th>Prescription</th>
@@ -43,49 +70,58 @@ function Consultation() {
           </thead>
 
           <tbody>
-            {consultations.map((con) => (
-              <tr key={con.id} id="row">
-                <td><span id="pid">{con.id}</span></td>
-                <td>{con.name}</td>
-                <td>{con.date}</td>
-                <td>{con.diagnosis}</td>
-                <td>{con.prescription}</td>
-                <td>{con.notes}</td>
-                <td id="actions">
-                  <button
-                    id="more"
-                    className="btn-icon"
-                    title="View Consultation"
-                    onClick={() => navigate(`/Doctor/Viewconsultation/${con.id}`)}
-                  >
-                    <FaEye />
-                  </button>
-
-                  <button
-                    className="edit-btn"
-                    title="Modify Consultation"
-                    onClick={() => navigate(`/Doctor/Modifyconsultation/${con.id}`)}
-                  >
-                    <FaEdit />
-                  </button>
-                </td>
+            {consultations.length === 0 ? (
+              <tr>
+                <td colSpan="7">No consultations found</td>
               </tr>
-            ))}
+            ) : (
+              consultations.map((c) => (
+                <tr key={c.id}>
+                  <td>{c.id}</td>
+                  <td>{c.patient_name}</td>
+                  <td>{c.date}</td>
+                  <td>{c.diagnosis}</td>
+                  <td>{c.prescription}</td>
+                  <td>{c.notes}</td>
+                  <td id="actions">
+                    <button onClick={() => navigate(`/Doctor/Viewconsultation/${c.id}`)}>
+                      <FaEye />
+                    </button>
+                    <button onClick={() => navigate(`/Doctor/Modifyconsultation/${c.id}`)}>
+                      <FaEdit />
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
 
-        <div className="dashtop" style={{ marginTop: "25px" }}>
-          <HashLink to="/Doctor/Managepatients">
-            <BackButton />
-          </HashLink>
 
-          <HashLink to="/Doctor/Addconsultation">
-            <button id="add">➕ Add Consultation</button>
-          </HashLink>
+        <div className="dashtop" style={{ marginTop: 20, display: "flex", gap: "10px" }}>
+          <div style={{ display: "inline-block" }}>
+            <BackButton onClick={() => navigate("/Doctor/Managepatients")} />
+          </div>
+
+          <div style={{ display: "inline-block" }}>
+            <button
+              id="add"
+              onClick={() =>
+                navigate("/Doctor/Addconsultation", {
+                  state: { patient_id: id },
+                })
+              }
+            >
+              ➕ Add Consultation
+            </button>
+          </div>
+
         </div>
       </div>
     </Layout>
   );
 }
 
+
 export default Consultation;
+

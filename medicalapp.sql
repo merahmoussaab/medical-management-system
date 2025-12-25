@@ -150,14 +150,15 @@ CREATE TABLE appointment (
 ) ENGINE=InnoDB;
 
 -- ================== DOCTOR AVAILABILITY ==================
-CREATE TABLE doctor_availability (
+
+CREATE TABLE IF NOT EXISTS doctor_availability (
     id INT AUTO_INCREMENT PRIMARY KEY,
     doctor_id INT NOT NULL,
     week VARCHAR(20) NOT NULL,
-    day VARCHAR(10) NOT NULL,
+    day VARCHAR(20) NOT NULL,
     works TINYINT(1) DEFAULT 1,
-    from_time VARCHAR(10),
-    to_time VARCHAR(10),
+    from_time VARCHAR(20),
+    to_time VARCHAR(20),
     UNIQUE KEY doctor_week_day (doctor_id, week, day)
 ) ENGINE=InnoDB;
 
@@ -217,13 +218,13 @@ ON DELETE SET NULL;
 
 
 
--- ================== LIMITS ==================
-CREATE TABLE limits (
-    id INT PRIMARY KEY DEFAULT 1,
-    max_doctors INT NOT NULL DEFAULT 10,
-    max_assistants INT NOT NULL DEFAULT 10
-);
-INSERT INTO limits (id, max_doctors, max_assistants) VALUES (1, 10, 10);
+CREATE TABLE IF NOT EXISTS `limits` (
+  `cabinet_id` INT(11) NOT NULL,
+  `max_doctors` INT(11) DEFAULT 10,
+  `max_assistants` INT(11) DEFAULT 10,
+  PRIMARY KEY (`cabinet_id`),
+  CONSTRAINT `fk_cabinet` FOREIGN KEY (`cabinet_id`) REFERENCES `cabinet` (`cabinet_id`) ON DELETE CASCADE
+) ENGINE=InnoDB;
 
 COMMIT;
 

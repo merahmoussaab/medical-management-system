@@ -1,100 +1,117 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "./superadmin.css";
-import { FaEdit, FaSave, FaUserMd, FaUserNurse, FaUsers } from "react-icons/fa";
+import { FaEdit, FaHospital } from "react-icons/fa";
 import { SaveButton } from "../components/buttons";
+import "../main.css";
+import "./superadmin.css";
 
 function SuperAdminDashboard() {
-
-  const [stats, setStats] = useState({
-    doctors: 4,
-    patients: 18,
-    assistants: 3,
-  });
-
+  const [cabinets, setCabinets] = useState([]);
+  const [selectedCabinet, setSelectedCabinet] = useState("");
+  const [limits, setLimits] = useState({ doctor: 10, assistant: 10 });
   const [isEditing, setIsEditing] = useState(false);
 
-  const [editValues, setEditValues] = useState(stats);
+  // 1. Fetch cabinets list
+  useEffect(() => {
+    axios.get("http://localhost/Backend/SuperAdmin/stats.php")
+      .then(res => {
+        if (res.data.success) {
+          setCabinets(res.data.cabinets);
+          if (res.data.cabinets.length > 0) {
+            setSelectedCabinet(res.data.cabinets[0].cabinet_id);
+          }
+        }
+      })
+      .catch(() => console.error("Failed to load cabinets"));
+  }, []);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setEditValues({ ...editValues, [name]: Number(value) });
-  };
-
-  const handleEdit = () => {
-    setIsEditing(true);
-  };
+  // 2. Fetch limits for the selected cabinet
+  useEffect(() => {
+    if (selectedCabinet) {
+      axios.get(`http://localhost/Backend/SuperAdmin/stats.php?cabinet_id=${selectedCabinet}`)
+        .then(res => {
+          if (res.data.success) {
+            setLimits(res.data.limits);
+          }
+        });
+    }
+  }, [selectedCabinet]);
 
   const handleSave = () => {
-    setStats(editValues);
-    setIsEditing(false);
+    axios.post("http://localhost/Backend/SuperAdmin/stats.php", {
+      cabinet_id: selectedCabinet,
+      doctor: limits.doctor,
+      assistant: limits.assistant
+    }).then(res => {
+      if (res.data.success) {
+        setIsEditing(false);
+        alert("Cabinet limits updated successfully!");
+      } else {
+        alert("Error: " + res.data.error);
+      }
+    }).catch(err => {
+      alert("Server error. Check your connection.");
+    });
   };
 
   return (
     <Layout role="superadmin">
-      <Navbar title="Super Admin Dashboard" username="Super Admin" />
-
+      <Navbar title="Cabinet Management" username="Super Admin" />
       <div className="dashboard-container">
-        <div className="dashboard-DA">
-        <h2 className="page-title">Hospital Overview</h2>
-      </div>
-      
+
+        <div className="cabinet-selector" style={{ marginBottom: '20px' }}>
+          <label style={{ fontWeight: 'bold' }}><FaHospital /> Select Cabinet: </label>
+          <select
+            value={selectedCabinet}
+            onChange={(e) => setSelectedCabinet(e.target.value)}
+            disabled={isEditing}
+            className="cabinet-dropdown"
+          >
+            {cabinets.map(cab => (
+              <option key={cab.cabinet_id} value={cab.cabinet_id}>
+                {cab.cabinet_name}
+              </option>
+            ))}
+          </select>
+        </div>
+
         <div className="stats-grid">
-
-          <div className="stat-card doctors">
-            <div className="stat-icon">
-              <FaUserMd />
-            </div>
+          <div className="stat-card">
+            <p>Max Doctors Limit</p>
             {isEditing ? (
               <input
                 type="number"
-                name="doctors"
-                value={editValues.doctors}
-                onChange={handleChange}
-                className="stat-input"
-                min="1"
+                value={limits.doctor}
+                onChange={(e) => setLimits({ ...limits, doctor: Number(e.target.value) })}
+                className="edit-input"
               />
-            ) : (
-              <h2>{stats.doctors}</h2>
-            )}
-            <p>Doctors</p>
+            ) : <h2>{limits.doctor}</h2>}
           </div>
 
-          <div className="stat-card patients">
-            <div className="stat-icon">
-              <FaUsers />
-            </div>
-              <h2>{stats.patients}</h2>
-            <p>Patients</p>
-          </div>
-
-          <div className="stat-card assistants">
-            <div className="stat-icon">
-              <FaUserNurse />
-            </div>
+          <div className="stat-card">
+            <p>Max Assistants Limit</p>
             {isEditing ? (
               <input
                 type="number"
-                name="assistants"
-                value={editValues.assistants}
-                onChange={handleChange}
-                className="stat-input"
-                min="1"
+                value={limits.assistant}
+                onChange={(e) => setLimits({ ...limits, assistant: Number(e.target.value) })}
+                className="edit-input"
               />
-            ) : (
-              <h2>{stats.assistants}</h2>
-            )}
-            <p>Assistants</p>
+            ) : <h2>{limits.assistant}</h2>}
           </div>
         </div>
 
-        <div className="edit-buttons">
+        <div className="edit-buttons" style={{ marginTop: '20px' }}>
           {isEditing ? (
-            <SaveButton onClick={handleSave} />
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <SaveButton onClick={handleSave} />
+              <button className="btn-back" onClick={() => setIsEditing(false)}>Cancel</button>
+            </div>
           ) : (
-            <button className="btn-edit" onClick={handleEdit}>
-              <FaEdit /> Edit Numbers
+            <button className="btn-edit" onClick={() => setIsEditing(true)}>
+              <FaEdit /> Edit Cabinet Limits
             </button>
           )}
         </div>

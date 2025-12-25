@@ -1,71 +1,66 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "./modifypatient.css";
-import { HashLink } from "react-router-hash-link";
 import { BackButton, SaveButton } from "../components/buttons";
+import { useNavigate, useLocation } from "react-router-dom";
+import "./modifypatient.css";
 
 function AddConsultation() {
-  const handleSubmit = (e) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const patient_id = location.state?.patient_id;
+  const patient_name = location.state?.patient_name || "";
+
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!patient_id) {
+      alert("Patient not selected");
+      navigate("/Doctor/Managepatients");
+    }
+  }, [patient_id, navigate]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
 
     const form = e.target;
 
-    const PatientName = form.patientname.value.trim();
-    const DateValue = form.date.value.trim();
-    const Diagnosis = form.diagnosis.value.trim();
-    const Prescription = form.prescription.value.trim();
-    const Notes = form.notes.value.trim();
+    // ✅ Keys exactly match PHP and DB columns
+    const data = {
+      patient_id: form.patient_id.value,
+      consultation_date: form.date.value,
+      diagnosis: form.diagnosis.value,
+      prescription: form.prescription.value,
+      notes: form.notes.value,
+      doctor_id: 1, // temporary; replace with session later
+    };
 
-   
-    if (!PatientName) {
-      alert("Please enter the patient name.");
+    if (!data.patient_id || !data.consultation_date || !data.diagnosis || !data.prescription) {
+      alert("Please fill all required fields.");
+      setLoading(false);
       return;
     }
 
-    if (!/^[A-Za-z\s]+$/.test(PatientName)) {
-      alert("Patient name should contain only letters.");
-      return;
-    }
+    try {
+      const res = await axios.post(
+        "http://localhost/Backend/Doctor/AddConsultation.php",
+        data,
+        { headers: { "Content-Type": "application/json" } }
+      );
 
-   
-    if (!DateValue) {
-      alert("Please select a date.");
-      return;
-    }
-
-    const today = new Date();
-    const selectedDate = new Date(DateValue);
-    today.setHours(0, 0, 0, 0);
-
-    if (selectedDate < today) {
-      alert("The selected date cannot be in the past.");
-      return;
-    }
-
-   
-    if (!Diagnosis) {
-      alert("Please enter a diagnosis.");
-      return;
-    }
-
-   
-    if (!Prescription) {
-      alert("Please enter a prescription.");
-      return;
-    }
-
-    alert("Consultation added successfully!");
-
-    const addAppointment = window.confirm(
-      "Do you want to schedule an appointment for this patient?"
-    );
-
-    if (addAppointment) {
-      window.location.href = `/Doctor/Addappointment`;
-    } else {
-      window.location.href = "/Doctor/Consultations";
+      if (res.data.success) {
+        alert("✅ Consultation added successfully!");
+        navigate(`/Doctor/Consultations/${data.patient_id}`);
+      } else {
+        alert(res.data.error || "Failed to add consultation");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Server error");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -79,23 +74,24 @@ function AddConsultation() {
 
           <form id="modifyform" onSubmit={handleSubmit}>
             <div id="grp">
-              <label>Patient Name *</label>
-              <input type="text" name="patientname" placeholder="Enter patient name" />
+              <label>Patient</label>
+              <input type="text" value={patient_name} disabled />
+              <input type="hidden" name="patient_id" value={patient_id} />
             </div>
 
             <div id="grp">
               <label>Date *</label>
-              <input type="date" name="date" />
+              <input type="date" name="date" required />
             </div>
 
             <div id="grp">
               <label>Diagnosis *</label>
-              <input type="text" name="diagnosis" placeholder="Enter diagnosis" />
+              <input type="text" name="diagnosis" placeholder="Enter diagnosis" required />
             </div>
 
             <div id="grp">
               <label>Prescription *</label>
-              <textarea name="prescription" placeholder="Enter prescribed medications..." />
+              <textarea name="prescription" placeholder="Enter prescribed medications..." required />
             </div>
 
             <div id="grp">
@@ -104,11 +100,8 @@ function AddConsultation() {
             </div>
 
             <div id="btn">
-              <HashLink to="/Doctor/Consultations">
-                <BackButton />
-              </HashLink>
-
-              <SaveButton type="submit" />
+              <BackButton onClick={() => navigate(-1)} />
+              <SaveButton type="submit" disabled={loading} />
             </div>
           </form>
         </div>

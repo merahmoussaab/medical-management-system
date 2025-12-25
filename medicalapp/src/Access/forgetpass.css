@@ -111,3 +111,34 @@ input:focus {
   flex-direction: row;
   gap: 20px;
 }
+
+/* Container for input and eye icon */
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 40px;
+  /* Make room for the eye */
+}
+
+/* Eye icon styling */
+.eye-icon {
+  position: absolute;
+  right: 12px;
+  cursor: pointer;
+  color: #666;
+  display: flex;
+  align-items: center;
+  font-size: 1.1rem;
+  transition: color 0.2s;
+}
+
+.eye-icon:hover {
+  color: #007bff;
+  /* Primary color from your app */
+}
