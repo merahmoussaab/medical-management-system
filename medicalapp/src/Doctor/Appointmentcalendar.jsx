@@ -3,7 +3,7 @@ import axios from "axios";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../main.css";
-import "../Assistant/assistant.css";
+import "./AppointmentCalendar.css";
 import { FaPhone, FaEnvelope, FaStethoscope } from "react-icons/fa";
 
 function AppointmentcalendarD() {
@@ -20,7 +20,7 @@ function AppointmentcalendarD() {
   const [appointments, setAppointments] = useState([]);
   const [availability, setAvailability] = useState([]);
   const [selectedDate, setSelectedDate] = useState(() => {
-    
+
     const now = new Date();
     const offset = now.getTimezoneOffset();
     const localDate = new Date(now.getTime() - (offset * 60 * 1000));
@@ -29,7 +29,7 @@ function AppointmentcalendarD() {
   const [selectedPatientId, setSelectedPatientId] = useState("");
   const [message, setMessage] = useState("");
 
-  
+
   const generateTimeSlots = () => {
     const dateObj = new Date(selectedDate);
     const dayName = dateObj.toLocaleDateString("en-US", { weekday: "long" }).toLowerCase();
@@ -44,16 +44,16 @@ function AppointmentcalendarD() {
 
     const slots = [];
 
-  
+
     const parseTimeToMinutes = (timeStr) => {
       const [h, m] = timeStr.split(':').map(Number);
       return h * 60 + m;
     };
 
-    const startMinutes = parseTimeToMinutes(schedule.day_start); 
-    const endMinutes = parseTimeToMinutes(schedule.day_end);  
+    const startMinutes = parseTimeToMinutes(schedule.day_start);
+    const endMinutes = parseTimeToMinutes(schedule.day_end);
 
-    
+
     for (let current = startMinutes; current < endMinutes; current += 30) {
       const h = Math.floor(current / 60);
       const m = current % 60;
@@ -70,7 +70,7 @@ function AppointmentcalendarD() {
     axios.get("http://localhost/Backend/Doctor/Appcalendar.php?action=init", { withCredentials: true })
       .then(res => {
         if (res.data.success) {
-        
+
           setAssignedDoctor(prev => ({ ...prev, ...res.data.doctor }));
           setPatients(res.data.patients);
           setAvailability(res.data.availability || []);
@@ -153,7 +153,7 @@ function AppointmentcalendarD() {
         <div className="doctor-card">
           <div className="doctor-image"><img src={assignedDoctor.image} alt="doc" /></div>
           <div className="doctor-info">
-     
+
             <h3>{assignedDoctor.fullname || "Doctor Name"}</h3>
             <p><FaStethoscope /> {assignedDoctor.specialty}</p>
             <p><FaPhone /> {assignedDoctor.phone}</p>

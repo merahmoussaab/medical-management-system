@@ -9,7 +9,7 @@ import "../Doctor/managepatients.css";
 
 function Consultation() {
   const navigate = useNavigate();
-  const { id } = useParams(); 
+  const { id } = useParams();
 
   const [consultations, setConsultations] = useState([]);
   const [loading, setLoading] = useState(true);

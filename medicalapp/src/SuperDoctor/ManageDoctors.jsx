@@ -4,7 +4,8 @@ import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { FaTrash, FaEdit, FaStar, FaPlus } from "react-icons/fa";
 import axios from "axios";
-
+import "../main.css";
+import "./ManageDoctors.css";
 function ManageDoctors() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");

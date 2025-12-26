@@ -11,7 +11,7 @@ function ManageAssistants() {
   const [search, setSearch] = useState("");
   const [assistants, setAssistants] = useState([]);
   const [filtered, setFiltered] = useState([]);
-  const [loading, setLoading] = useState(true); 
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchAssistants() {
@@ -54,7 +54,7 @@ function ManageAssistants() {
           a.id.toString().includes(s) ||
           a.name.toLowerCase().includes(s) ||
           a.department.toLowerCase().includes(s) ||
-          (a.assigned_doctors && a.assigned_doctors.toLowerCase().includes(s)) || 
+          (a.assigned_doctors && a.assigned_doctors.toLowerCase().includes(s)) ||
           a.contact.toLowerCase().includes(s)
       )
     );
@@ -90,7 +90,7 @@ function ManageAssistants() {
               <th>ID</th>
               <th>Name</th>
               <th>Cabinet</th>
-              <th>Supervised Doctors</th> 
+              <th>Supervised Doctors</th>
               <th>Contact</th>
               <th>Actions</th>
             </tr>
