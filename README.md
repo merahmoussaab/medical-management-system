@@ -1,199 +1,214 @@
 # 🏥 Medical Management System
 
-**Home Page** allows you to log in as a  
-_**Super Admin**_, _**Doctor**_, _**Assistant**_, or _**Patient**_.
+## 📌 Project Overview
+
+The **Medical Management System** is a role-based web application designed to manage medical staff, patients, appointments, and medical records in an organized and secure way.
+
+The system supports **five roles**:
+
+* Super Admin
+* Super Doctor
+* Doctor
+* Assistant
+* Patient
+
+Each role has specific permissions and dashboards.
+
+> ⚠️ **Note:** The login method based on email prefixes has been **removed**.
+> User roles are now determined **strictly from the database**.
 
 ---
 
-## 1ˢᵗ — <mark>_**Super Admin**_</mark>
+## 👥 User Roles & Features
 
-### 🔐 Login
-Use your **{Name / Email / Password}**  
-> The password must be created within the database first.
+### 🧑‍💼 Super Admin
 
-### 🧭 Super Admin Dashboard
-Once logged in, you will have access to the following sections:
+**Purpose:** Full system control
 
-#### 1. <mark>Manage Doctors</mark>
-- Choose a **Super Doctor** (only 1 can exist)
-- Add new Doctor  
-- Edit Doctor details  
-- Delete Doctor  
-- Manage the **maximum number of Doctors**
+**Main Features:**
 
-#### 2. <mark>Manage Assistants</mark>
-- Add new Assistant  
-- Modify Assistant information  
-- Delete Assistant  
+* Manage Doctors (add / edit / delete)
+* Assign **one Super Doctor only**
+* Manage Assistants
+* Define maximum number of Doctors
 
 ---
 
-## 2ⁿᵈ — <mark>_**Doctor**_</mark>
+### 👨‍⚕️ Super Doctor
 
-Upon accessing the Doctor page, you can choose to log in as either a **Super Doctor** or a **Doctor**.
+**Purpose:** Medical system supervisor
 
----
+**Main Features:**
 
-### 🩺 Option 1 — <mark>Super Doctor</mark>
-
-**Login using** {Name / Email / Password}  
-> Profile created by the Super Admin.  
-> Can reset password if needed.
-
-Once logged in, you will be redirected to the **Super Doctor Dashboard**, where you can:
-
-#### 1. <mark>Manage Doctors</mark>
-- View list of Doctors  
-- Modify Doctor information  
-- Delete Doctor  
-- Add new Doctor  
-
-#### 2. <mark>Manage Assistants</mark>
-- View list of Assistants  
-- Modify Assistant information  
-- Delete Assistant  
-- Add new Assistant  
-
-#### 3. <mark>Manage Patients</mark>
-- View Patients list  
-- Add new Patient  
-- Modify Patient information  
-- Add new appointment for a specific Patient  
-- View Patient’s Medical Record  
-- Add new Consultation and view past Consultations  
-
-#### 4. <mark>Appointment Calendar</mark>
-- View personal appointments by week or month  
-
-#### 5. <mark>Manage Availability</mark>
-- Select available and unavailable days using the calendar  
+* Manage Doctors
+* Manage Assistants
+* Manage Patients
+* Create & manage Appointments
+* View Medical Records & Consultations
+* Appointment Calendar (week / month)
+* Manage personal availability
 
 ---
 
-### 🩺 Option 2 — <mark>Doctor</mark>
+### 👨‍⚕️ Doctor
 
-**Login using** {Name / Email / Password}  
-> Profile created by the Super Admin or Super Doctor.  
-> Can reset password if needed.
+**Purpose:** Patient care
 
-Once logged in, you will be redirected to the **Doctor Dashboard**, where you can:
+**Main Features:**
 
-#### 1. <mark>Manage Patients</mark>
-- View Patients list  
-- Add new Patient  
-- Modify Patient information  
-- Add new appointment for a specific Patient  
-- View Patient’s Medical Record  
-- Add new Consultation and view past Consultations  
-
-#### 2. <mark>Appointment Calendar</mark>
-- View personal appointments by week or month  
-
-#### 3. <mark>Manage Availability</mark>
-- Select available and unavailable days using the calendar  
+* Manage Patients
+* Create & manage Appointments
+* View Medical Records
+* Add & view Consultations
+* Appointment Calendar
+* Manage availability
 
 ---
 
-## 3ʳᵈ — <mark>_**Assistant**_</mark>
+### 💼 Assistant
 
-### 🔐 Login
-Use your **{Name / Email / Password}**  
-> Profile created by the Super Admin or Super Doctor.  
-> Can reset password if needed.
+**Purpose:** Administrative support
 
-### 🧭 Assistant Dashboard
-Once logged in, you will have access to:
+**Main Features:**
 
-#### 1. <mark>Patients List</mark>
-- View list of Patients  
-- Add new Patient  
-- Modify Patient information  
-- Modify current or future appointments for specific Patients  
-- View past appointments  
-
-#### 2. <mark>Add Appointment</mark>
-- Add new Appointment  
-
-#### 3. <mark>Appointment Calendar</mark>
-- View Doctors’ availability and scheduled Appointments  
+* View & manage Patients
+* Add / modify Appointments
+* View Doctors’ schedules & availability
 
 ---
 
-## 4ᵗʰ — <mark>_**Patient**_</mark>
+### 🧍‍♂️ Patient
 
-### 📝 Sign Up
-Provide:
-- Name  
-- Last Name  
-- Email  
-- Phone Number  
-- Address  
-- Birthdate  
-- Create Password  
+**Purpose:** Appointment & medical record access
 
-Or, **Login using** {Name / Email / Password}  
-> Can reset password if needed.
+**Main Features:**
 
-### 🧭 Patient Dashboard
-Once logged in, you will have access to:
-
-#### 1. <mark>Manage Appointments</mark>
-- View Past, Current, and Future Appointments  
-- Delete Current or Future Appointments  
-- View Appointment Information  
-- Create a new Appointment  
-
-#### 2. <mark>View Your Medical Record</mark>
-- Access your personal medical history and results  
-
-#### 3. <mark>Consultation</mark>
-- View your Consultation History  
-
-#### 4. <mark>Contact Assistant</mark>
-- Access Cabinet Phone Number and Email  
-- Easily contact the Assistant for any inquiries  
+* Sign up & log in
+* Manage Appointments (past / current / future)
+* View Medical Records
+* View Consultation History
+* Contact Assistant
 
 ---
-## 👥 Team Members & Roles
 
-- Arab Abderrahim → Super Admin  
-- Hammouche Mohamed → Super Doctor  
-- EL MILOUDI Mohamed-Rayane → Doctor  
-- Merah Moussaab → Assistant  
-- Rezzoug Walid → Patient
+## 🛠️ Technologies Used
+
+* **Frontend:** React + Vite
+* **Routing:** React Router DOM
+* **HTTP Requests:** Axios
+* **Backend:** PHP
+* **Database:** MySQL
+* **Maps:** Leaflet / React-Leaflet
+
 ---
 
-## 🧠 Login Page Information
-
-When logging in, the system automatically detects the user’s role based on the **beginning of their email address**:
-
-| Email Starts With | Redirected Role |
-|--------------------|-----------------|
-| `superad` | 🧑‍💼 **Super Admin** |
-| `superdoc` | 👨‍⚕️ **Super Doctor** |
-| `doc` | 👨‍⚕️ **Doctor** |
-| `assist` | 💼 **Assistant** |
-| *(any other prefix)* | 🧍‍♂️ **Patient** |
-
-> 💡 **Example:**  
-> - `superad123@gmail.com` → Super Admin  
-> - `doc.john@example.com` → Doctor  
-> - `user@gmail.com` → Patient
-
-## 🛠 How to Run
+## 📦 Install Dependencies
 
 ```bash
-git clone https://github.com/ESSTSup/team1.3.git
-cd medicalapp
 npm install
-npm install react-chartjs-2
+npm install axios
 npm install react-router-dom
+npm install react-chartjs-2
 npm install leaflet react-leaflet
+```
+
+---
+
+## ▶️ How to Run the Project
+
+### 1️⃣ Backend Setup
+
+1. Move the **backend folder** to:
+
+   ```
+   xampp/htdocs/
+   ```
+2. Start **Apache** and **MySQL** from XAMPP
+3. Import the database into **phpMyAdmin**
+
+---
+
+### 2️⃣ Database Initialization (IMPORTANT)
+
+1. Manually insert a user into the **users** table:
+
+   * `id = 1`
+   * `email = superadmin@gmail.com`
+
+2. Insert the same `id` into the **super_admin** table:
+
+   * `user_id = 1` (Foreign Key)
+   * Add the password
+
+> 🔑 The `super_admin.user_id` **must match** the `users.id`
+
+---
+
+### 3️⃣ System Usage Flow
+
+1. Log in as **Super Admin**
+
+2. From Super Admin Dashboard:
+
+   * Add Doctors
+   * Assign one Super Doctor
+   * Add Assistants
+
+3. From Doctors / Assistants dashboards:
+
+   * Add Patients
+   * Create Appointments
+   * Manage Medical Records & Consultations
+
+---
+
+### 4️⃣ Frontend Run
+
+```bash
 npm run dev
 ```
 
-## Mind map to summarize the system's user roles and functionalities :
-[![Mind Map](https://github.com/ESSTSup/team1.3/blob/main/Mind%20Map.png?raw=true)](https://www.figma.com/board/fEN7L5nK8X1GWaAY25J5wG/WEB-project?node-id=0-1&p=f&t=YTxoehJBy1Vi1L9H-0)
+---
 
-[View the Mind Map on Figma](https://www.figma.com/board/fEN7L5nK8X1GWaAY25J5wG/WEB-project?node-id=0-1&p=f&t=YTxoehJBy1Vi1L9H-0)
-> *(Zoom in and explore every detail of the system architecture.)*
+## 🔐 Password Reset (Important)
+
+> ⚠️ **Important Note**
+> To properly test the **Forgot Password** functionality, you **must use real and valid email addresses** when creating users.
+>
+> Fake or non-existing emails will **not receive reset links**, and the feature may appear to be broken.
+
+* Use **real email addresses** when creating users
+* Required to test the **Forgot Password** functionality
+
+---
+
+## 👥 Team Members & Roles
+
+* **Arab Abderrahim** → Super Admin
+* **Hammouche Mohamed** → Super Doctor
+* **EL MILOUDI Mohamed-Rayane** → Doctor
+* **Merah Moussaab** → Assistant
+* **Rezzoug Walid** → Patient
+
+---
+
+## 🧠 System Mind Map
+
+![Mind Map](https://github.com/ESSTSup/team1.3/blob/main/Mind%20Map.png?raw=true)
+
+🔗 **Figma Board:**
+[https://www.figma.com/board/fEN7L5nK8X1GWaAY25J5wG/WEB-project](https://www.figma.com/board/fEN7L5nK8X1GWaAY25J5wG/WEB-project)
+
+> Zoom in to explore the complete system architecture.
+
+---
+
+## ✅ Notes
+
+* Roles are **database-driven**
+* Foreign keys are enforced
+* One Super Doctor only
+* Secure password reset via email
+
+
+
