@@ -21,8 +21,7 @@ import Resetpass from "./Access/Resetpass";
 import Verifyemail from "./Access/Verifyemail";
 import Verifycode from "./Access/Verifycode";
 import DoctorDashboard from "./Doctor/Dashboard";
-
-import DoctorMedicalRecord from "./Doctor/Medicalrecord";
+import MedicalrecordD from "./Doctor/Medicalrecord";
 import Availability from "./Doctor/availability";
 import ManagePatients from "./Doctor/Managepatients";
 import Modifypatient from "./Doctor/Modifypatient";
@@ -114,13 +113,14 @@ function App() {
         <Route path="/Access/Verifycode" element={<Verifycode />} />
         <Route path="/Doctor/Dashboard" element={<DoctorDashboard />} />
         <Route path="/Doctor/availability" element={<Availability />} />
-        <Route path="/Doctor/ViewMedicalRecords/:id" element={<Medicalrecord />} />
+       
         <Route path="/Doctor/Managepatients" element={<ManagePatients />} />
         <Route path="/Doctor/Modifypatient/:id" element={<Modifypatient />} />
         <Route path="/Doctor/Addpatient" element={<Addpatient />} />
         <Route path="/Doctor/Appointment/:id" element={<Appointment />} />
         <Route path="/Doctor/Addappointment/:id" element={<Addappointment />} />
         <Route path="/Doctor/Consultations/:id" element={<Consultation />} />
+        <Route path="/Doctor/ViewMedicalRecords/:id" element={<MedicalrecordD />} />
 
         <Route path="/Doctor/Addconsultation" element={<AddConsultation />} />
         <Route path="/Doctor/profile" element={<ProfileD />} />
