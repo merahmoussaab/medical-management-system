@@ -5,7 +5,7 @@ import Navbar from "../components/navbar";
 import "../main.css";
 import "./assistant.css";
 import { SaveButton, CancelButton } from "../components/buttons";
-import api from "../api";
+import axios from "axios";
 
 function EditAppointment() {
   const navigate = useNavigate();
@@ -18,8 +18,8 @@ function EditAppointment() {
     const fetchData = async () => {
       try {
         const [appRes, docRes] = await Promise.all([
-          api.get(`/Backend/Assistant/get_appointments.php?id=${id}`),
-          api.get('/Backend/Assistant/get_doctors.php')
+          axios.get(`/Backend/Assistant/get_appointments.php?id=${id}`),
+          axios.get('/Backend/Assistant/get_doctors.php')
         ]);
         if (appRes.data && !appRes.data.status) {
           setAppointment({
@@ -39,7 +39,7 @@ function EditAppointment() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await api.post('/Backend/Assistant/update_appointment.php', {
+      const res = await axios.post('/Backend/Assistant/update_appointment.php', {
         id: appointment.id,
         doctorId: appointment.selectedDoctor,
         date: appointment.date,
@@ -57,8 +57,8 @@ function EditAppointment() {
       <div className="dashboard-container">
         <form className="appointment-form" onSubmit={handleSubmit}>
           <div className="form-group"><label>Patient</label><input type="text" value={appointment.patient} disabled /></div>
-          <div className="form-group"><label>Doctor</label><select value={appointment.selectedDoctor} onChange={(e) => setAppointment({...appointment, selectedDoctor: e.target.value})}>{doctors.map(d => <option key={d.id} value={d.id}>{d.fullname}</option>)}</select></div>
-          <div className="form-group"><label>Date</label><input type="date" value={appointment.date} onChange={(e) => setAppointment({...appointment, date: e.target.value})} /></div>
+          <div className="form-group"><label>Doctor</label><select value={appointment.selectedDoctor} onChange={(e) => setAppointment({ ...appointment, selectedDoctor: e.target.value })}>{doctors.map(d => <option key={d.id} value={d.id}>{d.fullname}</option>)}</select></div>
+          <div className="form-group"><label>Date</label><input type="date" value={appointment.date} onChange={(e) => setAppointment({ ...appointment, date: e.target.value })} /></div>
           <div className="form-button-center"><CancelButton onClick={() => navigate(-1)} /><SaveButton type="submit" text="Save" /></div>
         </form>
       </div>

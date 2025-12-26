@@ -162,6 +162,28 @@ CREATE TABLE IF NOT EXISTS doctor_availability (
     UNIQUE KEY doctor_week_day (doctor_id, week, day)
 ) ENGINE=InnoDB;
 
+-- ================== FEEDBACK ==================
+CREATE TABLE feedback (
+    feedback_id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    -- Optionnel : lier a un docteur pour le rate doctor
+    doctor_id INT DEFAULT NULL, 
+
+    -- Criteres (Valeurs de 0 a 5)
+    equipment INT DEFAULT 0,
+    reception INT DEFAULT 0,
+    punctuality INT DEFAULT 0,
+    hygiene INT DEFAULT 0,
+    competence INT DEFAULT 0,
+    disponibility INT DEFAULT 0,
+    place INT DEFAULT 0,
+
+    -- Metadonnees
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    -- Contraintes de securite
+    CONSTRAINT fk_patient FOREIGN KEY (patient_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
 -- ================== CONSULTATION ==================
 CREATE TABLE consultation (
   consultation_id INT AUTO_INCREMENT PRIMARY KEY,

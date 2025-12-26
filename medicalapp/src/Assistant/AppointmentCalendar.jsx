@@ -4,7 +4,7 @@ import Navbar from "../components/navbar";
 import "../main.css";
 import "./assistant.css";
 import { FaPhone, FaEnvelope, FaStethoscope } from "react-icons/fa";
-import api from "../api";
+import axios from "axios";
 
 function AppointmentCalendar() {
   const [patients, setPatients] = useState([]);
@@ -22,9 +22,9 @@ function AppointmentCalendar() {
     setLoading(true);
     try {
       const [patientsRes, doctorsRes, appointmentsRes] = await Promise.all([
-        api.get('/Backend/Assistant/get_patients.php'),
-        api.get('/Backend/Assistant/get_doctors.php'),
-        api.get('/Backend/Assistant/get_appointments.php')
+        axios.get('/Backend/Assistant/get_patients.php'),
+        axios.get('/Backend/Assistant/get_doctors.php'),
+        axios.get('/Backend/Assistant/get_appointments.php')
       ]);
       setPatients(patientsRes.data);
       setDoctors(doctorsRes.data);
@@ -51,7 +51,7 @@ function AppointmentCalendar() {
     if (!window.confirm(`Book ${time} for ${patient.name} ${patient.last_name}?`)) return;
 
     try {
-      const res = await api.post('/Backend/Assistant/add_appointment.php', {
+      const res = await axios.post('/Backend/Assistant/add_appointment.php', {
         patientId: patient.id,
         doctorId: selectedDoctorId,
         date: selectedDate,

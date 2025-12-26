@@ -1,47 +1,46 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
+import { SaveButton, CancelButton } from "../components/buttons";
 import "../main.css";
 import "./assistant.css";
-import { SaveButton, CancelButton } from "../components/buttons";
-import api from "../api";
 
 function AddPatient() {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
-  const [patient, setPatient] = useState({
+  const [formData, setFormData] = useState({
     name: "",
-    lastName: "",
+    lastName: "",      // Matches $data['lastName'] in PHP
     email: "",
-    phoneNumber: "",
-    address: "",
-    birthdate: "",
     password: "",
+    phoneNumber: "",   // Matches $data['phoneNumber'] in PHP
+    birthdate: "",     // Ensure format is YYYY-MM-DD
+    address: ""
   });
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setPatient({ ...patient, [name]: value });
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     try {
-      const response = await api.post('/Backend/Assistant/add_patient.php', patient);
-      if (response.data.status === 'success') {
+      // Use the absolute URL to avoid Vite routing issues
+      const response = await axios.post(
+        "http://localhost/Backend/Assistant/add_patient.php",
+        formData,
+        { withCredentials: true }
+      );
+
+      if (response.data.status === "success") {
         alert("Patient added successfully!");
-        navigate("/assistant/patients");
-      } else {
-        alert("Failed: " + response.data.message);
+        navigate("/assistant/patients"); // Go back to the list
       }
     } catch (error) {
-      // This will now show the SPECIFIC error from the PHP script
-      const errorMsg = error.response?.data?.message || "Error adding patient";
-      alert(errorMsg);
-    } finally {
-      setLoading(false);
+      // Show the specific error message from PHP (e.g., "Email already exists")
+      const errMsg = error.response?.data?.message || "Error connecting to server";
+      alert("Failed: " + errMsg);
     }
   };
 
@@ -49,18 +48,41 @@ function AddPatient() {
     <Layout role="assistant">
       <Navbar title="Add New Patient" username="Assistant" />
       <div className="dashboard-container">
-        <h2 className="page-title">Add New Patient</h2>
+        <h2 className="page-title">Register Patient</h2>
         <form className="patient-form" onSubmit={handleSubmit}>
-          <div className="form-group"><label>First Name *</label><input type="text" name="name" value={patient.name} onChange={handleChange} required /></div>
-          <div className="form-group"><label>Last Name *</label><input type="text" name="lastName" value={patient.lastName} onChange={handleChange} required /></div>
-          <div className="form-group"><label>Email *</label><input type="email" name="email" value={patient.email} onChange={handleChange} required /></div>
-          <div className="form-group"><label>Phone Number *</label><input type="tel" name="phoneNumber" value={patient.phoneNumber} onChange={handleChange} required /></div>
-          <div className="form-group"><label>Address</label><input type="text" name="address" value={patient.address} onChange={handleChange} /></div>
-          <div className="form-group"><label>Birthdate *</label><input type="date" name="birthdate" value={patient.birthdate} onChange={handleChange} required /></div>
-          <div className="form-group"><label>Password *</label><input type="password" name="password" value={patient.password} onChange={handleChange} required /></div>
+          <div className="form-grid">
+            <div className="form-group">
+              <label>First Name</label>
+              <input type="text" name="name" onChange={handleChange} required />
+            </div>
+            <div className="form-group">
+              <label>Last Name</label>
+              <input type="text" name="lastName" onChange={handleChange} required />
+            </div>
+            <div className="form-group">
+              <label>Email</label>
+              <input type="email" name="email" onChange={handleChange} required />
+            </div>
+            <div className="form-group">
+              <label>Password</label>
+              <input type="password" name="password" onChange={handleChange} required />
+            </div>
+            <div className="form-group">
+              <label>Phone Number</label>
+              <input type="text" name="phoneNumber" onChange={handleChange} required />
+            </div>
+            <div className="form-group">
+              <label>Date of Birth</label>
+              <input type="date" name="birthdate" onChange={handleChange} required />
+            </div>
+          </div>
+          <div className="form-group full-width">
+            <label>Address</label>
+            <textarea name="address" onChange={handleChange}></textarea>
+          </div>
           <div className="form-button-center">
-            <CancelButton onClick={() => navigate("/assistant/patients")} />
-            <SaveButton type="submit" text={loading ? "Saving..." : "Save"} disabled={loading} />
+            <button type="button" onClick={() => navigate("/assistant/patients")} className="btn-cancel">Cancel</button>
+            <SaveButton type="submit" />
           </div>
         </form>
       </div>

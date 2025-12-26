@@ -5,7 +5,7 @@ import Navbar from "../components/navbar";
 import "../main.css";
 import "./assistant.css";
 import { SaveButton, CancelButton } from "../components/buttons";
-import api from "../api";
+import axios from "axios";
 
 function EditPatient() {
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ function EditPatient() {
   useEffect(() => {
     const fetchPatient = async () => {
       try {
-        const res = await api.get(`/Backend/Assistant/get_patients.php?id=${id}`);
+        const res = await axios.get(`/Backend/Assistant/get_patients.php?id=${id}`);
         if (res.data) {
           setPatient({
             id: res.data.id,
@@ -36,7 +36,7 @@ function EditPatient() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await api.post('/Backend/Assistant/update_patient.php', patient);
+      const res = await axios.post('/Backend/Assistant/update_patient.php', patient);
       if (res.data.status === 'success') { alert("Updated!"); navigate("/assistant/patients"); }
     } catch (e) { alert("Error updating"); }
   };
@@ -48,9 +48,9 @@ function EditPatient() {
       <Navbar title="Modify Patient" username="Assistant" />
       <div className="dashboard-container">
         <form className="patient-form" onSubmit={handleSubmit}>
-          <div className="form-group"><label>First Name</label><input type="text" value={patient.name} onChange={(e) => setPatient({...patient, name: e.target.value})} /></div>
-          <div className="form-group"><label>Last Name</label><input type="text" value={patient.lastName} onChange={(e) => setPatient({...patient, lastName: e.target.value})} /></div>
-          <div className="form-group"><label>Email</label><input type="email" value={patient.email} onChange={(e) => setPatient({...patient, email: e.target.value})} /></div>
+          <div className="form-group"><label>First Name</label><input type="text" value={patient.name} onChange={(e) => setPatient({ ...patient, name: e.target.value })} /></div>
+          <div className="form-group"><label>Last Name</label><input type="text" value={patient.lastName} onChange={(e) => setPatient({ ...patient, lastName: e.target.value })} /></div>
+          <div className="form-group"><label>Email</label><input type="email" value={patient.email} onChange={(e) => setPatient({ ...patient, email: e.target.value })} /></div>
           <div className="form-button-center"><CancelButton onClick={() => navigate(-1)} /><SaveButton type="submit" text="Save" /></div>
         </form>
       </div>

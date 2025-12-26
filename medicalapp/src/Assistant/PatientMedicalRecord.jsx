@@ -5,7 +5,7 @@ import Navbar from "../components/navbar";
 import "../main.css";
 import "./assistant.css";
 import { BackButton } from "../components/buttons";
-import api from "../api";
+import axios from "axios";
 
 function PatientMedicalRecord() {
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ function PatientMedicalRecord() {
   useEffect(() => {
     const fetchRecord = async () => {
       try {
-        const res = await api.get(`/Backend/Assistant/get_medical_record.php?patient_id=${id}`);
+        const res = await axios.get(`/Backend/Assistant/get_medical_record.php?patient_id=${id}`);
         if (res.data) setData(res.data);
       } catch (e) { console.error(e); } finally { setLoading(false); }
     };

@@ -5,7 +5,7 @@ import Navbar from "../components/navbar";
 import "../main.css";
 import "./assistant.css";
 import { BackButton } from "../components/buttons";
-import api from "../api";
+import axios from "axios";
 
 function AppointmentInfo() {
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ function AppointmentInfo() {
   useEffect(() => {
     const fetchAppointment = async () => {
       try {
-        const response = await api.get(`/Backend/Assistant/get_appointments.php?id=${id}`);
+        const response = await axios.get(`/Backend/Assistant/get_appointments.php?id=${id}`);
         if (response.data && !response.data.status) {
           const data = response.data;
           setAppointment({
