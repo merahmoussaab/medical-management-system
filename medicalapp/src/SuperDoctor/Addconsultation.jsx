@@ -1,46 +1,76 @@
-import React from "react";
-import { HashLink } from "react-router-hash-link";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { BackButton, SaveButton } from "../components/buttons";
-import "../Doctor/modifypatient.css"; 
-import "../main";
+import { useNavigate, useLocation } from "react-router-dom";
+import "../Doctor/modifypatient.css";
 
 function AddConsultation() {
-  const validateName = (name) => /^[A-Za-z\s'-]+$/.test(name); 
+  const navigate = useNavigate();
+  const location = useLocation();
+  const patient_id = location.state?.patient_id;
+  const patient_name = location.state?.patient_name || "";
 
-  const handleSubmit = (e) => {
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!patient_id) {
+      alert("Patient not selected");
+      navigate("/SuperDoctor/Managepatients");
+    }
+  }, [patient_id, navigate]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
 
     const form = e.target;
-    const name = form.name.value.trim();
-    const date = form.date.value.trim();
-    const diagnosis = form.diagnosis.value.trim();
-    const prescription = form.prescription.value.trim();
 
-    if (!name || !date || !diagnosis || !prescription) {
-      alert("Please fill in all required fields.");
+    const data = {
+      patient_id: form.patient_id.value,
+      consultation_date: form.date.value,
+      diagnosis: form.diagnosis.value,
+      prescription: form.prescription.value,
+      notes: form.notes.value,
+ 
+    };
+
+    if (!data.patient_id || !data.consultation_date || !data.diagnosis || !data.prescription) {
+      alert("Please fill all required fields.");
+      setLoading(false);
       return;
     }
 
-    if (!validateName(name)) {
-      alert("Patient name can only contain letters, spaces, hyphens, or apostrophes.");
-      return;
-    }
+    try {
+      const res = await axios.post(
+        "http://localhost/Backend/SuperDoctor/AddConsultation.php",
+        data,
+        { 
+          headers: { "Content-Type": "application/json" },
+          withCredentials: true 
+        }
+      );
 
-    alert("Consultation added successfully!");
-
-    const addAppointment = window.confirm("Do you want to schedule an appointment for this patient?");
-    if (addAppointment) {
-      window.location.href = `/SuperDoctor/Addappointment`;
-    } else {
-      window.location.href = "/SuperDoctor/Consultations";
+      if (res.data.success) {
+        alert("✅ Consultation added successfully!");
+        navigate(`/SuperDoctor/Consultations/${data.patient_id}`);
+      } else {
+        alert(res.data.error || "Failed to add consultation");
+      }
+    } catch (err) {
+      console.error(err);
+      
+      const errorMsg = err.response?.data?.error || "Server error";
+      alert(errorMsg);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <Layout role="superdoctor">
-      <Navbar title="Super Doctor Dashboard" username="Dr. Mohamed" />
+      <Navbar title="SuperDoctor Dashboard" username="Dr. Rayan" />
 
       <div className="modify-container">
         <div className="main">
@@ -48,35 +78,34 @@ function AddConsultation() {
 
           <form id="modifyform" onSubmit={handleSubmit}>
             <div id="grp">
-              <label>Patient Name *</label>
-              <input type="text" name="name" placeholder="Enter patient name" />
+              <label>Patient</label>
+              <input type="text" value={patient_name} disabled />
+              <input type="hidden" name="patient_id" value={patient_id} />
             </div>
 
             <div id="grp">
               <label>Date *</label>
-              <input type="date" name="date" />
+              <input type="date" name="date" required />
             </div>
 
             <div id="grp">
               <label>Diagnosis *</label>
-              <input type="text" name="diagnosis" placeholder="Enter diagnosis" />
+              <input type="text" name="diagnosis" placeholder="Enter diagnosis" required />
             </div>
 
             <div id="grp">
               <label>Prescription *</label>
-              <textarea name="prescription" placeholder="Enter prescribed medications..." />
+              <textarea name="prescription" placeholder="Enter prescribed medications..." required />
             </div>
 
             <div id="grp">
               <label>Notes</label>
-              <textarea placeholder="Additional notes (optional)" />
+              <textarea name="notes" placeholder="Additional notes (optional)" />
             </div>
 
             <div id="btn">
-              <HashLink to="/SuperDoctor/Consultations">
-                <BackButton />
-              </HashLink>
-              <SaveButton type="submit" />
+              <BackButton onClick={() => navigate(-1)} />
+              <SaveButton type="submit" disabled={loading} />
             </div>
           </form>
         </div>

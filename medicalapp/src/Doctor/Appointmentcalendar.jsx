@@ -9,7 +9,7 @@ import { FaPhone, FaEnvelope, FaStethoscope } from "react-icons/fa";
 function AppointmentcalendarD() {
   const [assignedDoctor, setAssignedDoctor] = useState({
     id: null,
-    fullname: "Loading...", // PHP uses 'fullname'
+    fullname: "Loading...",
     specialty: "",
     phone: "",
     email: "",
@@ -20,7 +20,7 @@ function AppointmentcalendarD() {
   const [appointments, setAppointments] = useState([]);
   const [availability, setAvailability] = useState([]);
   const [selectedDate, setSelectedDate] = useState(() => {
-    // Force local date string to YYYY-MM-DD to avoid timezone shifts
+    
     const now = new Date();
     const offset = now.getTimezoneOffset();
     const localDate = new Date(now.getTime() - (offset * 60 * 1000));
@@ -29,31 +29,31 @@ function AppointmentcalendarD() {
   const [selectedPatientId, setSelectedPatientId] = useState("");
   const [message, setMessage] = useState("");
 
-  // --- Dynamic Time Slots Generation ---
+  
   const generateTimeSlots = () => {
     const dateObj = new Date(selectedDate);
     const dayName = dateObj.toLocaleDateString("en-US", { weekday: "long" }).toLowerCase();
 
-    // Find the schedule for this specific day
+
     const schedule = availability.find(a => a.day_name.toLowerCase() === dayName);
 
-    // If no schedule is found in DB, return a default range
+
     if (!schedule) {
       return ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30"];
     }
 
     const slots = [];
 
-    // Convert "HH:MM:SS" to total minutes for easier calculation
+  
     const parseTimeToMinutes = (timeStr) => {
       const [h, m] = timeStr.split(':').map(Number);
       return h * 60 + m;
     };
 
-    const startMinutes = parseTimeToMinutes(schedule.day_start); // e.g., 09:00 -> 540
-    const endMinutes = parseTimeToMinutes(schedule.day_end);     // e.g., 17:00 -> 1020
+    const startMinutes = parseTimeToMinutes(schedule.day_start); 
+    const endMinutes = parseTimeToMinutes(schedule.day_end);  
 
-    // Loop from start to end in 30-minute increments
+    
     for (let current = startMinutes; current < endMinutes; current += 30) {
       const h = Math.floor(current / 60);
       const m = current % 60;
@@ -70,7 +70,7 @@ function AppointmentcalendarD() {
     axios.get("http://localhost/Backend/Doctor/Appcalendar.php?action=init", { withCredentials: true })
       .then(res => {
         if (res.data.success) {
-          // Map PHP data correctly to state
+        
           setAssignedDoctor(prev => ({ ...prev, ...res.data.doctor }));
           setPatients(res.data.patients);
           setAvailability(res.data.availability || []);
@@ -91,12 +91,12 @@ function AppointmentcalendarD() {
     (a) => Number(a.doctorId) === Number(assignedDoctor.id) && a.date === selectedDate
   );
 
-  // --- Fixed Availability Logic for Today ---
+
   const isAvailable = () => {
-    // If we see appointments in the DB, it is 100% a working day
+
     if (appointmentsForDoctorAndDate.length > 0) return true;
 
-    // If the date is Today and we haven't loaded availability yet, show the slots to be safe
+
     const today = new Date().toISOString().split("T")[0];
     if (selectedDate === today && availability.length === 0) return true;
 
@@ -153,7 +153,7 @@ function AppointmentcalendarD() {
         <div className="doctor-card">
           <div className="doctor-image"><img src={assignedDoctor.image} alt="doc" /></div>
           <div className="doctor-info">
-            {/* Fix: Use 'fullname' from your PHP SQL result */}
+     
             <h3>{assignedDoctor.fullname || "Doctor Name"}</h3>
             <p><FaStethoscope /> {assignedDoctor.specialty}</p>
             <p><FaPhone /> {assignedDoctor.phone}</p>

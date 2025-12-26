@@ -1,96 +1,103 @@
-import React from "react";
-import { useLocation } from "react-router-dom";
-import { HashLink } from "react-router-hash-link";
+import React, { useEffect, useState } from "react";
+import { useLocation, useParams, useNavigate } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { BackButton, SaveButton } from "../components/buttons";
-import "../Doctor/managepatients.css";
+import axios from "axios";
+import "../Doctor/modifypatient.css";
 
-function ModifyAppointmentSD() {
-  const location = useLocation();
-  const appointment = location.state || {
-    type: "Current Appointment",
-    date: "2025-11-01",
-    time: "10:00",
-    patient: "John Doe",
-    status: "Active",
-    notes: "Follow-up required next week",
-  };
+function ModifyAppointment() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [appointment, setAppointment] = useState(null);
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    const fetchDetails = async () => {
+      try {
+        const res = await axios.get(`http://localhost/Backend/SuperDoctor/GetAppointmentDetails.php?id=${id}`, { withCredentials: true });
+        if (res.data.success) {
+          const d = res.data.data;
+          setAppointment({
+            date: d.appointment_date,
+            time: d.appointment_time,
+            patient: `${d.name} ${d.last_name}`,
+            status: d.appointment_status,
+            notes: d.appointment_reason,
+          });
+        }
+      } catch (err) { console.error(err); }
+    };
+    fetchDetails();
+  }, [id]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
     const form = e.target;
-    const type = form.type.value.trim();
-    const date = form.date.value.trim();
-    const time = form.time.value.trim();
-    const patient = form.patient.value.trim();
-    const status = form.status.value.trim();
 
-    if (!type || !date || !time || !patient || !status) {
-      return alert("Please fill in all required fields.");
+    const data = {
+      id: id,
+      date: form.date.value,
+      time: form.time.value,
+      status: form.status.value,
+      notes: form.notes.value,
+    };
+
+    try {
+      const res = await axios.post("http://localhost/Backend/SuperDoctor/UpdateAppointment.php", data, { withCredentials: true });
+      if (res.data.success) {
+        alert("✅ Appointment details saved successfully!");
+        navigate(-1);
+      }
+    } catch (err) {
+      alert("Error saving data");
     }
-
-    alert("✅ Appointment details saved successfully!");
   };
+
+  if (!appointment) return <Layout role="superdoctor"><Navbar title="Loading..." /></Layout>;
 
   return (
     <Layout role="superdoctor">
-      <Navbar title="Super Doctor Dashboard" username="Dr. Mohamed" />
-
+      <Navbar title="SuperDoctor Dashboard" username="Dr. Mohamed" />
       <div className="modify-container">
         <div className="main">
           <h2 id="modifytitle">Modify Appointment</h2>
-
           <form id="modifyform" onSubmit={handleSubmit}>
+
             <div id="grp">
               <label>Appointment Type *</label>
-              <select name="type" defaultValue={appointment.type}>
+              <select name="type" defaultValue="Current Appointment">
                 <option value="Current Appointment">🩺 Current Appointment</option>
                 <option value="Past Appointment">📅 Past Appointment</option>
                 <option value="Follow-up Appointment">🔁 Follow-up Appointment</option>
               </select>
             </div>
-
             <div id="grp">
               <label>Date *</label>
               <input type="date" name="date" defaultValue={appointment.date} />
             </div>
-
             <div id="grp">
               <label>Time *</label>
               <input type="time" name="time" defaultValue={appointment.time} />
             </div>
-
             <div id="grp">
               <label>Patient *</label>
-              <input type="text" name="patient" defaultValue={appointment.patient} />
+              <input type="text" name="patient" defaultValue={appointment.patient} readOnly />
             </div>
-
             <div id="grp">
               <label>Status *</label>
               <select name="status" defaultValue={appointment.status}>
+                <option value="Pending">🟡 Pending</option>
                 <option value="Active">🟢 Active</option>
                 <option value="Completed">🔵 Completed</option>
                 <option value="Cancelled">🔴 Cancelled</option>
-                <option value="Rescheduled">🟠 Rescheduled</option>
               </select>
             </div>
-
             <div id="grp">
               <label>Notes</label>
-              <textarea
-                name="notes"
-                rows="3"
-                placeholder="Enter additional notes..."
-                defaultValue={appointment.notes}
-              />
+              <textarea name="notes" rows="3" defaultValue={appointment.notes} />
             </div>
-
             <div id="btn">
-              <HashLink to="/SuperDoctor/Appointment">
-                <BackButton />
-              </HashLink>
+              <BackButton onClick={() => navigate(-1)} />
               <SaveButton type="submit" />
             </div>
           </form>
@@ -100,4 +107,4 @@ function ModifyAppointmentSD() {
   );
 }
 
-export default ModifyAppointmentSD;
+export default ModifyAppointment;

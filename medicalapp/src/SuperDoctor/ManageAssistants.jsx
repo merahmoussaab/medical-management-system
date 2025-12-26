@@ -1,88 +1,129 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "../SuperAdmin/superadmin.css";
-import { FaTrash, FaEdit , FaPlus } from "react-icons/fa";
+import "../main.css";
+import { FaTrash, FaEdit, FaPlus } from "react-icons/fa";
 
 function ManageAssistants() {
   const navigate = useNavigate();
+  const [search, setSearch] = useState("");
+  const [assistants, setAssistants] = useState([]);
+  const [filtered, setFiltered] = useState([]);
+  const [loading, setLoading] = useState(true); 
 
-  const assistants = [
-    { id: 1, name: "Sarah Mahfoud", department: "Cardiology", contact: "123-456-789" },
-    { id: 2, name: "Adam Khalef", department: "Neurology", contact: "987-654-321" },
-    { id: 3, name: "Mehdi Zed", department: "Pediatrics", contact: "555-123-789" },
-    { id: 4, name: "Nassim Mahmoud", department: "Orthopedics", contact: "111-222-333" },
-  ];
-
-  const handleDelete = (name) => {
-    if (window.confirm(`Are you sure you want to delete ${name}?`)) {
-      alert(`Assistant ${name} deleted!`);
+  useEffect(() => {
+    async function fetchAssistants() {
+      try {
+        const res = await axios.get("http://localhost/Backend/SuperDoctor/get_assistants.php", { withCredentials: true });
+        if (res.data.success) {
+          setAssistants(res.data.assistants);
+          setFiltered(res.data.assistants);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
     }
+    fetchAssistants();
+  }, []);
+
+  const handleDelete = async (id) => {
+    if (window.confirm(`Are you sure you want to delete this assistant?`)) {
+      try {
+        const res = await axios.post("http://localhost/Backend/SuperDoctor/delete_assistant.php", { id }, { withCredentials: true });
+        if (res.data.success) {
+          setAssistants((prev) => prev.filter(a => a.id !== id));
+          setFiltered((prev) => prev.filter(a => a.id !== id));
+          alert("Assistant deleted successfully!");
+        }
+      } catch (err) {
+        alert("Server error while deleting");
+      }
+    }
+  };
+
+  const handleSearch = (value) => {
+    setSearch(value);
+    const s = value.toLowerCase();
+    setFiltered(
+      assistants.filter(
+        (a) =>
+          a.id.toString().includes(s) ||
+          a.name.toLowerCase().includes(s) ||
+          a.department.toLowerCase().includes(s) ||
+          (a.assigned_doctors && a.assigned_doctors.toLowerCase().includes(s)) || 
+          a.contact.toLowerCase().includes(s)
+      )
+    );
   };
 
   return (
     <Layout role="superdoctor">
-      <Navbar title="Assistants Management" username="Dr. Mohamed" />
-
+      <Navbar title="Assistants Management" username="SuperDoctor" />
 
       <div className="dashboard-container">
         <div className="dashboard-DA">
           <h2 className="page-title">Assistants Management</h2>
-
           <div className="top-actions">
-            <button
-              className="btn btn-add"
-              onClick={() => navigate("/SuperDoctor/AddAssistant")}
-              >
-              <FaPlus className="btn-icon" />
-              Add New Assistant
+            <button className="btn btn-add" onClick={() => navigate("/SuperDoctor/add-assistant")}>
+              <FaPlus className="btn-icon" /> Add New Assistant
             </button>
           </div>
         </div>
 
-
-      <div className="search">
+        <div className="search">
           <input
             type="text"
-            placeholder="Search patients by ID, name, or email..."
+            placeholder="Search by ID, name, cabinet, or doctor..."
             className="search-input"
+            value={search}
+            onChange={(e) => handleSearch(e.target.value)}
           />
         </div>
-        
+
         <table className="assistants-table">
           <thead>
             <tr>
-              <th>#</th>
+              <th>ID</th>
               <th>Name</th>
-              <th>Department</th>
+              <th>Cabinet</th>
+              <th>Supervised Doctors</th> 
               <th>Contact</th>
               <th>Actions</th>
             </tr>
           </thead>
+
           <tbody>
-            {assistants.map((assistant, index) => (
-              <tr key={assistant.id}>
-                <td>{index + 1}</td>
-                <td>{assistant.name}</td>
-                <td>{assistant.department}</td>
-                <td>{assistant.contact}</td>
-                <td className="actions">
-                  <button
-                    className="edit-btn"
-                    onClick={() => navigate("/SuperDoctor/EditAssistant")}
-                  >
-                    <FaEdit />
-                  </button>
-                  <button
-                    className="delete-btn"
-                    onClick={() => handleDelete(assistant.name)}
-                  >
-                    <FaTrash />
-                  </button>
-                </td>
-              </tr>
-            ))}
+            {loading ? (
+              <tr><td colSpan="6" style={{ textAlign: 'center' }}>Loading...</td></tr>
+            ) : filtered.length > 0 ? (
+              filtered.map((assistant) => (
+                <tr key={assistant.id}>
+                  <td>{assistant.id}</td>
+                  <td>{assistant.name}</td>
+                  <td>{assistant.department}</td>
+                  <td>
+                    <span style={{ fontSize: '0.85rem', color: '#555' }}>
+                      {assistant.assigned_doctors || "None"}
+                    </span>
+                  </td>
+                  <td>{assistant.contact}</td>
+                  <td className="actions">
+                    <button className="edit-btn" onClick={() => navigate(`/SuperDoctor/edit-assistant/${assistant.id}`)}>
+                      <FaEdit />
+                    </button>
+                    <button className="delete-btn" onClick={() => handleDelete(assistant.id)}>
+                      <FaTrash />
+                    </button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr><td colSpan="6" className="no-results">No assistants found.</td></tr>
+            )}
           </tbody>
         </table>
       </div>

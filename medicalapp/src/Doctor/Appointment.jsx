@@ -5,7 +5,7 @@ import { HashLink } from "react-router-hash-link";
 import { BackButton } from "../components/buttons";
 import { useParams } from "react-router-dom";
 import axios from "axios";
-import "../Doctor/managepatients.css";
+import "./managepatients.css";
 
 function Appointment() {
   const { id } = useParams();

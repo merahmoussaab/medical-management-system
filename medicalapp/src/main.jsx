@@ -68,7 +68,7 @@ import AppointmentcalendarSD from "./SuperDoctor/Appointmentcalendar";
 import ViewConsultationSD from "./SuperDoctor/Viewconsultation";
 import ModifyAppointmentSD from "./SuperDoctor/Modifyappointment";
 import ViewAppointmentSD from "./SuperDoctor/Viewappointment";
-import SModifyConsultaion from "./SuperDoctor/Modifyconsultation";
+import SModifyConsultation from "./SuperDoctor/Modifyconsultation";
 
 import Appointement from "./Patient/Appointement";
 import ConsultationPatient from "./Patient/Consultation";
@@ -159,27 +159,27 @@ function App() {
 
         <Route path="/SuperDoctor/Dashboard" element={<SDoctorDashboard />} />
         <Route path="/SuperDoctor/ManageDoctors" element={<SDoctorManageDoctors />} />
-        <Route path="/SuperDoctor/EditDoctor" element={<SDoctorEditDoctors />} />
+        <Route path="/SuperDoctor/edit-doctor/:id" element={<SDoctorEditDoctors />} />
         <Route path="/SuperDoctor/ManageAssistants" element={<SDoctorManageAssistants />} />
-        <Route path="/SuperDoctor/EditAssistant" element={<SDoctorEditAssistants />} />
+        <Route path="/SuperDoctor/edit-assistant/:id" element={<SDoctorEditAssistants />} />
         <Route path="/SuperDoctor/Managepatients" element={<SDoctorManagepatients />} />
-        <Route path="/SuperDoctor/Appointment" element={<SDoctorAppointment />} />
-        <Route path="/SuperDoctor/Addapponitment" element={<SDoctorAddappointment />} />
-        <Route path="/SuperDoctor/Consultations" element={<SDoctorConsultations />} />
+        <Route path="/SuperDoctor/Appointment/:id" element={<SDoctorAppointment />} />
+        <Route path="/SuperDoctor/Addappointment/:id" element={<SDoctorAddappointment />} />
+        <Route path="/SuperDoctor/Consultations/:id" element={<SDoctorConsultations />} />
         <Route path="/SuperDoctor/Addconsultation" element={<SDoctorAddConsultation />} />
-        <Route path="/SuperDoctor/Medicalrecord" element={<SDoctorMedicalrecord />} />
-        <Route path="/SuperDoctor/Modifypatient" element={<SDoctorModifypatient />} />
+        <Route path="/SuperDoctor/ViewMedicalRecords/:id" element={<SDoctorMedicalrecord />} />
+        <Route path="/SuperDoctor/Modifypatient/:id" element={<SDoctorModifypatient />} />
         <Route path="/SuperDoctor/Addpatient" element={<SDoctorAddpatient />} />
         <Route path="/SuperDoctor/availability" element={<SDoctorAvailability />} />
         <Route path="/SuperDoctor/profile" element={<ProfileSD />} />
-        <Route path="/SuperDoctor/Modifyconsultation/:id" element={<SModifyConsultaion />} />
+        <Route path="/SuperDoctor/Modifyconsultation/:consultation_id" element={<SModifyConsultation />} />
         <Route path="/SuperDoctor/edit-profile" element={<EditProfileSD />} />
         <Route path="/SuperDoctor/Appointmentcalendar" element={<AppointmentcalendarSD />} />
         <Route path="/SuperDoctor/Viewconsultation/:id" element={<ViewConsultationSD />} />
         <Route path="/SuperDoctor/Editprofile" element={<EditProfileSD />} />
-        <Route path="/SuperDoctor/AddDoctor" element={<SDoctorAddDoctor />} />
-        <Route path="/SuperDoctor/AddAssistant" element={<SDoctorAddAssistant />} />
-        <Route path="/SuperDoctor/Modifyappointment" element={<ModifyAppointmentSD />} />
+        <Route path="/SuperDoctor/add-doctor" element={<SDoctorAddDoctor />} />
+        <Route path="/SuperDoctor/add-assistant" element={<SDoctorAddAssistant />} />
+        <Route path="/SuperDoctor/Modifyappointment/:id" element={<ModifyAppointmentSD />} />
         <Route path="/SuperDoctor/Viewappointment/:id" element={<ViewAppointmentSD />} />
 
 

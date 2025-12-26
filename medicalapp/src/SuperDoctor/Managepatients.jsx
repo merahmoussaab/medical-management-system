@@ -1,48 +1,93 @@
-import React from 'react';
+import React, { useEffect, useState } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import { HashLink } from 'react-router-hash-link';
-import { FaTrash, FaEdit , FaPlus } from "react-icons/fa";
-import { FaCalendarAlt, FaStethoscope, FaEye } from "react-icons/fa";
+import { HashLink } from "react-router-hash-link";
+import { FaTrash, FaEdit, FaPlus, FaCalendarAlt, FaStethoscope, FaEye, FaSearch } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import "../Doctor/managepatients.css";
 
-function ManagePatient() {
-  
+function ManagePatients() {
   const navigate = useNavigate();
-  const handleDelete = () => {
-    if (window.confirm(`Are you sure you want to delete this patient?`)) {
-      alert(`Patient deleted!`);
+  const [patients, setPatients] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const fetchPatients = async () => {
+    try {
+      const res = await axios.get("http://localhost/Backend/SuperDoctor/Managepatients.php");
+
+      if (res.data && res.data.patients) {
+        setPatients(res.data.patients);
+        localStorage.setItem("cabinets_list", JSON.stringify(res.data.cabinets));
+      }
+    } catch (err) {
+      console.error("Fetch Error:", err);
+    }
+  };
+
+  useEffect(() => {
+    fetchPatients();
+  }, []);
+
+  const filteredPatients = patients.filter((p) => {
+    const search = searchTerm.trim().toLowerCase();
+    if (!search) return true;
+
+    const fullName = `${p.name} ${p.last_name}`.toLowerCase();
+    const email = (p.email || "").toLowerCase();
+    const phone = (p.pn || "").toLowerCase();
+
+    return fullName.includes(search) || email.includes(search) || phone.includes(search);
+  });
+
+  const handleDelete = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this patient?")) return;
+    try {
+      const res = await axios.post("http://localhost/Backend/SuperDoctor/DeletePatient.php", { id });
+      if (res.data.success) {
+        alert("✅ Patient deleted successfully!");
+        setPatients(patients.filter((p) => p.id !== id));
+      }
+    } catch (err) {
+      console.error("Delete Error:", err);
     }
   };
 
   return (
     <Layout role="superdoctor">
-      <Navbar title="Patients Management" username="Dr. Mohamed" />
+      <Navbar title="superdoctor Dashboard" username="Dr. Mohamed" />
 
       <div className="dashboard">
         <div className="dashtop">
           <h2 id="title">Patients List</h2>
-          <div className="add-section-right">
-            <HashLink to="/SuperDoctor/Addpatient">
-              <button id="add"><FaPlus /> Add New Patient</button>
-            </HashLink>
-          </div>
+          <HashLink to="/SuperDoctor/Addpatient">
+            <button id="add"><FaPlus /> Add New Patient</button>
+          </HashLink>
         </div>
 
-        <div className="search">
+        <div className="search-bar-container" style={{ margin: "20px 0", position: "relative" }}>
+          <FaSearch style={{ position: "absolute", left: "15px", top: "12px", color: "#888" }} />
           <input
             type="text"
-            placeholder="Search patients by ID, name, or email..."
+            placeholder="Search patient by name, email, or phone..."
             className="search-input"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            style={{
+              width: "100%",
+              padding: "10px 10px 10px 40px",
+              borderRadius: "8px",
+              border: "1px solid #ddd",
+              fontSize: "16px"
+            }}
           />
         </div>
 
         <table className="patienttable">
           <thead>
             <tr>
-              <th>Patient ID</th>
-              <th>Name</th>
+              <th>ID</th>
+              <th>First Name</th>
               <th>Last Name</th>
               <th>Email</th>
               <th>Phone</th>
@@ -50,95 +95,30 @@ function ManagePatient() {
             </tr>
           </thead>
           <tbody>
-            <tr id="row">
-              <td><span id="pid">1</span></td>
-              <td>Hichem</td>
-              <td>Semmar</td>
-              <td>Hichem.semmar@email.com</td>
-              <td>123-456-7890</td>
-              <td id="actions">
-
-                <button id="app" className="btn-icon" onClick={() => navigate("/SuperDoctor/Appointment")}>
-                  <FaCalendarAlt title='Appointment calendar' /> 
-                </button>
-
-                <button id="consult" className="btn-icon" onClick={() => navigate("/SuperDoctor/Consultations")}>
-                  <FaStethoscope title='Consultation' />
-                </button>
-
-                <button id="more" className="btn-icon" onClick={() => navigate("/SuperDoctor/Medicalrecord")}>
-                  <FaEye title='Medical record' />
-                </button>
-
-                <button className="edit-btn" onClick={() => navigate("/SuperDoctor/Modifypatient")} >
-                  <FaEdit title='Modify patient' />
-                </button>
-          
-                <button className="delete-btn" onClick={() => handleDelete()}>
-                  <FaTrash title='Delete patient' />
-                </button>
-              </td>
-            </tr>
-
-            <tr>
-              <td><span className="pid">2</span></td>
-              <td>Aymen</td>
-              <td>Dahman</td>
-              <td>aymen.dahman@email.com</td>
-              <td>987-654-3210</td>
-              <td id="actions">
-
-                <button id="app" className="btn-icon" onClick={() => navigate("/SuperDoctor/Appointment")}>
-                  <FaCalendarAlt title='Appointment calendar' /> 
-                </button>
-
-                <button id="consult" className="btn-icon" onClick={() => navigate("/SuperDoctor/Consultations")}>
-                  <FaStethoscope title='Consultation' />
-                </button>
-
-                <button id="more" className="btn-icon" onClick={() => navigate("/SuperDoctor/Medicalrecord")}>
-                  <FaEye title='Medical record' />
-                </button>
-
-                <button className="edit-btn" onClick={() => navigate("/SuperDoctor/Modifypatient")} >
-                  <FaEdit title='Modify patient' />
-                </button>
-          
-                <button className="delete-btn" onClick={() => handleDelete()}>
-                  <FaTrash title='Delete patient' />
-                </button>
-              </td>
-            </tr>
-
-            <tr>
-              <td><span className="pid">3</span></td>
-              <td>Samir</td>
-              <td>Sanfara</td>
-              <td>samir.San@email.com</td>
-              <td>555-123-4567</td>
-              <td id="actions">
-
-                <button id="app" className="btn-icon" onClick={() => navigate("/SuperDoctor/Appointment")}>
-                  <FaCalendarAlt title='Appointment calendar' /> 
-                </button>
-
-                <button id="consult" className="btn-icon" onClick={() => navigate("/SuperDoctor/Consultations")}>
-                  <FaStethoscope title='Consultation' />
-                </button>
-
-                <button id="more" className="btn-icon" onClick={() => navigate("/SuperDoctor/Medicalrecord")}>
-                  <FaEye title='Medical record' />
-                </button>
-
-                <button className="edit-btn" onClick={() => navigate("/SuperDoctor/Modifypatient")} >
-                  <FaEdit title='Modify patient' />
-                </button>
-          
-                <button className="delete-btn" onClick={() => handleDelete()}>
-                  <FaTrash title='Delete patient' />
-                </button>
-              </td>
-            </tr>
+            {filteredPatients.length > 0 ? (
+              filteredPatients.map((p) => (
+                <tr key={p.id}>
+                  <td>{p.id}</td>
+                  <td>{p.name}</td>
+                  <td>{p.last_name}</td>
+                  <td>{p.email}</td>
+                  <td>{p.pn}</td>
+                  <td id="actions">
+                    <button onClick={() => navigate(`/SuperDoctor/Appointment/${p.id}`)} title="Schedule"><FaCalendarAlt /></button>
+                    <button onClick={() => navigate(`/SuperDoctor/Consultations/${p.id}`)} title="Consult"><FaStethoscope /></button>
+                    <button onClick={() => navigate(`/SuperDoctor/ViewMedicalRecords/${p.id}`)} title="Records"><FaEye /></button>
+                    <button onClick={() => navigate(`/SuperDoctor/Modifypatient/${p.id}`)} title="Edit"><FaEdit /></button>
+                    <button onClick={() => handleDelete(p.id)} style={{ color: "red" }} title="Delete"><FaTrash /></button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="6" style={{ textAlign: "center", padding: "30px", color: "#777" }}>
+                  {searchTerm ? `No results found for "${searchTerm}"` : "No patients found"}
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
@@ -146,4 +126,4 @@ function ManagePatient() {
   );
 }
 
-export default ManagePatient;
+export default ManagePatients;

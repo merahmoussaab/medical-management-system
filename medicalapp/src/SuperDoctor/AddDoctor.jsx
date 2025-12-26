@@ -1,167 +1,197 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "../Doctor/availability.css";
-import { BackButton, SaveButton } from "../components/buttons";
-import axios from "axios";
+import { SaveButton, BackButton } from "../components/buttons";
+import { HashLink } from "react-router-hash-link";
+import { FaEye, FaEyeSlash } from "react-icons/fa"; // Added for password toggle
+import "../main.css";
 
-function Availability() {
-  const [selectedWeek, setSelectedWeek] = useState(null);
-  const [loading, setLoading] = useState(false);
+function SDoctorAddDoctor() {
+  const navigate = useNavigate();
+  const [cabinets, setCabinets] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showPassword, setShowPassword] = useState(false); // Toggle state
+  const [doctor, setDoctor] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    specialty: "",
+    startDate: "",
+    experience: { years: 0, months: 0 },
+    password: "",
+    cabinet_id: "",
+    isSuperDoctor: false
+  });
 
-  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-  const generateHours = () => {
-    const hours = [];
-    for (let h = 9; h <= 23; h++) {
-      const suffix = h >= 12 ? "PM" : "AM";
-      const display = h > 12 ? h - 12 : h;
-      hours.push(`${display}:00 ${suffix}`);
-    }
-    return hours;
-  };
-  const timeOptions = generateHours();
-
-  const [availability, setAvailability] = useState(
-    days.reduce((acc, day) => {
-      acc[day] = { works: true, from: "", to: "" };
-      return acc;
-    }, {})
-  );
-
-  // fetch saved availability when a week is selected
   useEffect(() => {
-    if (!selectedWeek) return;
-
-    axios
-      .get(`http://localhost/Backend/SuperDoctor/availability.php?week=${selectedWeek}`, { withCredentials: true })
+    axios.get("http://localhost/Backend/SuperDoctor/add_doctor.php", { withCredentials: true })
       .then(res => {
-        if (res.data.availability) {
-          setAvailability(prev => ({ ...prev, ...res.data.availability }));
-        }
+        if (res.data.success) setCabinets(res.data.cabinets || []);
+        setLoading(false);
       })
-      .catch(err => console.error("Failed to fetch availability:", err));
-  }, [selectedWeek]);
+      .catch(() => setLoading(false));
+  }, []);
 
-  const handleWeekSubmit = (e) => {
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+
+    if (name === "cabinet_id" && value !== "") {
+      const selected = cabinets.find(c => c.cabinet_id == value);
+      if (selected && Number(selected.doctor_count) >= Number(selected.max_doctors)) {
+        alert(`Cabinet ${selected.cabinet_name} is full (${selected.doctor_count}/${selected.max_doctors} doctors).`);
+        return;
+      }
+    }
+
+    setDoctor(prev => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value
+    }));
+  };
+
+  const handleStartDateChange = (e) => {
+    const startDate = e.target.value;
+    if (!startDate) return;
+
+    const selectedDate = new Date(startDate + "-01");
+    const today = new Date();
+
+    let years = today.getFullYear() - selectedDate.getFullYear();
+    let months = today.getMonth() - selectedDate.getMonth();
+
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+
+    // Ensure we don't show negative experience if they pick a future date
+    const finalYears = Math.max(0, years);
+    const finalMonths = Math.max(0, months);
+
+    setDoctor(prev => ({
+      ...prev,
+      startDate,
+      experience: { years: finalYears, months: finalMonths }
+    }));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const weekId = e.target.week.value.trim();
-    if (!weekId) return alert("Please select a week.");
-    setSelectedWeek(weekId);
-  };
-
-  const handleTimeChange = (day, field, value) => {
-    setAvailability(prev => ({
-      ...prev,
-      [day]: { ...prev[day], [field]: value },
-    }));
-  };
-
-  const handleWorkToggle = (day) => {
-    setAvailability(prev => ({
-      ...prev,
-      [day]: { ...prev[day], works: !prev[day].works },
-    }));
-  };
-
-  const handleSave = async () => {
-    if (!selectedWeek) return;
-    setLoading(true);
+    if (!doctor.cabinet_id) return alert("Please select a cabinet");
 
     try {
-      const response = await axios.post(
-        "http://localhost/Backend/SuperDoctor/availability.php",
-        { week: selectedWeek, availability },
-        { withCredentials: true }
-      );
-
-      if (response.data.success) {
-        alert("Availability saved successfully!");
+      const res = await axios.post("http://localhost/Backend/SuperDoctor/add_doctor.php", doctor, { withCredentials: true });
+      if (res.data.success) {
+        alert("Doctor added successfully!");
+        navigate("/SuperDoctor/ManageDoctors");
       } else {
-        alert(response.data.error || "Failed to save availability.");
+        alert(res.data.error);
       }
     } catch (err) {
-      console.error(err);
-      alert("Network or server error.");
-    } finally {
-      setLoading(false);
+      alert("Error saving doctor.");
     }
   };
+
+  if (loading) return <Layout role="superdoctor"><Navbar title="Add Doctor" /><div className="dashboard-container">Loading...</div></Layout>;
 
   return (
     <Layout role="superdoctor">
-      <Navbar title="Doctor Availability" username="Dr. Mohammed" />
-      <div className="modify-container">
-        <div className={`main ${selectedWeek ? "days-mode" : "week-mode"}`}>
-          <h2 id="modifytitle">Doctor Availability</h2>
+      <Navbar title="Add Doctor" username="SuperDoctor" />
+      <div className="dashboard-container">
+        <div className="edit-profile-card">
+          <h2 className="edit-title">Add New Doctor</h2>
+          <form className="edit-form" onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label>Full Name *</label>
+              <input type="text" name="name" value={doctor.name} onChange={handleChange} required />
+            </div>
+            <div className="form-group">
+              <label>Email *</label>
+              <input type="email" name="email" value={doctor.email} onChange={handleChange} required />
+            </div>
+            <div className="form-group">
+              <label>Phone *</label>
+              <input type="tel" name="phone" value={doctor.phone} onChange={handleChange} required />
+            </div>
+            <div className="form-group">
+              <label>Specialty *</label>
+              <input type="text" name="specialty" value={doctor.specialty} onChange={handleChange} required />
+            </div>
 
-          {!selectedWeek ? (
-            <form onSubmit={handleWeekSubmit} id="modifyform">
-              <div id="grp">
-                <label>Select your week</label>
-                <input type="week" name="week" />
+            <div className="form-group">
+              <label>Start Date (to calculate experience) *</label>
+              <input type="month" name="startDate" value={doctor.startDate} onChange={handleStartDateChange} required />
+            </div>
+
+            {/* EXPERIENCE DISPLAY FIELD */}
+            <div className="form-group">
+              <label>Calculated Experience</label>
+              <input
+                type="text"
+                readOnly
+                className="readonly-input"
+                value={doctor.startDate ? `${doctor.experience.years} Years, ${doctor.experience.months} Months` : "Select a start date"}
+                style={{ backgroundColor: "#f0f2f5", color: "#555", fontWeight: "600", border: "1px dashed #ccc" }}
+              />
+            </div>
+
+            <div className="form-group" style={{ position: 'relative' }}>
+              <label>Password *</label>
+              <div className="password-wrapper" style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                <input
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  value={doctor.password}
+                  onChange={handleChange}
+                  minLength="6"
+                  required
+                  style={{ width: '100%' }}
+                />
+                <span
+                  onClick={() => setShowPassword(!showPassword)}
+                  style={{ position: 'absolute', right: '15px', cursor: 'pointer', color: '#666' }}
+                >
+                  {showPassword ? <FaEyeSlash /> : <FaEye />}
+                </span>
               </div>
+            </div>
 
-              <div id="btn">
-                <Link to="/SuperDoctor/Dashboard"><BackButton /></Link>
-                <button type="submit" className="save-btn">Go</button>
-              </div>
-            </form>
-          ) : (
-            <>
-              {days.map(day => (
-                <div key={day} className="day-box">
-                  <div className="day-header">
-                    <h3>{day}</h3>
-                    <label className="checkbox-label">
-                      <input
-                        type="checkbox"
-                        checked={availability[day].works}
-                        onChange={() => handleWorkToggle(day)}
-                      />
-                      Works this day
-                    </label>
-                  </div>
+            <div className="form-group">
+              <label className="checkbox-wrapper">
+                <input
+                  type="checkbox"
+                  name="isSuperDoctor"
+                  checked={doctor.isSuperDoctor}
+                  onChange={handleChange}
+                  className="styled-checkbox"
+                />
+                <span className="checkbox-label">Mark as Super Doctor ⭐</span>
+              </label>
+            </div>
 
-                  <div className="time-select">
-                    <div className="select-group">
-                      <label>From:</label>
-                      <select
-                        disabled={!availability[day].works}
-                        value={availability[day].from}
-                        onChange={(e) => handleTimeChange(day, "from", e.target.value)}
-                      >
-                        <option value="">-- Select --</option>
-                        {timeOptions.map(t => <option key={t} value={t}>{t}</option>)}
-                      </select>
-                    </div>
+            <div className="form-group">
+              <label>Assign to Cabinet *</label>
+              <select name="cabinet_id" value={doctor.cabinet_id} onChange={handleChange} required>
+                <option value="">-- Select Cabinet --</option>
+                {cabinets.map(c => (
+                  <option key={c.cabinet_id} value={c.cabinet_id}>
+                    {c.cabinet_name} ({c.doctor_count}/{c.max_doctors})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-                    <div className="select-group">
-                      <label>To:</label>
-                      <select
-                        disabled={!availability[day].works}
-                        value={availability[day].to}
-                        onChange={(e) => handleTimeChange(day, "to", e.target.value)}
-                      >
-                        <option value="">-- Select --</option>
-                        {timeOptions.map(t => <option key={t} value={t}>{t}</option>)}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              ))}
-
-              <div id="btn">
-                <button onClick={() => setSelectedWeek(null)}><BackButton /></button>
-                <button onClick={handleSave} disabled={loading}><SaveButton /></button>
-              </div>
-            </>
-          )}
+            <div className="form-button">
+              <HashLink to="/SuperDoctor/ManageDoctors"><BackButton /></HashLink>
+              <SaveButton type="submit" />
+            </div>
+          </form>
         </div>
       </div>
     </Layout>
   );
 }
 
-export default Availability;
+export default SDoctorAddDoctor;

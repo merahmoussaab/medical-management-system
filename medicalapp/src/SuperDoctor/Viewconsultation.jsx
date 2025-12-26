@@ -1,47 +1,55 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { HashLink } from "react-router-hash-link";
 import { BackButton } from "../components/buttons";
+import axios from "axios";
 import "../Doctor/managepatients.css";
 
 function ViewConsultation() {
   const { id } = useParams();
+  const [consultation, setConsultation] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const consultations = {
-    C001: {
-      name: "John Doe",
-      date: "2025-10-31",
-      diagnosis: "Flu",
-      prescription: "Paracetamol",
-    },
-    C002: {
-      name: "Jane Smith",
-      date: "2025-10-29",
-      diagnosis: "Headache",
-      prescription: "Ibuprofen",
-    },
-    C003: {
-      name: "Robert Johnson",
-      date: "2025-10-25",
-      diagnosis: "Back Pain",
-      prescription: "Muscle Relaxant",
-    },
-  };
+  useEffect(() => {
+    const fetchConsultation = async () => {
+      try {
+        const res = await axios.get(
+          `http://localhost/Backend/SuperDoctor/Viewconsultation.php?id=${id}`
+        );
 
-  const consultation = consultations[id];
+        if (res.data.error) {
+          setError(res.data.error);
+        } else {
+          setConsultation(res.data);
+        }
+      } catch (err) {
+        console.error(err);
+        setError("Failed to load consultation");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchConsultation();
+  }, [id]);
 
   return (
-    <Layout role="doctor">
-      <Navbar title="Doctor Dashboard" username="Dr. Rayan" />
+    <Layout role="superdoctor">
+      <Navbar title="SuperDoctor Dashboard" username="Dr. Mohamed" />
 
       <div className="dashboard">
         <div className="dashtop">
           <h2 id="title">Consultation Details</h2>
         </div>
 
-        {consultation ? (
+        {loading ? (
+          <p style={{ textAlign: "center", marginTop: "40px" }}>Loading...</p>
+        ) : error ? (
+          <p style={{ textAlign: "center", marginTop: "40px", color: "red" }}>{error}</p>
+        ) : consultation ? (
           <div
             style={{
               background: "#ffffff",
@@ -53,11 +61,12 @@ function ViewConsultation() {
               lineHeight: "1.8",
             }}
           >
-            <p><strong>ID:</strong> {id}</p>
+            <p><strong>ID:</strong> {consultation.id}</p>
             <p><strong>Patient:</strong> {consultation.name}</p>
             <p><strong>Date:</strong> {consultation.date}</p>
             <p><strong>Diagnosis:</strong> {consultation.diagnosis}</p>
             <p><strong>Prescription:</strong> {consultation.prescription}</p>
+            <p><strong>Notes:</strong> {consultation.notes || "—"}</p>
           </div>
         ) : (
           <p style={{ textAlign: "center", marginTop: "40px" }}>
@@ -65,14 +74,17 @@ function ViewConsultation() {
           </p>
         )}
 
-        <div
-          className="dashtop"
-          style={{ marginTop: "30px", justifyContent: "center" }}
-        >
-          <HashLink to="/Doctor/Consultations">
-            <BackButton />
-          </HashLink>
-        </div>
+       
+        {consultation?.patient_id && (
+          <div
+            className="dashtop"
+            style={{ marginTop: "30px", justifyContent: "center" }}
+          >
+            <HashLink to={`/SuperDoctor/Consultations/${consultation.patient_id}#title`}>
+              <BackButton />
+            </HashLink>
+          </div>
+        )}
       </div>
     </Layout>
   );

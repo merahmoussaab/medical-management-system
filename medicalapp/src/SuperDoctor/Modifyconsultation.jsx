@@ -1,88 +1,142 @@
-import React from "react";
-import { useParams } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "../main.css";
-import "../Doctor/managepatients.css";
 import { BackButton, SaveButton } from "../components/buttons";
-import { HashLink } from "react-router-hash-link";
+import { useNavigate, useParams } from "react-router-dom";
+import "../Doctor/modifypatient.css";
 
-function ModifyConsultation() {
-  const { id } = useParams();
+function SModifyConsultation() {
+  const navigate = useNavigate();
+  const { consultation_id } = useParams();
 
-  const consultations = [
-    { id: "C001", name: "John Doe", date: "2025-10-31", diagnosis: "Flu", prescription: "Paracetamol", notes: "Patient needs rest" },
-    { id: "C002", name: "Jane Smith", date: "2025-10-29", diagnosis: "Headache", prescription: "Ibuprofen", notes: "Monitor blood pressure" },
-    { id: "C003", name: "Robert Johnson", date: "2025-10-25", diagnosis: "Back Pain", prescription: "Muscle Relaxant", notes: "Follow-up in 1 week" },
-  ];
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    patient_id: "",
+    patient_name: "",
+    consultation_date: "",
+    diagnosis: "",
+    prescription: "",
+    notes: "",
+  });
 
-  const consultation = consultations.find((c) => c.id === id);
-
-  if (!consultation) return <p>Consultation not found.</p>;
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    const form = e.target;
-    const diagnosis = form.diagnosis.value.trim();
-    const prescription = form.prescription.value.trim();
-
-    if (!diagnosis || !prescription) {
-      alert("Please fill in all required fields.");
+  useEffect(() => {
+    if (!consultation_id) {
+      alert("Consultation ID missing");
+      navigate("/SuperDoctor/Managepatients");
       return;
     }
 
-    alert("Consultation updated successfully!");
+    axios
+      .get(`http://localhost/Backend/SuperDoctor/GetConsultation.php?id=${consultation_id}`, {
+        withCredentials: true 
+      })
+      .then((res) => {
+        if (res.data.success) {
+          const c = res.data.consultation;
+          setFormData({
+            patient_id: c.patient_id,
+            patient_name: c.patient_name || "",
+            consultation_date: c.consultation_date,
+            diagnosis: c.consultation_diagnosis,
+            prescription: c.consultation_prescription,
+            notes: c.consultation_notes || "",
+          });
+        } else {
+          alert(res.data.error || "Failed to fetch consultation");
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        alert("Server error fetching consultation");
+      });
+  }, [consultation_id, navigate]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+
+    const data = {
+      consultation_id,
+      patient_id: formData.patient_id,
+      consultation_date: formData.consultation_date,
+      diagnosis: formData.diagnosis,
+      prescription: formData.prescription,
+      notes: formData.notes,
+    };
+
+    try {
+      const res = await axios.post(
+        "http://localhost/Backend/SuperDoctor/Modifyconsultation.php",
+        data,
+        { 
+          headers: { "Content-Type": "application/json" },
+          withCredentials: true 
+        }
+      );
+
+      if (res.data.success) {
+        alert("✅ Consultation updated successfully!");
+        navigate(`/SuperDoctor/Consultations/${data.patient_id}`);
+      } else {
+        alert(res.data.error || "Failed to update consultation");
+      }
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.error || "Server error");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <Layout role="doctor">
-      <Navbar title="Modify Consultation" username="Dr. Rayan" />
-
+    <Layout role="superdoctor">
+      <Navbar title="SuperDoctor Dashboard" username="Dr. Rayan" />
       <div className="modify-container">
         <div className="main">
-          <h2 id="modifytitle">Modify Consultation — {consultation.id}</h2>
-
+          <h2 id="modifytitle">Modify Consultation</h2>
           <form id="modifyform" onSubmit={handleSubmit}>
-
+            <div id="grp">
+              <label>Patient</label>
+              <input type="text" value={formData.patient_name} disabled />
+            </div>
+            <div id="grp">
+              <label>Date *</label>
+              <input
+                type="date"
+                value={formData.consultation_date}
+                onChange={(e) => setFormData({ ...formData, consultation_date: e.target.value })}
+                required
+              />
+            </div>
             <div id="grp">
               <label>Diagnosis *</label>
               <input
                 type="text"
-                name="diagnosis"
-                defaultValue={consultation.diagnosis}
-                placeholder="Enter diagnosis"
+                value={formData.diagnosis}
+                onChange={(e) => setFormData({ ...formData, diagnosis: e.target.value })}
+                required
               />
             </div>
-
             <div id="grp">
-              <label>Prescription </label>
-              <input
-                type="text"
-                name="prescription"
-                defaultValue={consultation.prescription}
-                placeholder="Enter prescription"
+              <label>Prescription *</label>
+              <textarea
+                value={formData.prescription}
+                onChange={(e) => setFormData({ ...formData, prescription: e.target.value })}
+                required
               />
             </div>
-
             <div id="grp">
               <label>Notes</label>
               <textarea
-                name="notes"
-                rows="3"
-                defaultValue={consultation.notes}
-                placeholder="Enter notes (optional)"
-              ></textarea>
+                value={formData.notes}
+                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+              />
             </div>
-
             <div id="btn">
-              <HashLink to="/SuperDoctor/Consultations">
-                <BackButton />
-              </HashLink>
-
-              <SaveButton type="submit" />
+              <BackButton onClick={() => navigate(-1)} />
+              <SaveButton type="submit" disabled={loading} />
             </div>
-
           </form>
         </div>
       </div>
@@ -90,4 +144,4 @@ function ModifyConsultation() {
   );
 }
 
-export default ModifyConsultation;
+export default SModifyConsultation;

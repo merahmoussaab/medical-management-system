@@ -3,104 +3,89 @@ import { useNavigate } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { BackButton, SaveButton } from "../components/buttons";
+import axios from "axios";
 import "../Doctor/modifypatient.css";
 
 function Addpatient() {
   const navigate = useNavigate();
 
-  const validateName = (name) => /^[A-Za-z\s'-]+$/.test(name);
-  const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const validatePhoneNumber = (phone) => /^[0-9]{10,15}$/.test(phone);
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    
     const form = e.target;
-    const firstname = form.firstname.value.trim();
-    const lastname = form.lastname.value.trim();
+
+    const firstName = form.firstname.value.trim();
+    const lastName = form.lastname.value.trim();
     const email = form.email.value.trim();
     const phone = form.phone.value.trim();
+    const address = form.address.value.trim();
     const birthdate = form.birthdate.value.trim();
     const password = form.password.value.trim();
 
-    // Required fields check
-    if (!firstname || !lastname || !email || !phone || !birthdate || !password) {
-      alert("Please fill in all required fields.");
-      return;
+    if (!firstName || !lastName || !email || !phone || !birthdate || !password) {
+      return alert("Please fill all required fields.");
     }
 
-    // Name validation
-    if (!validateName(firstname) || !validateName(lastname)) {
-      alert("Names can only contain letters, spaces, hyphens, or apostrophes.");
-      return;
+    try {
+      const res = await axios.post("http://localhost/Backend/SuperDoctor/Addpatient.php", {
+        first_name: firstName,
+        last_name: lastName,
+        email,
+        contact_number: phone,
+        address,
+        dob: birthdate,
+        password,
+      });
+
+      if (res.data.success) {
+        alert(res.data.success);
+
+        navigate("/SuperDoctor/Managepatients", { replace: true });
+      } else if (res.data.error) {
+        alert("Error: " + res.data.error);
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Server error. Check console.");
     }
-
-    // Email validation
-    if (!validateEmail(email)) {
-      alert("Please enter a valid email address.");
-      return;
-    }
-
-    // Phone validation
-    if (!validatePhoneNumber(phone)) {
-      alert("Please enter a valid phone number (10-15 digits).");
-      return;
-    }
-
-    alert("Patient added successfully!");
-  };
-
-  const handleCancel = () => {
-    navigate("/SuperDoctor/Managepatients");
   };
 
   return (
     <Layout role="superdoctor">
-      <Navbar title="Super Doctor Dashboard" username="Dr. Mohamed" />
-
+      <Navbar title="Super Doctor Dashboard" username="Dr. Mohammed" />
       <div className="modify-container">
         <div className="main">
           <h2 id="modifytitle">Add Patient</h2>
-
           <form id="modifyform" onSubmit={handleSubmit}>
             <div id="grp">
               <label>First Name *</label>
               <input type="text" name="firstname" placeholder="Enter first name" />
             </div>
-
             <div id="grp">
               <label>Last Name *</label>
               <input type="text" name="lastname" placeholder="Enter last name" />
             </div>
-
             <div id="grp">
               <label>Email *</label>
-              <input type="email" name="email" placeholder="Enter email address" />
+              <input type="email" name="email" placeholder="Enter email" />
             </div>
-
             <div id="grp">
-              <label>Phone Number *</label>
-              <input type="tel" name="phone" placeholder="Enter phone number" />
+              <label>Phone *</label>
+              <input type="tel" name="phone" placeholder="Enter phone" />
             </div>
-
             <div id="grp">
               <label>Address</label>
-              <input type="text" placeholder="Enter address (optional)" />
+              <input type="text" name="address" placeholder="Enter address" />
             </div>
-
             <div id="grp">
               <label>Birthdate *</label>
-              <input type="date" name="birthdate" placeholder="Enter birthdate" />
+              <input type="date" name="birthdate" />
             </div>
-
             <div id="grp">
               <label>Password *</label>
-              <input type="password" name="password" placeholder="Create password" />
+              <input type="password" name="password" placeholder="Enter password" />
             </div>
-
             <div id="btn">
-              <BackButton onClick={handleCancel} />
+              <BackButton onClick={() => navigate("/SuperDoctor/Managepatients")} />
               <SaveButton type="submit" />
             </div>
           </form>
@@ -111,3 +96,4 @@ function Addpatient() {
 }
 
 export default Addpatient;
+

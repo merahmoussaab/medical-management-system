@@ -1,60 +1,41 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "../main.css";
-import "../SuperAdmin/superadmin.css";
-import { FaUser, FaEnvelope, FaPhoneAlt, FaHospitalAlt, FaEdit } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { FaEnvelope, FaPhoneAlt, FaHospitalAlt, FaEdit } from "react-icons/fa";
 
-function ProfileSD() {
+function ProfileD() {
   const navigate = useNavigate();
+  const [superdoctor, setsuperdoctor] = useState(null);
 
-  const admin = {
-    name: "SDr Mohammed",
-    email: "Mohammed@hospital.com",
-    phone: "+213 555 789 123",
-    role: "SuperDoctor",
-    hospital: "ESST Hospital",
-    profilePic: "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
-  };
+  useEffect(() => {
+    axios.get("http://localhost/Backend/SuperDoctor/Profile.php", { withCredentials: true })
+      .then(res => { if (res.data.success) setsuperdoctor(res.data.data); })
+      .catch(err => console.error(err));
+  }, []);
+
+  if (!superdoctor) return <Layout role="SuperDoctor"><div>Loading...</div></Layout>;
 
   return (
-    <Layout role="superdoctor">
-      <Navbar title="Profile" username="Dr. Mohamed" />
-
+    <Layout role="SuperDoctor">
+      <Navbar title="Profile" username={superdoctor.name} />
       <div className="dashboard-container">
         <div className="profile-page">
           <div className="profile-card">
             <div className="profile-header">
-              <img
-                src={admin.profilePic}
-                alt="Profile"
-                className="profile-avatar"
-              />
-              <h2 className="profile-name">{admin.name}</h2>
-              <p className="profile-role">{admin.role}</p>
+              <img src={superdoctor.profilePic} alt="Avatar" className="profile-avatar" />
+              <h2 className="profile-name">{superdoctor.name}</h2>
+              <p className="profile-role">{superdoctor.role}</p>
             </div>
-
             <div className="profile-info">
-              <div className="info-row">
-                <FaEnvelope className="info-icon" />
-                <span>{admin.email}</span>
-              </div>
-              <div className="info-row">
-                <FaPhoneAlt className="info-icon" />
-                <span>{admin.phone}</span>
-              </div>
-              <div className="info-row">
-                <FaHospitalAlt className="info-icon" />
-                <span>{admin.hospital}</span>
-              </div>
+              <div className="info-row"><FaEnvelope /> <span>{superdoctor.email}</span></div>
+              <div className="info-row"><FaPhoneAlt /> <span>{superdoctor.phone}</span></div>
+              <div className="info-row"><FaHospitalAlt /> <span>{superdoctor.hospital || "No Cabinet"}</span></div>
             </div>
-
             <div className="profile-button">
-              <button
-                className="edit-btn"
-                onClick={() => navigate("/superdoctor/Editprofile")}
-              >
+          
+              <button className="edit-btn" onClick={() => navigate(`/SuperDoctor/edit-profile/${superdoctor.id}`)}>
                 <FaEdit /> Edit Profile
               </button>
             </div>
@@ -64,5 +45,4 @@ function ProfileSD() {
     </Layout>
   );
 }
-
-export default ProfileSD;
+export default ProfileD;
