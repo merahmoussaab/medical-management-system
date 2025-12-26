@@ -1,90 +1,44 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "./Dashboard.css";
 import { Line } from "react-chartjs-2";
-import {
-  Chart as ChartJS,
-  LineElement,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  Tooltip,
-  Legend,
-} from "chart.js";
+import { Chart as ChartJS, LineElement, CategoryScale, LinearScale, PointElement, Tooltip, Legend, Filler } from "chart.js";
+import api from "../api";
 
-ChartJS.register(LineElement, CategoryScale, LinearScale, PointElement, Tooltip, Legend);
+ChartJS.register(LineElement, CategoryScale, LinearScale, PointElement, Tooltip, Legend, Filler);
 
 function Dashboard() {
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({ patients_count: 0, appointments_count: 0, doctors_count: 0, chart_data: { labels: [], data: [] } });
 
-  const data = {
-    labels: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-    datasets: [
-      {
-        label: "Patients",
-        data: [5, 8, 6, 10, 7, 4, 9],
-        fill: true,
-        borderColor: "#0d9488",
-        backgroundColor: "rgba(13, 148, 136, 0.1)",
-        pointBackgroundColor: "#0d9488",
-        tension: 0.4,
-      },
-    ],
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const response = await api.get('/Backend/Assistant/dashboard_stats.php');
+        setStats(response.data);
+      } catch (error) { console.error(error); } finally { setLoading(false); }
+    };
+    fetchStats();
+  }, []);
+
+  const chartData = {
+    labels: stats.chart_data?.labels?.length > 0 ? stats.chart_data.labels : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    datasets: [{ label: "Registrations", data: stats.chart_data?.data || [0,0,0,0,0,0,0], fill: true, borderColor: "#0d9488", backgroundColor: "rgba(13, 148, 136, 0.1)", tension: 0.4 }],
   };
 
-  const options = {
-    responsive: true,
-    plugins: {
-      legend: { display: true, position: "top" },
-      tooltip: {
-        backgroundColor: "#0d9488",
-        titleColor: "#fff",
-        bodyColor: "#fff",
-      },
-    },
-    scales: {
-      x: {
-        grid: { display: true , color: "rgba(0,0,0,0.05)" },
-        ticks: { color: "#000000ff" },
-      },
-      y: {
-        beginAtZero: true,
-        ticks: { color: "#333", stepSize: 2 },
-        grid: { display: true , color: "rgba(0,0,0,0.05)" },
-      },
-    },
-  };
+  if (loading) return <Layout role="assistant"><Navbar title="Dashboard" /></Layout>;
 
   return (
     <Layout role="assistant">
       <Navbar title="Assistant Dashboard" username="Assistant" />
-
       <div className="assistant-dashboard-container">
-        <h2 className="assistant-dashboard-header">Welcome, Assistant</h2>
-
-        <div className="chart-section">
-          <h3>Weekly Patient Overview</h3>
-          <div className="chart-container">
-            <Line data={data} options={options} />
-          </div>
+        <div className="assistant-stats-grid">
+          <div className="assistant-stat-card"><div className="stat-value">{stats.patients_count}</div><div className="stat-label">Total Patients</div></div>
+          <div className="assistant-stat-card"><div className="stat-value">{stats.appointments_count}</div><div className="stat-label">Total Appointments</div></div>
+          <div className="assistant-stat-card"><div className="stat-value">{stats.doctors_count}</div><div className="stat-label">Total Doctors</div></div>
         </div>
-
-        <div className="assistant-actions-grid">
-          <div className="assistant-action-card">
-            <h3>Patients List</h3>
-            <p>View and manage patients</p>
-          </div>
-
-          <div className="assistant-action-card">
-            <h3>Add Appointment</h3>
-            <p>Schedule new appointments</p>
-          </div>
-
-          <div className="assistant-action-card">
-            <h3>Appointment Calendar</h3>
-            <p>View doctors' schedules and appointments</p>
-          </div>
-        </div>
+        <div className="chart-section"><Line data={chartData} /></div>
       </div>
     </Layout>
   );

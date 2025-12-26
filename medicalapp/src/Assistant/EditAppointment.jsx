@@ -1,121 +1,65 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../main.css";
 import "./assistant.css";
 import { SaveButton, CancelButton } from "../components/buttons";
+import api from "../api";
 
 function EditAppointment() {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const [loading, setLoading] = useState(true);
+  const [appointment, setAppointment] = useState({ id: "", patient: "", selectedDoctor: "", date: "", timeSlot: "" });
+  const [doctors, setDoctors] = useState([]);
 
-  const [appointment, setAppointment] = useState({
-    patient: "John Doe",
-    selectedDoctor: "1",
-    date: "2024-03-15",
-    timeSlot: "10:00 AM",
-  });
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [appRes, docRes] = await Promise.all([
+          api.get(`/Backend/Assistant/get_appointments.php?id=${id}`),
+          api.get('/Backend/Assistant/get_doctors.php')
+        ]);
+        if (appRes.data && !appRes.data.status) {
+          setAppointment({
+            id: appRes.data.appointment_id,
+            patient: `${appRes.data.patient_name} ${appRes.data.patient_last_name}`,
+            selectedDoctor: appRes.data.doctor_id,
+            date: appRes.data.appointment_date,
+            timeSlot: appRes.data.appointment_time.substring(0, 5)
+          });
+        }
+        setDoctors(docRes.data);
+      } catch (error) { console.error(error); } finally { setLoading(false); }
+    };
+    if (id) fetchData();
+  }, [id]);
 
-  const doctors = [
-    { id: 1, name: "Dr. Emily Carter", specialty: "Cardiology" },
-    { id: 2, name: "Dr. Ahmed Nour", specialty: "Neurology" },
-    { id: 3, name: "Dr. Sofia Lee", specialty: "Pediatrics" },
-  ];
-
-  const timeSlots = [
-    "09:00 AM", "09:30 AM", "10:00 AM", "10:30 AM",
-    "11:00 AM", "11:30 AM", "02:00 PM", "02:30 PM",
-    "03:00 PM", "03:30 PM", "04:00 PM", "04:30 PM",
-  ];
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setAppointment({ ...appointment, [name]: value });
-  };
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    const { selectedDoctor, date, timeSlot } = appointment;
-
-    // JS validation instead of HTML required
-    if (!selectedDoctor) return alert("Please select a doctor.");
-    if (!date) return alert("Please select a date.");
-    if (!timeSlot) return alert("Please select a time slot.");
-
-    alert("Appointment updated successfully!");
-    navigate("/assistant/appointments");
+    try {
+      const res = await api.post('/Backend/Assistant/update_appointment.php', {
+        id: appointment.id,
+        doctorId: appointment.selectedDoctor,
+        date: appointment.date,
+        timeSlot: appointment.timeSlot
+      });
+      if (res.data.status === 'success') { alert("Updated!"); navigate("/assistant/dashboard"); }
+    } catch (e) { alert("Error updating"); }
   };
 
-  const handleCancel = () => {
-    navigate("/assistant/appointments");
-  };
+  if (loading) return <Layout role="assistant"><Navbar title="Edit" /></Layout>;
 
   return (
     <Layout role="assistant">
       <Navbar title="Modify Appointment" username="Assistant" />
-
       <div className="dashboard-container">
-        <h2 className="page-title">Modify Appointment</h2>
-
         <form className="appointment-form" onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Patient</label>
-            <input
-              type="text"
-              value={appointment.patient}
-              disabled
-              className="disabled-input"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Select Doctor *</label>
-            <select
-              name="selectedDoctor"
-              value={appointment.selectedDoctor}
-              onChange={handleChange}
-            >
-              <option value="">Choose a doctor...</option>
-              {doctors.map((doctor) => (
-                <option key={doctor.id} value={doctor.id}>
-                  {doctor.name} - {doctor.specialty}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label>Select Date *</label>
-            <input
-              type="date"
-              name="date"
-              value={appointment.date}
-              onChange={handleChange}
-              min={new Date().toISOString().split('T')[0]}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Select Time Slot *</label>
-            <select
-              name="timeSlot"
-              value={appointment.timeSlot}
-              onChange={handleChange}
-            >
-              <option value="">Choose a time slot...</option>
-              {timeSlots.map((slot) => (
-                <option key={slot} value={slot}>
-                  {slot}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="form-button-center">
-            <CancelButton onClick={handleCancel} />
-            <SaveButton type="submit" text="Save" />
-          </div>
+          <div className="form-group"><label>Patient</label><input type="text" value={appointment.patient} disabled /></div>
+          <div className="form-group"><label>Doctor</label><select value={appointment.selectedDoctor} onChange={(e) => setAppointment({...appointment, selectedDoctor: e.target.value})}>{doctors.map(d => <option key={d.id} value={d.id}>{d.fullname}</option>)}</select></div>
+          <div className="form-group"><label>Date</label><input type="date" value={appointment.date} onChange={(e) => setAppointment({...appointment, date: e.target.value})} /></div>
+          <div className="form-button-center"><CancelButton onClick={() => navigate(-1)} /><SaveButton type="submit" text="Save" /></div>
         </form>
       </div>
     </Layout>

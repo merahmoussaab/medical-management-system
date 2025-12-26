@@ -5,9 +5,11 @@ import Navbar from "../components/navbar";
 import "../main.css";
 import "./assistant.css";
 import { SaveButton, CancelButton } from "../components/buttons";
+import api from "../api";
 
 function AddPatient() {
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
   const [patient, setPatient] = useState({
     name: "",
     lastName: "",
@@ -23,41 +25,24 @@ function AddPatient() {
     setPatient({ ...patient, [name]: value });
   };
 
-  const validateName = (name) => /^[A-Za-z\s]+$/.test(name);
-  const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const validatePhone = (phone) => /^[0-9+\-\s]{7,15}$/.test(phone);
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const { name, lastName, email, phoneNumber, birthdate, password } = patient;
-
-    if (!name || !lastName || !email || !phoneNumber || !birthdate || !password) {
-      return alert("Please fill all required fields.");
+    setLoading(true);
+    try {
+      const response = await api.post('/Backend/Assistant/add_patient.php', patient);
+      if (response.data.status === 'success') {
+        alert("Patient added successfully!");
+        navigate("/assistant/patients");
+      } else {
+        alert("Failed: " + response.data.message);
+      }
+    } catch (error) {
+      // This will now show the SPECIFIC error from the PHP script
+      const errorMsg = error.response?.data?.message || "Error adding patient";
+      alert(errorMsg);
+    } finally {
+      setLoading(false);
     }
-
-    if (!validateName(name) || !validateName(lastName)) {
-      return alert("Name and Last Name can only contain letters and spaces.");
-    }
-
-    if (!validateEmail(email)) {
-      return alert("Invalid email address.");
-    }
-
-    if (!validatePhone(phoneNumber)) {
-      return alert("Invalid phone number. Use digits, +, -, and spaces (7-15 characters).");
-    }
-
-    if (password.length < 6) {
-      return alert("Password must be at least 6 characters long.");
-    }
-
-    alert("Patient added successfully!");
-    console.log("New Patient:", patient);
-    navigate("/assistant/patients");
-  };
-
-  const handleCancel = () => {
-    navigate("/assistant/patients");
   };
 
   return (
@@ -66,85 +51,16 @@ function AddPatient() {
       <div className="dashboard-container">
         <h2 className="page-title">Add New Patient</h2>
         <form className="patient-form" onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Name *</label>
-            <input
-              type="text"
-              name="name"
-              value={patient.name}
-              onChange={handleChange}
-              placeholder="Enter patient's first name"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Last Name *</label>
-            <input
-              type="text"
-              name="lastName"
-              value={patient.lastName}
-              onChange={handleChange}
-              placeholder="Enter patient's last name"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Email *</label>
-            <input
-              type="email"
-              name="email"
-              value={patient.email}
-              onChange={handleChange}
-              placeholder="Enter patient's email"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Phone Number *</label>
-            <input
-              type="tel"
-              name="phoneNumber"
-              value={patient.phoneNumber}
-              onChange={handleChange}
-              placeholder="Enter phone number"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Address</label>
-            <input
-              type="text"
-              name="address"
-              value={patient.address}
-              onChange={handleChange}
-              placeholder="Enter patient's address"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Birthdate *</label>
-            <input
-              type="date"
-              name="birthdate"
-              value={patient.birthdate}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Password *</label>
-            <input
-              type="password"
-              name="password"
-              value={patient.password}
-              onChange={handleChange}
-              placeholder="Create password for patient"
-            />
-          </div>
-
+          <div className="form-group"><label>First Name *</label><input type="text" name="name" value={patient.name} onChange={handleChange} required /></div>
+          <div className="form-group"><label>Last Name *</label><input type="text" name="lastName" value={patient.lastName} onChange={handleChange} required /></div>
+          <div className="form-group"><label>Email *</label><input type="email" name="email" value={patient.email} onChange={handleChange} required /></div>
+          <div className="form-group"><label>Phone Number *</label><input type="tel" name="phoneNumber" value={patient.phoneNumber} onChange={handleChange} required /></div>
+          <div className="form-group"><label>Address</label><input type="text" name="address" value={patient.address} onChange={handleChange} /></div>
+          <div className="form-group"><label>Birthdate *</label><input type="date" name="birthdate" value={patient.birthdate} onChange={handleChange} required /></div>
+          <div className="form-group"><label>Password *</label><input type="password" name="password" value={patient.password} onChange={handleChange} required /></div>
           <div className="form-button-center">
-            <CancelButton onClick={handleCancel} />
-            <SaveButton type="submit" text="Save" />
+            <CancelButton onClick={() => navigate("/assistant/patients")} />
+            <SaveButton type="submit" text={loading ? "Saving..." : "Save"} disabled={loading} />
           </div>
         </form>
       </div>

@@ -6,11 +6,13 @@ import { HashLink } from "react-router-hash-link";
 import "../main.css";
 import "./assistant.css";
 import { SaveButton, CancelButton } from "../components/buttons";
+import api from "../api";
 
 function AddAppointment() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const patientIdFromUrl = searchParams.get("patientId");
   const patientNameFromUrl = searchParams.get("patientName");
@@ -18,73 +20,64 @@ function AddAppointment() {
   const timeSlotFromUrl = searchParams.get("timeSlot");
   const doctorIdFromUrl = searchParams.get("doctorId");
 
-  const patients = [
-    { id: 1, name: "John Doe", email: "john.doe@email.com" },
-    { id: 2, name: "Jane Smith", email: "jane.smith@email.com" },
-    { id: 3, name: "Robert Johnson", email: "robert.j@email.com" },
-  ];
-
-  const preSelectedPatient = patientIdFromUrl 
-    ? patients.find(p => p.id.toString() === patientIdFromUrl)
-    : null;
+  const [patients, setPatients] = useState([]);
+  const [doctors, setDoctors] = useState([]);
+  const [cabinets, setCabinets] = useState([]);
 
   const [appointment, setAppointment] = useState({
-    patientSearch: preSelectedPatient ? preSelectedPatient.name : patientNameFromUrl || "",
-    selectedPatient: preSelectedPatient ? preSelectedPatient.id.toString() : "",
-    selectedDoctor: doctorIdFromUrl || "",
-    date: dateFromUrl || "",
-    timeSlot: timeSlotFromUrl || "",
+    patientSearch: "",
+    selectedPatient: "",
+    selectedDoctor: "",
+    date: "",
+    timeSlot: "",
     cabinet: "",
   });
 
   useEffect(() => {
-    if (preSelectedPatient) {
-      setAppointment(prev => ({
-        ...prev,
-        patientSearch: preSelectedPatient.name,
-        selectedPatient: preSelectedPatient.id.toString(),
-      }));
-    } else if (patientNameFromUrl) {
-      setAppointment(prev => ({
-        ...prev,
-        patientSearch: patientNameFromUrl,
-      }));
-    }
-    if (dateFromUrl) {
-      setAppointment(prev => ({
-        ...prev,
-        date: dateFromUrl,
-      }));
-    }
-    if (timeSlotFromUrl) {
-      setAppointment(prev => ({
-        ...prev,
-        timeSlot: timeSlotFromUrl,
-      }));
-    }
-    if (doctorIdFromUrl) {
-      setAppointment(prev => ({
-        ...prev,
-        selectedDoctor: doctorIdFromUrl,
-      }));
-    }
-  }, [preSelectedPatient, patientNameFromUrl, dateFromUrl, timeSlotFromUrl, doctorIdFromUrl]);
+    const fetchData = async () => {
+      try {
+        const [patientsRes, doctorsRes, cabinetsRes] = await Promise.all([
+          api.get('/Backend/Assistant/get_patients.php'),
+          api.get('/Backend/Assistant/get_doctors.php'),
+          api.get('/Backend/Assistant/get_cabinets.php')
+        ]);
+        setPatients(patientsRes.data);
+        setDoctors(doctorsRes.data);
+        setCabinets(cabinetsRes.data);
 
-  const doctors = [
-    { id: 1, name: "Dr. Emily Carter", specialty: "Cardiology" },
-    { id: 2, name: "Dr. Ahmed Nour", specialty: "Neurology" },
-    { id: 3, name: "Dr. Sofia Lee", specialty: "Pediatrics" },
-  ];
+        // Handle pre-selected data
+        const preSelectedPatient = patientIdFromUrl
+          ? patientsRes.data.find(p => p.id.toString() === patientIdFromUrl)
+          : null;
+
+        setAppointment(prev => ({
+          ...prev,
+          patientSearch: preSelectedPatient ? `${preSelectedPatient.name} ${preSelectedPatient.last_name}` : patientNameFromUrl || "",
+          selectedPatient: preSelectedPatient ? preSelectedPatient.id.toString() : patientIdFromUrl || "",
+          selectedDoctor: doctorIdFromUrl || "",
+          date: dateFromUrl || "",
+          timeSlot: timeSlotFromUrl || "",
+        }));
+
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [patientIdFromUrl, patientNameFromUrl, dateFromUrl, timeSlotFromUrl, doctorIdFromUrl]);
 
   const timeSlots = [
-    "09:00 AM","09:30 AM","10:00 AM","10:30 AM",
-    "11:00 AM","11:30 AM","02:00 PM","02:30 PM",
-    "03:00 PM","03:30 PM","04:00 PM","04:30 PM",
+    "09:00 AM", "09:30 AM", "10:00 AM", "10:30 AM",
+    "11:00 AM", "11:30 AM", "02:00 PM", "02:30 PM",
+    "03:00 PM", "03:30 PM", "04:00 PM", "04:30 PM",
   ];
 
   const filteredPatients = patients.filter(patient =>
-    patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    patient.email.toLowerCase().includes(searchTerm.toLowerCase())
+    (patient.name && patient.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+    (patient.last_name && patient.last_name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+    (patient.email && patient.email.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   const handleChange = (e) => {
@@ -92,47 +85,49 @@ function AddAppointment() {
     setAppointment({ ...appointment, [name]: value });
     if (name === "patientSearch") {
       setSearchTerm(value);
+      if (appointment.selectedPatient && !patientIdFromUrl) {
+        setAppointment(prev => ({ ...prev, selectedPatient: "" }));
+      }
     }
   };
 
-  const handlePatientSelect = (patientId, patientName) => {
-    setAppointment({ ...appointment, selectedPatient: patientId.toString(), patientSearch: patientName });
+  const handlePatientSelect = (patient) => {
+    setAppointment({ 
+      ...appointment, 
+      selectedPatient: patient.id.toString(), 
+      patientSearch: `${patient.name} ${patient.last_name}` 
+    });
     setSearchTerm("");
   };
 
-  const validateName = (name) => {
-    const regex = /^[A-Za-z\s]+$/;
-    return regex.test(name);
-  };
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const { patientSearch, selectedPatient, selectedDoctor, date, timeSlot, cabinet } = appointment;
+    const { selectedPatient, selectedDoctor, date, timeSlot, cabinet } = appointment;
 
-    const patientId = selectedPatient || patientSearch;
+    if (!selectedPatient) return alert("Please select a patient from the list.");
+    if (!selectedDoctor || !date || !timeSlot || !cabinet) return alert("Please fill all required fields.");
 
-    if (!patientSearch || !patientId || !selectedDoctor || !date || !timeSlot || !cabinet) {
-      return alert("Please fill all required fields.");
+    try {
+      const response = await api.post('/Backend/Assistant/add_appointment.php', {
+        patientId: selectedPatient,
+        doctorId: selectedDoctor,
+        date: date,
+        timeSlot: timeSlot,
+        cabinet: cabinet
+      });
+
+      if (response.data.status === 'success') {
+        alert("Appointment added successfully!");
+        navigate("/assistant/dashboard");
+      } else {
+        alert("Failed to add appointment: " + response.data.message);
+      }
+    } catch (error) {
+      alert("Error adding appointment");
     }
-
-    if (!validateName(patientSearch)) {
-      return alert("Patient name can only contain letters and spaces!");
-    }
-
-    const today = new Date();
-    const selectedDate = new Date(date);
-    if (selectedDate < today.setHours(0,0,0,0)) {
-      return alert("Appointment date cannot be in the past!");
-    }
-
-    if (!timeSlots.includes(timeSlot)) {
-      return alert("Please select a valid time slot!");
-    }
-
-    alert("Appointment added successfully!");
-    console.log("New Appointment:", { patientId, patientSearch, selectedDoctor, date, timeSlot, cabinet });
-    navigate("/assistant/dashboard");
   };
+
+  if (loading) return <Layout role="assistant"><Navbar title="Add Appointment" /></Layout>;
 
   return (
     <Layout role="assistant">
@@ -140,14 +135,15 @@ function AddAppointment() {
       <div className="dashboard-container">
         <h2 className="page-title">Add New Appointment</h2>
         <form className="appointment-form" onSubmit={handleSubmit}>
-          <div id="grp">
+          <div className="form-group">
             <label>Cabinet *</label>
-            <select name="cabinet" value={appointment.cabinet} onChange={handleChange} >
+            <select name="cabinet" value={appointment.cabinet} onChange={handleChange} required>
               <option value="">-- Select a Cabinet --</option>
-              <option value="1">Cardiology Cabinet — Algiers</option>
-              <option value="2">Pediatrics Cabinet — Oran</option>
-              <option value="3">Dermatology Cabinet — Constantine</option>
-              <option value="4">Neurology Cabinet — Setif</option>
+              {cabinets.map((cab) => (
+                <option key={cab.cabinet_id} value={cab.cabinet_id}>
+                  {cab.cabinet_name} — {cab.cabinet_location}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -158,24 +154,15 @@ function AddAppointment() {
               name="patientSearch"
               value={appointment.patientSearch}
               onChange={handleChange}
-              placeholder="Type to search patient by name or email..."
-              disabled={!!appointment.selectedPatient && !!preSelectedPatient}
-              className={appointment.selectedPatient && preSelectedPatient ? "disabled-input" : ""}
+              placeholder="Type to search patient..."
+              autoComplete="off"
             />
-            {preSelectedPatient && (
-              <p style={{ marginTop: "5px", color: "#27ae60", fontSize: "0.9rem" }}>
-                ✓ Patient pre-selected
-              </p>
-            )}
+            {appointment.selectedPatient && <p style={{ color: '#27ae60', marginTop: '5px' }}>✓ Patient selected</p>}
             {searchTerm && !appointment.selectedPatient && filteredPatients.length > 0 && (
               <div className="patient-dropdown">
-                {filteredPatients.map((patient) => (
-                  <div
-                    key={patient.id}
-                    className="patient-dropdown-item"
-                    onClick={() => handlePatientSelect(patient.id, patient.name)}
-                  >
-                    {patient.name} - {patient.email}
+                {filteredPatients.map((p) => (
+                  <div key={p.id} className="patient-dropdown-item" onClick={() => handlePatientSelect(p)}>
+                    {p.name} {p.last_name} - {p.email}
                   </div>
                 ))}
               </div>
@@ -184,51 +171,24 @@ function AddAppointment() {
 
           <div className="form-group">
             <label>Select Doctor *</label>
-            <select
-              name="selectedDoctor"
-              value={appointment.selectedDoctor}
-              onChange={handleChange}
-              disabled={!!doctorIdFromUrl}
-              className={doctorIdFromUrl ? "disabled-input" : ""}
-            >
+            <select name="selectedDoctor" value={appointment.selectedDoctor} onChange={handleChange} required>
               <option value="">Choose a doctor...</option>
-              {doctors.map((doctor) => (
-                <option key={doctor.id} value={doctor.id}>
-                  {doctor.name} - {doctor.specialty}
-                </option>
+              {doctors.map((d) => (
+                <option key={d.id} value={d.id}>{d.fullname} - {d.specialty}</option>
               ))}
             </select>
-            {doctorIdFromUrl && (
-              <p style={{ marginTop: "5px", color: "#27ae60", fontSize: "0.9rem" }}>
-                ✓ Doctor pre-selected from calendar
-              </p>
-            )}
           </div>
 
           <div className="form-group">
             <label>Select Date *</label>
-            <input
-              type="date"
-              name="date"
-              value={appointment.date}
-              onChange={handleChange}
-              min={new Date().toISOString().split('T')[0]}
-            />
+            <input type="date" name="date" value={appointment.date} onChange={handleChange} min={new Date().toISOString().split('T')[0]} required />
           </div>
 
           <div className="form-group">
             <label>Select Time Slot *</label>
-            <select
-              name="timeSlot"
-              value={appointment.timeSlot}
-              onChange={handleChange}
-            >
+            <select name="timeSlot" value={appointment.timeSlot} onChange={handleChange} required>
               <option value="">Choose a time slot...</option>
-              {timeSlots.map((slot) => (
-                <option key={slot} value={slot}>
-                  {slot}
-                </option>
-              ))}
+              {timeSlots.map((slot) => <option key={slot} value={slot}>{slot}</option>)}
             </select>
           </div>
 

@@ -1,86 +1,61 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../main.css";
 import "./assistant.css";
 import { BackButton } from "../components/buttons";
+import api from "../api";
 
 function AppointmentInfo() {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const [appointment, setAppointment] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  
-  const appointment = {
-    id: 1,
-    patient: "John Doe",
-    patientEmail: "john.doe@email.com",
-    patientPhone: "123-456-7890",
-    doctor: "Dr. Emily Carter",
-    doctorSpecialty: "Cardiology",
-    date: "2024-03-15",
-    time: "10:00 AM",
-    status: "scheduled",
-    notes: "Regular check-up appointment",
-  };
+  useEffect(() => {
+    const fetchAppointment = async () => {
+      try {
+        const response = await api.get(`/Backend/Assistant/get_appointments.php?id=${id}`);
+        if (response.data && !response.data.status) {
+          const data = response.data;
+          setAppointment({
+            id: data.appointment_id,
+            patient: `${data.patient_name} ${data.patient_last_name}`,
+            patientEmail: data.patient_email,
+            patientPhone: data.patient_phone,
+            doctor: data.doctor_name,
+            doctorSpecialty: data.doctor_specialty,
+            date: data.appointment_date,
+            time: data.appointment_time.substring(0, 5),
+            status: data.status || "Scheduled",
+            notes: data.notes || "No notes available.",
+          });
+        } else {
+          alert("Appointment not found");
+          navigate("/assistant/dashboard");
+        }
+      } catch (error) {
+        console.error("Error fetching appointment:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (id) fetchAppointment();
+  }, [id, navigate]);
+
+  if (loading) return <Layout role="assistant"><Navbar title="Info" /></Layout>;
+  if (!appointment) return null;
 
   return (
     <Layout role="assistant">
       <Navbar title="Appointment Information" username="Assistant" />
-
       <div className="dashboard-container">
-        <div className="page-header">
-          <BackButton onClick={() => navigate("/assistant/appointments")} />
-          <h2 className="page-title">Appointment Information</h2>
-        </div>
-
-        <div className="appointment-info-section">
-          <div className="info-card">
-            <h3>Patient Details</h3>
-            <div className="info-grid">
-              <div className="info-item">
-                <strong>Name:</strong> {appointment.patient}
-              </div>
-              <div className="info-item">
-                <strong>Email:</strong> {appointment.patientEmail}
-              </div>
-              <div className="info-item">
-                <strong>Phone:</strong> {appointment.patientPhone}
-              </div>
-            </div>
-          </div>
-
-          <div className="info-card">
-            <h3>Doctor Details</h3>
-            <div className="info-grid">
-              <div className="info-item">
-                <strong>Name:</strong> {appointment.doctor}
-              </div>
-              <div className="info-item">
-                <strong>Specialty:</strong> {appointment.doctorSpecialty}
-              </div>
-            </div>
-          </div>
-
-          <div className="info-card">
-            <h3>Appointment Details</h3>
-            <div className="info-grid">
-              <div className="info-item">
-                <strong>Date:</strong> {appointment.date}
-              </div>
-              <div className="info-item">
-                <strong>Time:</strong> {appointment.time}
-              </div>
-              <div className="info-item">
-                <strong>Status:</strong>{" "}
-                <span className={`status-badge ${appointment.status}`}>
-                  {appointment.status}
-                </span>
-              </div>
-              <div className="info-item">
-                <strong>Notes:</strong> {appointment.notes}
-              </div>
-            </div>
-          </div>
+        <div className="page-header"><BackButton onClick={() => navigate(-1)} /><h2 className="page-title">Appointment Details</h2></div>
+        <div className="appointment-info-grid">
+          <div className="info-card"><h3>Patient</h3><p>{appointment.patient}</p><p>{appointment.patientEmail}</p></div>
+          <div className="info-card"><h3>Doctor</h3><p>{appointment.doctor}</p><p>{appointment.doctorSpecialty}</p></div>
+          <div className="info-card"><h3>Schedule</h3><p>{appointment.date} at {appointment.time}</p><p>Status: {appointment.status}</p></div>
         </div>
       </div>
     </Layout>
@@ -88,4 +63,3 @@ function AppointmentInfo() {
 }
 
 export default AppointmentInfo;
-

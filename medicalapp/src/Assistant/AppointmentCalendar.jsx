@@ -1,205 +1,96 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "../main.css";
 import "./assistant.css";
-import { FaCalendarAlt, FaPhone, FaEnvelope, FaStethoscope } from "react-icons/fa";
+import { FaPhone, FaEnvelope, FaStethoscope } from "react-icons/fa";
+import api from "../api";
 
 function AppointmentCalendar() {
-
-  const assignedDoctor = {
-    id: 1,
-    name: "Dr. ",
-    specialty: "Cardiology",
-    phone: "123-456-789",
-    email: "@hospital.com",
-    image: "https://cdn-icons-png.flaticon.com/512/387/387561.png",
-  };
-
-  const [patients] = useState([
-    { id: 1, name: "John Doe" },
-    { id: 2, name: "Amina Khan" },
-    { id: 3, name: "Robert Smith" },
-  ]);
-
-
-  const timeSlots = [
-    "09:00",
-    "09:30",
-    "10:00",
-    "10:30",
-    "11:00",
-    "11:30",
-    "14:00",
-    "14:30",
-    "15:00",
-    "15:30",
-    "16:00",
-    "16:30",
-  ];
-
-  const [appointments, setAppointments] = useState([
-    { id: 1, doctorId: 1, date: "2025-11-04", time: "09:00", patientId: 2, patientName: "Amina Khan" },
-    { id: 2, doctorId: 1, date: "2025-11-04", time: "14:00", patientId: 3, patientName: "Robert Smith" },
-  ]);
-
-  
-  const [selectedDate, setSelectedDate] = useState(() => {
-    const today = new Date();
-    return today.toISOString().split("T")[0]; // YYYY-MM-DD
-  });
+  const [patients, setPatients] = useState([]);
+  const [doctors, setDoctors] = useState([]);
+  const [appointments, setAppointments] = useState([]);
+  const [selectedDoctorId, setSelectedDoctorId] = useState("");
+  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split("T")[0]);
   const [selectedPatientId, setSelectedPatientId] = useState("");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
 
- 
-  const appointmentsForDoctorAndDate = appointments.filter(
-    (a) => a.doctorId === assignedDoctor.id && a.date === selectedDate
-  );
+  useEffect(() => { fetchData(); }, []);
 
-  const isSlotBooked = (time) =>
-    appointmentsForDoctorAndDate.some((a) => a.time === time);
-
-  function handleSlotClick(time) {
-   
-    if (isSlotBooked(time)) {
-      const apt = appointmentsForDoctorAndDate.find((a) => a.time === time);
-      setMessage(`Slot ${time} is already booked by ${apt.patientName}.`);
-      return;
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const [patientsRes, doctorsRes, appointmentsRes] = await Promise.all([
+        api.get('/Backend/Assistant/get_patients.php'),
+        api.get('/Backend/Assistant/get_doctors.php'),
+        api.get('/Backend/Assistant/get_appointments.php')
+      ]);
+      setPatients(patientsRes.data);
+      setDoctors(doctorsRes.data);
+      setAppointments(appointmentsRes.data);
+      if (doctorsRes.data.length > 0 && !selectedDoctorId) setSelectedDoctorId(doctorsRes.data[0].id.toString());
+    } catch (error) {
+      setMessage("Error loading calendar data.");
+    } finally {
+      setLoading(false);
     }
+  };
 
-    if (!selectedPatientId) {
-      setMessage("Please select a patient before booking a slot.");
-      return;
+  const selectedDoctor = doctors.find(d => d.id.toString() === selectedDoctorId);
+  const timeSlots = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30"];
+  const appointmentsForDoctorAndDate = appointments.filter(a => a.doctorId.toString() === selectedDoctorId && a.date === selectedDate);
+  const isSlotBooked = (time) => appointmentsForDoctorAndDate.some(a => a.time === time);
+
+  async function handleSlotClick(time) {
+    if (!selectedDoctorId) return setMessage("Please select a doctor first.");
+    if (isSlotBooked(time)) return setMessage(`Slot ${time} is already booked.`);
+    if (!selectedPatientId) return setMessage("Please select a patient first.");
+
+    const patient = patients.find(p => p.id.toString() === selectedPatientId);
+    if (!window.confirm(`Book ${time} for ${patient.name} ${patient.last_name}?`)) return;
+
+    try {
+      const res = await api.post('/Backend/Assistant/add_appointment.php', {
+        patientId: patient.id,
+        doctorId: selectedDoctorId,
+        date: selectedDate,
+        timeSlot: time,
+        cabinet: selectedDoctor.cabinet_id || 1
+      });
+      if (res.data.status === 'success') {
+        setMessage(`Booked successfully!`);
+        fetchData();
+      }
+    } catch (error) {
+      alert("Error booking appointment");
     }
-
-    
-    const patient = patients.find((p) => p.id === Number(selectedPatientId));
-    const confirmed = window.confirm(
-      `Book ${time} on ${selectedDate} for ${patient.name}?`
-    );
-    if (!confirmed) return;
-
-   
-    const newAppointment = {
-      id: Date.now(),
-      doctorId: assignedDoctor.id,
-      date: selectedDate,
-      time,
-      patientId: patient.id,
-      patientName: patient.name,
-    };
-
-    setAppointments((prev) => [...prev, newAppointment]);
-    setMessage(`Booked ${time} on ${selectedDate} for ${patient.name}.`);
   }
+
+  if (loading && doctors.length === 0) return <Layout role="assistant"><Navbar title="Calendar" /></Layout>;
 
   return (
     <Layout role="assistant">
       <Navbar title="Appointment Calendar" username="Assistant" />
-
       <div className="dashboard-container">
         <h2 className="page-title">Appointment Calendar</h2>
-
-        {/* Doctor Info */}
-        <div className="doctor-card">
-          <div className="doctor-image">
-            <img src={assignedDoctor.image} alt={assignedDoctor.name} />
+        {selectedDoctor && (
+          <div className="doctor-card">
+            <div className="doctor-info">
+              <h3>{selectedDoctor.fullname}</h3>
+              <p><FaStethoscope /> {selectedDoctor.specialty || 'General'}</p>
+              <p><FaPhone /> {selectedDoctor.phone || "N/A"}</p>
+              <p><FaEnvelope /> {selectedDoctor.email || "N/A"}</p>
+            </div>
           </div>
-          <div className="doctor-info">
-            <h3>{assignedDoctor.name}</h3>
-            <p className="specialty">
-              <FaStethoscope /> {assignedDoctor.specialty}
-            </p>
-            <p>
-              <FaPhone /> {assignedDoctor.phone}
-            </p>
-            <p>
-              <FaEnvelope /> {assignedDoctor.email}
-            </p>
-            <p style={{ marginTop: 8, fontSize: 13, color: "#666" }}>
-              Select a date, choose a patient, then click a free time slot to
-              create an appointment.
-            </p>
-          </div>
-        </div>
-
-        {/* Controls */}
+        )}
         <div className="calendar-controls">
-          <div className="control-item">
-            <label>Date</label>
-            <input
-              type="date"
-              value={selectedDate}
-              onChange={(e) => {
-                setSelectedDate(e.target.value);
-                setMessage("");
-              }}
-            />
-          </div>
-
-          <div className="control-item">
-            <label>Patient</label>
-            <select
-              value={selectedPatientId}
-              onChange={(e) => {
-                setSelectedPatientId(e.target.value);
-                setMessage("");
-              }}
-            >
-              <option value="">-- Select Patient --</option>
-              {patients.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <div className="control-item"><label>Doctor</label><select value={selectedDoctorId} onChange={(e) => setSelectedDoctorId(e.target.value)}>{doctors.map(d => <option key={d.id} value={d.id}>{d.fullname}</option>)}</select></div>
+          <div className="control-item"><label>Date</label><input type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} min={new Date().toISOString().split('T')[0]} /></div>
+          <div className="control-item"><label>Patient</label><select value={selectedPatientId} onChange={(e) => setSelectedPatientId(e.target.value)}><option value="">-- Select Patient --</option>{patients.map(p => <option key={p.id} value={p.id}>{p.name} {p.last_name}</option>)}</select></div>
         </div>
-
-        {/* Message */}
         {message && <div className="notice">{message}</div>}
-
-        {/* Time slots */}
-        <div className="slots-grid">
-          {timeSlots.map((slot) => {
-            const booked = isSlotBooked(slot);
-            return (
-              <button
-                key={slot}
-                className={`slot ${booked ? "booked" : "free"}`}
-                onClick={() => handleSlotClick(slot)}
-                title={booked ? "Booked" : "Click to book"}
-              >
-                <div className="slot-time">{slot}</div>
-                <div className="slot-status">
-                  {booked ? "Booked" : "Free"}
-                </div>
-                {booked && (
-                  <div className="slot-by">
-                    {appointmentsForDoctorAndDate.find((a) => a.time === slot)
-                      .patientName}
-                  </div>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-
-        <div className="today-appointments">
-          <h3>Appointments on {selectedDate}</h3>
-          {appointmentsForDoctorAndDate.length === 0 ? (
-            <p className="no-data">No appointments for this date.</p>
-          ) : (
-            <ul className="apt-list">
-              {appointmentsForDoctorAndDate.map((a) => (
-                <li key={a.id}>
-                  <strong>{a.time}</strong> — {a.patientName}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <div className="slots-grid">{timeSlots.map(slot => <button key={slot} className={`slot ${isSlotBooked(slot) ? "booked" : "free"}`} onClick={() => handleSlotClick(slot)}>{slot}</button>)}</div>
       </div>
     </Layout>
   );
