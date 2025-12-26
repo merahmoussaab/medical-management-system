@@ -3,31 +3,13 @@ import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { SaveButton, BackButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
-import "../main.css";
-import "../Doctor/managepatients.css";
-import "./feedback.css";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import "../main.css";
+import "./feedback.css";
 
-const criteriaLabels = [
-  "Équipement",
-  "Accueil",
-  "Ponctualité",
-  "Hygiène",
-  "Compétence",
-  "Disponibilité",
-  "Lieu / Ambiance",
-];
-
-const criteriaKeys = [
-  "equipment",
-  "reception",
-  "punctuality",
-  "hygiene",
-  "competence",
-  "disponibility",
-  "place",
-];
+const criteriaLabels = ["Équipement", "Accueil", "Ponctualité", "Hygiène", "Compétence", "Disponibilité", "Lieu / Ambiance"];
+const criteriaKeys = ["equipment", "reception", "punctuality", "hygiene", "competence", "disponibility", "place"];
 
 function StarRating({ value = 0, onChange }) {
   return (
@@ -49,32 +31,26 @@ function StarRating({ value = 0, onChange }) {
 }
 
 function Feedback() {
+  const navigate = useNavigate();
+  // Initialisation : tous les critères à 0 (aucune étoile cochée)
   const [criteria, setCriteria] = useState(
     criteriaKeys.reduce((acc, key) => ({ ...acc, [key]: 0 }), {})
   );
-  const [satisfaction, setSatisfaction] = useState(0);
-  const [comments, setComments] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const navigate = useNavigate();
-
-  const handleStarChange = (key, value) => {
+  const handleCriteriaChange = (key, value) => {
     setCriteria((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (satisfaction === 0) {
-      alert("Veuillez donner une note de satisfaction globale ⭐");
-      return;
-    }
-
     setSubmitting(true);
 
-    const user = JSON.parse(localStorage.getItem("user"));
+    const storedUser = localStorage.getItem("user");
+    const user = storedUser ? JSON.parse(storedUser) : null;
+
     if (!user || !user.user_id) {
-      alert("User not logged in");
+      alert("Erreur : Utilisateur non connecté.");
       navigate("/Access/Login");
       return;
     }
@@ -82,84 +58,53 @@ function Feedback() {
     try {
       const res = await axios.post("http://localhost/Backend/patient/Feedback.php", {
         patient_id: user.user_id,
-        subject: "General Feedback",
-        message: comments || "Satisfaction: " + satisfaction + "/5",
-      });
+        criteria: criteria // Envoie les scores (0 si non cochés)
+      }, { withCredentials: true });
 
-      alert(res.data.success);
-      navigate("/Patient/Dashboard");
+      if (res.data.success) {
+        alert("Votre évaluation a été enregistrée.");
+        navigate("/Patient/Dashboard");
+      } else {
+        alert("Erreur serveur : " + res.data.error);
+      }
     } catch (err) {
-      alert("Erreur : " + (err.response?.data?.error || "Échec de l'envoi"));
+      console.error(err);
+      alert("Impossible d'envoyer le feedback pour le moment.");
     } finally {
       setSubmitting(false);
     }
   };
 
-
   return (
     <Layout role="patient">
       <Navbar title="Patient Feedback" username="Walid" />
       <div className="dashboard-container feedback-container">
-        <h2 className="page-title">Share Your Feedback</h2>
+        <h2 className="page-title">Évaluation de votre expérience</h2>
         <form className="feedback-form" onSubmit={handleSubmit}>
-          <h3 className="section-title">Criteria of Choice</h3>
+          
+          <h3 className="section-title">Critères de satisfaction</h3>
+          <p className="section-subtitle">Vous pouvez noter les critères de votre choix (optionnel) :</p>
+          
           <div className="criteria-grid">
-            {criteriaLabels.map((label, index) => (
-              <div key={index} className="criteria-item">
-                <label>{label}</label>
+            {criteriaKeys.map((key, index) => (
+              <div key={key} className="criteria-item">
+                <label>{criteriaLabels[index]}</label>
                 <StarRating
-                  value={form.criteria[index]}
-                  max={5}
-                  name="criteria"
-                  index={index}
-                  onChange={(val) => handleStarChange("criteria", val, index)}
+                  value={criteria[key]} 
+                  onChange={(val) => handleCriteriaChange(key, val)}
                 />
               </div>
             ))}
           </div>
 
-          <div className="form-group">
-            <label>Availability:</label>
-            <select>
-              <option>Anytime</option>
-              <option>Day Only</option>
-              <option>Night</option>
-              <option>Weekend</option>
-            </select>
-          </div>
-
-          <h3 className="section-title">Overall Experience</h3>
-
-          <div className="form-group">
-            <label>Overall Satisfaction:</label>
-            <StarRating
-              value={form.satisfaction}
-              max={5}
-              name="satisfaction"
-              onChange={(val) => handleStarChange("satisfaction", val)}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Additional Comments:</label>
-            <textarea
-              rows="5"
-              placeholder="Write your feedback or suggestions..."
-              name="comments"
-              value={form.comments}
-              onChange={handleInputChange}
-            ></textarea>
-          </div>
-
-          <div className="button-group">
-            <HashLink to="/Patient/Dashboard">
-              <BackButton />
-            </HashLink>
-            <SaveButton type="submit" />
+          <div className="button-group" style={{ marginTop: "30px" }}>
+            <HashLink to="/Patient/Dashboard"><BackButton /></HashLink>
+            <SaveButton type="submit" disabled={submitting} label={submitting ? "Envoi..." : "Enregistrer"} />
           </div>
         </form>
       </div>
     </Layout>
   );
 }
+
 export default Feedback;

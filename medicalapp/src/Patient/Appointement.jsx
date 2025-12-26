@@ -3,83 +3,70 @@ import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "./Appointement.css";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+
+axios.defaults.withCredentials = true;
 
 function Appointement() {
   const [appointments, setAppointments] = useState({ upcoming: [], past: [] });
+  const [userName, setUserName] = useState("");
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchAppointments = async () => {
       try {
-        // Ensure the URL is exactly where your PHP file is located
-        const res = await axios.get(
-          "http://localhost/Backend/patient/GetAppointments.php",
-          {
-            withCredentials: true,
-            headers: {
-              'Cache-Control': 'no-cache',
-              'Pragma': 'no-cache',
-              'Expires': '0',
-            }
-          }
-        );
-
+        const res = await axios.get("http://localhost/Backend/patient/GetAppointments.php");
         if (res.data && res.data.success) {
-          setAppointments(res.data);
-        } else {
-          // If the PHP script sends success: false, it means the session is dead
-          console.warn("Backend session invalid:", res.data.error);
-          navigate("/Access/Login");
+          setAppointments({
+            upcoming: res.data.upcoming || [],
+            past: res.data.past || []
+          });
+          setUserName(res.data.username);
         }
       } catch (err) {
-        // We only navigate to login if the server specifically says 401 (Unauthorized)
-        if (err.response && err.response.status === 401) {
-          console.error("Unauthorized: Redirecting to login");
-          navigate("/Access/Login");
-        } else {
-          // Log other errors (like 500 or Network Error) without kicking the user out
-          console.error("Server or Network Error:", err.message);
-        }
+        console.error("Erreur SQL/Réseau :", err.message);
       } finally {
         setLoading(false);
       }
     };
-
     fetchAppointments();
-  }, [navigate]);
+  }, []);
 
-  // Filtering for the Search bar
-  const filteredPast = (appointments.past || []).filter(appt =>
+  // Filtrage par nom de docteur
+  const filteredUpcoming = appointments.upcoming.filter(appt =>
+    appt.doctor_name?.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const filteredPast = appointments.past.filter(appt =>
     appt.doctor_name?.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
     <Layout role="patient">
-      <Navbar title="Appointments" username="Patient" />
+      <Navbar title="Appointments" username={userName || "Patient"} />
+      
       <div className="appointmentcontainer">
         <h2 className="page-title">My Appointments</h2>
+        
         <div className="search">
           <input
             type="text"
             placeholder="Search by doctor name..."
             className="search-input"
-            autoComplete="off" // Resolves the DOM warning for autocomplete
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
         {loading ? (
-          <p style={{ textAlign: "center", padding: "20px" }}>Loading appointments...</p>
+          <p style={{ textAlign: "center", padding: "20px" }}>Loading data from database...</p>
         ) : (
           <>
+            {/* --- UPCOMING SECTION --- */}
             <div className="appointments-section">
               <h3>Upcoming Appointments</h3>
-              {appointments.upcoming && appointments.upcoming.length > 0 ? (
-                appointments.upcoming.map((appt) => (
+              {filteredUpcoming.length > 0 ? (
+                filteredUpcoming.map((appt) => (
                   <div key={appt.appointment_id} className="appointment-card current">
                     <p><strong>Doctor:</strong> Dr. {appt.doctor_name}</p>
                     <p><strong>Date:</strong> {appt.date}</p>
@@ -92,6 +79,7 @@ function Appointement() {
               )}
             </div>
 
+            {/* --- PAST HISTORY SECTION --- */}
             <div className="appointments-section">
               <h3>Past History</h3>
               {filteredPast.length > 0 ? (
