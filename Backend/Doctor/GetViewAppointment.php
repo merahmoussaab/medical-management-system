@@ -23,8 +23,8 @@ if (!$appId) {
 try {
     $db = Database::get();
     
-    // SQL joining appointment (a), patient (p), and users (u)
-    // p.id links to u.id for the email
+
+    
     $stmt = $db->prepare("
         SELECT 
             a.appointment_date, 
@@ -53,9 +53,9 @@ try {
                 "status" => $row['appointment_status'],
                 "patient" => [
                     "name" => $row['name'] . " " . $row['last_name'],
-                    "birthday" => $row['dob'], // From patient table
-                    "email" => $row['email'],   // From users table
-                    "phone" => $row['pn']      // From patient table
+                    "birthday" => $row['dob'], 
+                    "email" => $row['email'],
+                    "phone" => $row['pn']     
                 ]
             ]
         ]);
