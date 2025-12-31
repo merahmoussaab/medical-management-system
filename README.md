@@ -14,8 +14,6 @@ The system supports **five roles**:
 
 Each role has specific permissions and dashboards.
 
-> ⚠️ **Note:** The login method based on email prefixes has been **removed**.
-> User roles are now determined **strictly from the database**.
 
 ---
 
