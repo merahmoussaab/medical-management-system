@@ -22,7 +22,7 @@ try {
         throw new Exception("Invalid input data or missing ID");
     }
 
-    // Logic matches your example but uses consultation columns
+    
     $sql = "UPDATE consultation 
             SET consultation_date = :date, 
                 consultation_diagnosis = :diag, 
