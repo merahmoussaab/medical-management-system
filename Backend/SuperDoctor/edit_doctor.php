@@ -21,7 +21,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
 
     try {
-        // Fetch doctor info + super_doctor status
         $stmt = $db->prepare("
             SELECT d.*, COALESCE(s.specialty, d.specialty) AS unified_specialty,
                    CASE WHEN s.id IS NOT NULL THEN 1 ELSE 0 END AS isSuper
@@ -37,15 +36,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             exit;
         }
 
-        // Fetch email from users table
         $stmtU = $db->prepare("SELECT email FROM users WHERE id = ?");
         $stmtU->execute([$id]);
         $user = $stmtU->fetch(PDO::FETCH_ASSOC);
 
-        // Experience logic (reverse calculating year for the month input)
         $startDate = date("Y-m", strtotime("-" . $doc['experience'] . " years"));
 
-        // Fetch cabinets for dropdown
         $stmtC = $db->query("SELECT cabinet_id, cabinet_name FROM cabinet ORDER BY cabinet_name");
         $cabinets = $stmtC->fetchAll(PDO::FETCH_ASSOC);
 
@@ -87,7 +83,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $cabinetId   = $data['cabinet_id'] ?? null;
         $experience  = $data['experience']['years'] ?? 0;
 
-        // Ensure we have a cabinet ID
         if (!$cabinetId) {
             $stmtOld = $db->prepare("SELECT cabinet_id FROM doctor WHERE id = ?");
             $stmtOld->execute([$id]);
@@ -110,11 +105,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             }
         }
 
-        // Update users table
         $stmtU = $db->prepare("UPDATE users SET email = ? WHERE id = ?");
         $stmtU->execute([$email, $id]);
 
-        // Update doctor table
         $stmtD = $db->prepare("
             UPDATE doctor 
             SET fullname = ?, pn = ?, experience = ?, specialty = ?, cabinet_id = ?
@@ -122,7 +115,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         ");
         $stmtD->execute([$fullname, $phone, $experience, $specialty, $cabinetId, $id]);
 
-        // Handle super_doctor table
         if ($isSuper) {
             $stmtChk = $db->prepare("SELECT id FROM super_doctor WHERE id = ?");
             $stmtChk->execute([$id]);
