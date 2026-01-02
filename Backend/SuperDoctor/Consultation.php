@@ -1,12 +1,11 @@
 <?php
 header("Access-Control-Allow-Origin: http://localhost:5173");
 header("Access-Control-Allow-Headers: Content-Type");
-header("Access-Control-Allow-Credentials: true"); // Added for session safety
+header("Access-Control-Allow-Credentials: true"); 
 header("Content-Type: application/json; charset=UTF-8");
 
 require_once __DIR__ . '/../config/dbconn.php';
 
-// Get ID from URL query string
 $patient_id = isset($_GET['patient_id']) ? intval($_GET['patient_id']) : 0;
 
 if ($patient_id <= 0) {
@@ -34,7 +33,6 @@ try {
     $stmt->execute(['patient_id' => $patient_id]);
     $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // Always return an array, even if empty, so React can map over it
     echo json_encode($results ? $results : []);
 
 } catch (Exception $e) {
