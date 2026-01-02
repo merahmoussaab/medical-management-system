@@ -30,19 +30,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
         if (!$assistant) throw new Exception("Assistant not found");
 
-        // 2. Currently assigned doctor IDs
         $stmtAd = $db->prepare("SELECT doctor_id FROM assistant_doctor WHERE assistant_id = ?");
         $stmtAd->execute([$id]);
         $assignedDocs = $stmtAd->fetchAll(PDO::FETCH_COLUMN);
 
-        // 3. Cabinets with current occupancy
         $cabinets = $db->query("
             SELECT c.cabinet_id, c.cabinet_name,
             (SELECT COUNT(*) FROM assistant a WHERE a.cabinet_id = c.cabinet_id) as assistant_count
             FROM cabinet c
         ")->fetchAll(PDO::FETCH_ASSOC);
 
-        // 4. All doctors for filtering
         $doctors = $db->query("
             SELECT d.id, d.fullname, d.cabinet_id, 
             CASE WHEN s.id IS NOT NULL THEN 'SuperDoctor' ELSE 'Doctor' END as role
@@ -50,7 +47,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             LEFT JOIN super_doctor s ON d.id = s.id
         ")->fetchAll(PDO::FETCH_ASSOC);
 
-        // 5. Global limit (Fetching first available limit row or default to 10)
         $limit = $db->query("SELECT max_assistants FROM limits LIMIT 1")->fetchColumn() ?: 10;
 
         echo json_encode([
@@ -78,7 +74,6 @@ elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         $db->beginTransaction();
 
-        // Check if cabinet changed and if new cabinet is full
         $stmtOld = $db->prepare("SELECT cabinet_id FROM assistant WHERE id = ?");
         $stmtOld->execute([$id]);
         $oldCab = $stmtOld->fetchColumn();
@@ -93,15 +88,12 @@ elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        // Update Users table
         $stmtU = $db->prepare("UPDATE users SET email = ? WHERE id = ?");
         $stmtU->execute([$data['email'], $id]);
 
-        // Update Assistant table
         $stmtA = $db->prepare("UPDATE assistant SET fullname = ?, pn = ?, cabinet_id = ? WHERE id = ?");
         $stmtA->execute([$data['name'], $data['phone'], $newCab, $id]);
 
-        // Update Many-to-Many Doctors
         $db->prepare("DELETE FROM assistant_doctor WHERE assistant_id = ?")->execute([$id]);
         if (!empty($data['doctor_ids'])) {
             $stmtRel = $db->prepare("INSERT INTO assistant_doctor (assistant_id, doctor_id) VALUES (?, ?)");
