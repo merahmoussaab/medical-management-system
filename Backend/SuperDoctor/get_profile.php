@@ -19,7 +19,6 @@ $doctorId = $_SESSION['user_id'];
 
 try {
     $db = Database::get();
-    // Joins users for email and doctor for profile details
     $stmt = $db->prepare("
         SELECT u.email, d.fullname as name, d.pn as phone, d.hospital 
         FROM users u 
