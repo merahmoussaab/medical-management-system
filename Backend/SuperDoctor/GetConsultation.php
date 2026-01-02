@@ -21,7 +21,7 @@ try {
         throw new Exception("Consultation ID is required");
     }
 
-    // Matching your 'consultation' and 'users' table structure
+    //consultation + user
     $sql = "SELECT c.*, u.email AS patient_name 
             FROM consultation c 
             LEFT JOIN users u ON c.patient_id = u.id 
