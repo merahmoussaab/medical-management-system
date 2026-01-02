@@ -28,7 +28,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        // 1️⃣ Delete from users table (patient table will be auto deleted if FK with cascade)
         $stmt = $connection->prepare("DELETE FROM users WHERE id = :id");
         $stmt->bindParam(':id', $id);
         $stmt->execute();
