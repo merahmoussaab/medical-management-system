@@ -65,7 +65,6 @@ try {
     ]);
 
 } catch (PDOException $e) {
-    // Log error for debugging but return a clean message
     error_log("Database Error: " . $e->getMessage());
     echo json_encode([
         'success' => false, 
