@@ -34,22 +34,18 @@ try {
         throw new Exception("The cabinet is closed on " . ucfirst($dayOfWeek) . "s.");
     }
 
-    // 2. Check for time conflicts 
-    // (Searching appointments where this super doctor is the provider)
+    // Check for time conflicts 
     $checkConflict = $db->prepare("SELECT appointment_id FROM appointment WHERE doctor_id = ? AND appointment_date = ? AND appointment_time = ?");
     $checkConflict->execute([$superDoctorId, $requestedDate, $input['time']]);
     if ($checkConflict->fetch()) {
         throw new Exception("This time slot is already booked.");
     }
 
-    // 3. Get Cabinet ID
     $stmtCab = $db->prepare("SELECT cabinet_id FROM super_doctor WHERE id = ?");
     $stmtCab->execute([$superDoctorId]);
     $cabinetId = $stmtCab->fetchColumn();
 
-    // 4. Insert Appointment
-    // NOTE: If your SQL 'appointment' table doctor_id strictly references the 'doctor' table, 
-    // this might fail unless you have a corresponding ID in the doctor table.
+    // Insert Appointment
     $stmt = $db->prepare("INSERT INTO appointment 
         (appointment_date, appointment_time, appointment_reason, patient_id, doctor_id, cabinet_id, appointment_status) 
         VALUES (?, ?, ?, ?, ?, ?, 'Pending')");
@@ -59,7 +55,7 @@ try {
         $input['time'], 
         $input['reason'], 
         $input['patient_id'], 
-        $superDoctorId, // Assumes super_doctor.id is acceptable in this column
+        $superDoctorId, 
         $cabinetId
     ]);
 

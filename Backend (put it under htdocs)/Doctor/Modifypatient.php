@@ -61,13 +61,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        // 1️⃣ Update users table (email only; password can be optional)
+        
         $stmt = $connection->prepare("UPDATE users SET email = :email WHERE id = :id");
         $stmt->bindParam(':email', $email);
         $stmt->bindParam(':id', $id);
         $stmt->execute();
 
-        // 2️⃣ Update patient table
+        
         $stmt = $connection->prepare("UPDATE patient SET name = :name, last_name = :last_name, 
                                      pn = :pn, address = :address, dob = :dob WHERE id = :id");
         $stmt->bindParam(':name', $first_name);

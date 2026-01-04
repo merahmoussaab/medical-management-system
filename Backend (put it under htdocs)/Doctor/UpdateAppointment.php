@@ -32,7 +32,7 @@ try {
         $input['date'],
         $input['time'],
         $input['status'],
-        $input['notes'], // Your 'notes' field maps to 'appointment_reason'
+        $input['notes'],
         $input['id']
     ]);
 

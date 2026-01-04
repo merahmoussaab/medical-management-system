@@ -1,12 +1,12 @@
 <?php
-// Allow frontend requests and return JSON
+
 header("Access-Control-Allow-Origin: http://localhost:5173");
 header("Content-Type: application/json; charset=UTF-8");
 
-// Include database connection
+
 require_once __DIR__ . '/../config/dbconn.php';
 
-// Get consultation ID from query string
+
 $consultation_id = $_GET['id'] ?? null;
 
 if (!$consultation_id) {
@@ -18,7 +18,7 @@ if (!$consultation_id) {
 try {
     $connection = Database::get();
 
-    // Fetch consultation + patient info, including patient_id
+    
     $stmt = $connection->prepare(
         "SELECT c.consultation_id AS id,
                 c.patient_id,
@@ -41,7 +41,7 @@ try {
         exit;
     }
 
-    // Return full consultation data with patient_id
+    
     echo json_encode($consultation);
 
 } catch (PDOException $e) {

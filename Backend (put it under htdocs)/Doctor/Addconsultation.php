@@ -1,7 +1,7 @@
 <?php
-session_start(); // Enable session access
+session_start(); 
 
-// 1. Headers - Must be specific for Credentials to work
+
 header("Access-Control-Allow-Origin: http://localhost:5173"); 
 header("Access-Control-Allow-Credentials: true"); 
 header("Access-Control-Allow-Methods: POST, OPTIONS");

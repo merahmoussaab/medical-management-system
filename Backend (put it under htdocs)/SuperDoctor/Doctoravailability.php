@@ -23,7 +23,6 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $action = $_GET['action'] ?? '';
 
-        // NEW: Fetch Cabinet Work Days based on your DB schema
         if ($action === 'cabinet_days') {
             $stmt = $db->prepare("
                 SELECT d.day_name 
@@ -35,7 +34,6 @@ try {
             $stmt->execute([$doctorId]);
             $allowedDays = $stmt->fetchAll(PDO::FETCH_COLUMN);
             
-            // Normalize to Title Case to match your React 'days' array
             $normalizedDays = array_map(function($day) {
                 return ucfirst(strtolower(trim($day)));
             }, $allowedDays);
@@ -60,12 +58,10 @@ try {
         }
     }
 
-    // --- SAVE DATA (POST) ---
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $data = json_decode(file_get_contents('php://input'), true);
         $db->beginTransaction();
         
-        // Remove existing for this week
         $del = $db->prepare("DELETE FROM doctor_availability WHERE doctor_id = ? AND week = ?");
         $del->execute([$doctorId, $data['week']]);
 

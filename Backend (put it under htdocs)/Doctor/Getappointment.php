@@ -17,7 +17,7 @@ try {
     $db = Database::get();
     $patient_id = $_GET['patient_id'] ?? null;
 
-    // Base query joining appointment and patient
+    
     $sql = "SELECT a.*, p.name AS first_name, p.last_name 
         FROM appointment a 
         JOIN patient p ON a.patient_id = p.id";
@@ -26,7 +26,7 @@ try {
         $sql .= " WHERE a.patient_id = :pid";
     }
 
-    // Sort by ID descending so newest appears first
+    
     $sql .= " ORDER BY a.appointment_id DESC";
 
     $stmt = $db->prepare($sql);

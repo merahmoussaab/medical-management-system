@@ -101,4 +101,3 @@ function Addpatient() {
 
 
 export default Addpatient;
-
