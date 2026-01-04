@@ -30,10 +30,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $assistantData['doctor_ids'] = $stmtD->fetchAll(PDO::FETCH_COLUMN);
         }
 
+        // Updated query to match your global limits table (no cabinet_id in limits)
         $stmtC = $db->query("
             SELECT c.cabinet_id, c.cabinet_name, 
             (SELECT COUNT(*) FROM assistant a WHERE a.cabinet_id = c.cabinet_id) as assistant_count,
-            COALESCE((SELECT max_assistants FROM limits l WHERE l.cabinet_id = c.cabinet_id), 10) as cabinet_limit
+            (SELECT max_assistants FROM limits LIMIT 1) as cabinet_limit
             FROM cabinet c
         ");
         $cabinets = $stmtC->fetchAll(PDO::FETCH_ASSOC);
@@ -63,43 +64,37 @@ elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($isUpdate) {
             $userId = $data['id'];
-            
             if (!empty($data['password'])) {
-                $pass = password_hash($data['password'], PASSWORD_DEFAULT);
+                $pass = password_hash($data['password'], PASSWORD_BCRYPT);
                 $stmt = $db->prepare("UPDATE users SET email = ?, password = ? WHERE id = ?");
                 $stmt->execute([$email, $pass, $userId]);
             } else {
                 $stmt = $db->prepare("UPDATE users SET email = ? WHERE id = ?");
                 $stmt->execute([$email, $userId]);
             }
-
-        
             $stmtA = $db->prepare("UPDATE assistant SET fullname = ?, pn = ?, cabinet_id = ? WHERE id = ?");
-            $stmtA->execute([$data['name'], $data['phone'], $cabinetId, $userId]);
+            $stmtA->execute([$data['name'], $data['phone'] ?? '', $cabinetId, $userId]);
 
             $db->prepare("DELETE FROM assistant_doctor WHERE assistant_id = ?")->execute([$userId]);
-
         } else {
             $stmtChk = $db->prepare("SELECT id FROM users WHERE email = ?");
             $stmtChk->execute([$email]);
             if ($stmtChk->fetch()) throw new Exception('Email already registered.');
 
+            // Limit check using global table
             if ($cabinetId) {
-                $stmtLim = $db->prepare("SELECT max_assistants FROM limits WHERE cabinet_id = ?");
-                $stmtLim->execute([$cabinetId]);
-                $maxAllowed = $stmtLim->fetchColumn() ?: 10;
-
+                $maxAllowed = $db->query("SELECT max_assistants FROM limits LIMIT 1")->fetchColumn() ?: 10;
                 $stmtCnt = $db->prepare("SELECT COUNT(*) FROM assistant WHERE cabinet_id = ?");
                 $stmtCnt->execute([$cabinetId]);
                 if ((int)$stmtCnt->fetchColumn() >= (int)$maxAllowed) throw new Exception("Cabinet limit reached.");
             }
 
-            $stmtU = $db->prepare("INSERT INTO users (email, password, role) VALUES (?, ?, 'assistant')");
-            $stmtU->execute([$email, password_hash($data['password'], PASSWORD_DEFAULT)]);
+            $stmtU = $db->prepare("INSERT INTO users (email, password) VALUES (?, ?)");
+            $stmtU->execute([$email, password_hash($data['password'], PASSWORD_BCRYPT)]);
             $userId = $db->lastInsertId();
 
             $stmtA = $db->prepare("INSERT INTO assistant (id, fullname, pn, cabinet_id) VALUES (?, ?, ?, ?)");
-            $stmtA->execute([$userId, $data['name'], $data['phone'], $cabinetId]);
+            $stmtA->execute([$userId, $data['name'], $data['phone'] ?? '', $cabinetId]);
         }
 
         if (!empty($data['doctor_ids']) && is_array($data['doctor_ids'])) {
@@ -110,7 +105,7 @@ elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $db->commit();
-        echo json_encode(['success' => true, 'message' => $isUpdate ? 'Updated' : 'Added']);
+        echo json_encode(['success' => true]);
     } catch (Exception $e) {
         if ($db->inTransaction()) $db->rollBack();
         echo json_encode(['success' => false, 'error' => $e->getMessage()]);
