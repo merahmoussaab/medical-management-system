@@ -34,55 +34,59 @@ function Addpatient() {
         address,
         dob: birthdate,
         password,
-      });
+      }, { withCredentials: true });
 
       if (res.data.success) {
         alert(res.data.success);
-        // Navigate back to dashboard and refresh
         navigate("/Doctor/Managepatients", { replace: true });
-      } else if (res.data.error) {
+      } else {
         alert("Error: " + res.data.error);
       }
     } catch (err) {
-      console.error(err);
-      alert("Server error. Check console.");
+      const errMsg = err.response?.data?.error || "Server error logic.";
+      alert(errMsg);
     }
   };
 
   return (
     <Layout role="doctor">
-      <Navbar title="Doctor Dashboard" username="Dr. Rayan" />
+      <Navbar title="Add Patient" username="Dr. Rayan" />
       <div className="modify-container">
         <div className="main">
           <h2 id="modifytitle">Add Patient</h2>
           <form id="modifyform" onSubmit={handleSubmit}>
             <div id="grp">
               <label>First Name *</label>
-              <input type="text" name="firstname" placeholder="Enter first name" />
+              <input type="text" name="firstname" required />
             </div>
             <div id="grp">
               <label>Last Name *</label>
-              <input type="text" name="lastname" placeholder="Enter last name" />
+              <input type="text" name="lastname" required />
             </div>
             <div id="grp">
               <label>Email *</label>
-              <input type="email" name="email" placeholder="Enter email" />
+              <input type="email" name="email" required />
             </div>
             <div id="grp">
               <label>Phone *</label>
-              <input type="tel" name="phone" placeholder="Enter phone" />
+              <input type="tel" name="phone" required />
             </div>
             <div id="grp">
               <label>Address</label>
-              <input type="text" name="address" placeholder="Enter address" />
+              <input type="text" name="address" />
             </div>
             <div id="grp">
               <label>Birthdate *</label>
-              <input type="date" name="birthdate" />
+              <input type="date" name="birthdate" required />
             </div>
             <div id="grp">
               <label>Password *</label>
-              <input type="password" name="password" placeholder="Enter password" />
+              <input
+                type="password"
+                name="password"
+                autoComplete="new-password"
+                required
+              />
             </div>
             <div id="btn">
               <BackButton onClick={() => navigate("/Doctor/Managepatients")} />
@@ -96,4 +100,3 @@ function Addpatient() {
 }
 
 export default Addpatient;
-
