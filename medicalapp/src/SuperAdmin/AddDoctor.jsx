@@ -174,13 +174,22 @@ function AddDoctor() {
 
             <div className="form-group">
               <label>Assign to Cabinet *</label>
-              <select name="cabinet_id" value={doctor.cabinet_id} onChange={handleChange} required>
+              <select
+                name="cabinet_id"
+                value={doctor.cabinet_id}
+                onChange={handleChange}
+                required
+              >
                 <option value="">-- Select Cabinet --</option>
-                {cabinets.map(c => (
-                  <option key={c.cabinet_id} value={c.cabinet_id}>
-                    {c.cabinet_name} ({c.doctor_count}/{c.max_doctors})
-                  </option>
-                ))}
+                {cabinets.length > 0 ? (
+                  cabinets.map((c) => (
+                    <option key={c.cabinet_id} value={c.cabinet_id}>
+                      {c.cabinet_name} ({c.doctor_count} / {c.max_doctors})
+                    </option>
+                  ))
+                ) : (
+                  <option disabled>No cabinets found</option>
+                )}
               </select>
             </div>
 
