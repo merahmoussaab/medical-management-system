@@ -159,9 +159,9 @@ function App() {
 
         <Route path="/SuperDoctor/Dashboard" element={<SDoctorDashboard />} />
         <Route path="/SuperDoctor/ManageDoctors" element={<SDoctorManageDoctors />} />
-        <Route path="/SuperDoctor/EditDoctor" element={<SDoctorEditDoctors />} />
+        <Route path="/SuperDoctor/edit-doctor/:id" element={<SDoctorEditDoctors />} />
         <Route path="/SuperDoctor/ManageAssistants" element={<SDoctorManageAssistants />} />
-        <Route path="/SuperDoctor/EditAssistant" element={<SDoctorEditAssistants />} />
+        <Route path="/SuperDoctor/edit-assistant/:id" element={<SDoctorEditAssistants />} />
         <Route path="/SuperDoctor/Managepatients" element={<SDoctorManagepatients />} />
         <Route path="/SuperDoctor/Appointment" element={<SDoctorAppointment />} />
         <Route path="/SuperDoctor/Addapponitment" element={<SDoctorAddappointment />} />
