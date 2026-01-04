@@ -1,20 +1,23 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import "../main.css";
-import "../SuperAdmin/superadmin.css";
 import { SaveButton, BackButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
+import "../main.css";
+import "../SuperAdmin/superadmin.css";
 
 function SDoctorEditDoctors() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [cabinets, setCabinets] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [doctor, setDoctor] = useState({
+
+  // Initialize with passed state for instant load
+  const [doctor, setDoctor] = useState(location.state?.doctor || {
     name: "",
     email: "",
     phone: "",
@@ -26,22 +29,28 @@ function SDoctorEditDoctors() {
   });
 
   useEffect(() => {
-    // Standardize URL to avoid 404/White screen
-    axios
-      .get(`http://localhost/Backend/SuperDoctor/edit_doctor.php?id=${id}`)
-      .then(res => {
+    const fetchPageData = async () => {
+      try {
+        const res = await axios.get(`http://localhost/Backend/SuperDoctor/edit_doctor.php?id=${id}`, {
+          withCredentials: true
+        });
+
         if (res.data.success) {
-          setDoctor(res.data.doctor);
-          setCabinets(res.data.cabinets);
-        } else {
-          alert("Failed to load doctor: " + res.data.error);
+          // This line fills the dropdown
+          setCabinets(res.data.cabinets || []);
+
+          // This ensures the form is filled even if you refresh the page
+          if (res.data.doctor) {
+            setDoctor(res.data.doctor);
+          }
         }
+      } catch (err) {
+        console.error("Fetch error", err);
+      } finally {
         setLoading(false);
-      })
-      .catch(err => {
-        console.error("Failed to load doctor:", err);
-        setLoading(false);
-      });
+      }
+    };
+    fetchPageData();
   }, [id]);
 
   const handleChange = (e) => {
@@ -49,27 +58,6 @@ function SDoctorEditDoctors() {
     setDoctor(prev => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value
-    }));
-  };
-
-  const handleStartDateChange = (e) => {
-    const startDate = e.target.value;
-    if (!startDate) return;
-
-    const [year, month] = startDate.split("-").map(Number);
-    const today = new Date();
-    let years = today.getFullYear() - year;
-    let months = (today.getMonth() + 1) - month;
-
-    if (months < 0) {
-      years -= 1;
-      months += 12;
-    }
-
-    setDoctor(prev => ({
-      ...prev,
-      startDate,
-      experience: { years: Math.max(0, years), months: Math.max(0, months) }
     }));
   };
 
@@ -81,19 +69,26 @@ function SDoctorEditDoctors() {
         doctor,
         { withCredentials: true }
       );
-
       if (res.data.success) {
         alert("✅ Doctor updated successfully!");
         navigate("/SuperDoctor/ManageDoctors");
       } else {
-        alert(res.data.error || "Failed to update doctor");
+        alert(res.data.error || "Update failed");
       }
     } catch (err) {
-      alert("Server error: " + (err.response?.data?.error || err.message));
+      alert("Server error during save");
     }
   };
 
-  if (loading) return <Layout role="superdoctor"><Navbar title="Edit Doctor" /><div className="dashboard-container">Loading...</div></Layout>;
+  // If loading and we don't have doctor data yet, show loading
+  if (loading && !doctor.name && cabinets.length === 0) {
+    return (
+      <Layout role="superdoctor">
+        <Navbar title="Edit Doctor" />
+        <div className="dashboard-container">Loading...</div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout role="superdoctor">
@@ -104,53 +99,66 @@ function SDoctorEditDoctors() {
           <form className="edit-form" onSubmit={handleSubmit}>
             <div className="form-group">
               <label>Full Name *</label>
-              <input type="text" name="name" value={doctor.name} onChange={handleChange} required />
-            </div>
-
-            <div className="form-group">
-              <label>Email Address *</label>
-              <input type="email" name="email" value={doctor.email} onChange={handleChange} required />
-            </div>
-
-            <div className="form-group">
-              <label>Phone Number *</label>
-              <input type="tel" name="phone" value={doctor.phone} onChange={handleChange} required />
-            </div>
-
-            <div className="form-group">
-              <label>Specialty *</label>
-              <input type="text" name="specialty" value={doctor.specialty} onChange={handleChange} required />
-            </div>
-
-            <div className="form-group">
-              <label>Start Date *</label>
-              <input type="month" name="startDate" value={doctor.startDate} onChange={handleStartDateChange} required />
-            </div>
-
-            <div className="form-group">
-              <label>Experience</label>
-              <input 
-                type="text" 
-                value={`${doctor.experience.years} yrs, ${doctor.experience.months} mos`} 
-                readOnly 
-                style={{ backgroundColor: '#f4f4f4' }} 
+              <input
+                type="text"
+                name="name"
+                value={doctor.name || doctor.fullname || ""}
+                onChange={handleChange}
+                required
               />
             </div>
 
             <div className="form-group">
-              <label className="checkbox-wrapper">
-                <input type="checkbox" name="isSuperDoctor" checked={doctor.isSuperDoctor} onChange={handleChange} />
-                <span className="checkbox-label">Mark as Super Doctor ⭐</span>
-              </label>
+              <label>Email Address *</label>
+              <input
+                type="email"
+                name="email"
+                value={doctor.email || ""}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Phone Number *</label>
+              <input
+                type="tel"
+                name="phone"
+                value={doctor.phone || doctor.pn || ""}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Specialty *</label>
+              <input
+                type="text"
+                name="specialty"
+                value={doctor.specialty || ""}
+                onChange={handleChange}
+                required
+              />
             </div>
 
             <div className="form-group">
               <label>Assign to Cabinet *</label>
-              <select name="cabinet_id" value={doctor.cabinet_id} onChange={handleChange} required>
+              <select
+                name="cabinet_id"
+                value={doctor.cabinet_id || ""}
+                onChange={handleChange}
+                required
+              >
                 <option value="">-- Select Cabinet --</option>
-                {cabinets.map(c => (
-                  <option key={c.cabinet_id} value={c.cabinet_id}>{c.cabinet_name}</option>
-                ))}
+                {cabinets.length > 0 ? (
+                  cabinets.map(c => (
+                    <option key={c.cabinet_id} value={c.cabinet_id}>
+                      {c.cabinet_name}
+                    </option>
+                  ))
+                ) : (
+                  <option disabled>No cabinets found</option>
+                )}
               </select>
             </div>
 

@@ -3,8 +3,8 @@ require_once __DIR__ . '/../config/cors.php';
 require_once __DIR__ . '/../config/dbconn.php';
 
 header("Content-Type: application/json");
-
 $db = Database::get();
+
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try {
@@ -13,9 +13,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 c.cabinet_id, 
                 c.cabinet_name, 
                 (SELECT COUNT(*) FROM doctor d WHERE d.cabinet_id = c.cabinet_id) as doctor_count,
-                COALESCE(l.max_doctors, 10) as max_doctors
+                (SELECT max_doctors FROM limits LIMIT 1) as max_doctors
             FROM cabinet c
-            LEFT JOIN limits l ON c.cabinet_id = l.cabinet_id
             ORDER BY c.cabinet_name ASC
         ");
         $cabinets = $stmtCabinets->fetchAll(PDO::FETCH_ASSOC);
@@ -27,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     exit();
 }
 
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $data = json_decode(file_get_contents('php://input'), true);
 
@@ -34,26 +34,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $db->beginTransaction();
 
         $email = trim($data['email'] ?? '');
+        $password = $data['password'] ?? '';
         $cabinetId = $data['cabinet_id'] ?? null;
         $name = trim($data['name'] ?? '');
         $phone = trim($data['phone'] ?? '');
         $specialty = trim($data['specialty'] ?? '');
-        $password = $data['password'] ?? '';
         $expYears = (int)($data['experience']['years'] ?? 0);
 
-        $stmtLim = $db->prepare("SELECT max_doctors FROM limits WHERE cabinet_id = ?");
-        $stmtLim->execute([$cabinetId]);
-        $maxAllowed = $stmtLim->fetchColumn() ?: 10;
-
+        $globalLimit = $db->query("SELECT max_doctors FROM limits LIMIT 1")->fetchColumn() ?: 10;
+        
         $stmtCnt = $db->prepare("SELECT COUNT(*) FROM doctor WHERE cabinet_id = ?");
         $stmtCnt->execute([$cabinetId]);
-        if ((int)$stmtCnt->fetchColumn() >= (int)$maxAllowed) {
-            throw new Exception("This cabinet has reached its maximum doctor limit ($maxAllowed).");
-        }
+        $currentCount = (int)$stmtCnt->fetchColumn();
 
-        $chk = $db->prepare("SELECT id FROM users WHERE email = ?");
-        $chk->execute([$email]);
-        if ($chk->fetch()) throw new Exception("Email already registered");
+        if ($currentCount >= $globalLimit) {
+            throw new Exception("Cabinet limit reached ($globalLimit doctors max).");
+        }
 
         $hashedPass = password_hash($password, PASSWORD_BCRYPT);
         $stmtU = $db->prepare("INSERT INTO users (email, password) VALUES (?, ?)");
@@ -61,14 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $userId = $db->lastInsertId();
 
         $stmtD = $db->prepare("INSERT INTO doctor (id, fullname, pn, experience, specialty, cabinet_id) VALUES (?, ?, ?, ?, ?, ?)");
-        $stmtD->execute([
-            $userId, 
-            $name, 
-            $phone, 
-            $expYears, 
-            $specialty, 
-            $cabinetId
-        ]);
+        $stmtD->execute([$userId, $name, $phone, $expYears, $specialty, $cabinetId]);
 
         if (!empty($data['isSuperDoctor'])) {
             $stmtSD = $db->prepare("INSERT INTO super_doctor (id, fullname, pn, specialty, cabinet_id) VALUES (?, ?, ?, ?, ?)");

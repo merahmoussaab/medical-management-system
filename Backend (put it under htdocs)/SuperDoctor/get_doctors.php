@@ -1,15 +1,17 @@
 <?php
+session_start();
 
 require_once __DIR__ . '/../config/cors.php'; 
 require_once __DIR__ . '/../config/dbconn.php';
 
 header("Content-Type: application/json");
 
-
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
 }
+
+$currentUserId = $_SESSION['user_id'] ?? null;
 
 $db = Database::get();
 
@@ -19,7 +21,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 try {
-
     $query = "
         SELECT 
             d.id,
@@ -30,7 +31,6 @@ try {
             d.cabinet_id,
             c.cabinet_name,
             u.email,
-            -- Logic: Star only shows if this doctor is the officially designated manager
             CASE 
                 WHEN c.super_doctor_id = d.id THEN 1 
                 ELSE 0 
@@ -38,10 +38,12 @@ try {
         FROM doctor d
         LEFT JOIN users u ON d.id = u.id
         LEFT JOIN cabinet c ON d.cabinet_id = c.cabinet_id
+        WHERE d.id != ?
         ORDER BY d.fullname ASC
     ";
 
-    $stmt = $db->query($query);
+    $stmt = $db->prepare($query);
+    $stmt->execute([$currentUserId]);
     $doctors = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $formattedDoctors = [];
@@ -65,16 +67,9 @@ try {
     ]);
 
 } catch (PDOException $e) {
-    // Log error for debugging but return a clean message
     error_log("Database Error: " . $e->getMessage());
-    echo json_encode([
-        'success' => false, 
-        'error' => 'Database query failed'
-    ]);
+    echo json_encode(['success' => false, 'error' => 'Database query failed']);
 } catch (Exception $e) {
-    echo json_encode([
-        'success' => false, 
-        'error' => $e->getMessage()
-    ]);
+    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
 }
 ?>

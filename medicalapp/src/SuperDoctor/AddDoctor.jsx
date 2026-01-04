@@ -158,18 +158,6 @@ function SDoctorAddDoctor() {
               </div>
             </div>
 
-            <div className="form-group">
-              <label className="checkbox-wrapper">
-                <input
-                  type="checkbox"
-                  name="isSuperDoctor"
-                  checked={doctor.isSuperDoctor}
-                  onChange={handleChange}
-                  className="styled-checkbox"
-                />
-                <span className="checkbox-label">Mark as Super Doctor ⭐</span>
-              </label>
-            </div>
 
             <div className="form-group">
               <label>Assign to Cabinet *</label>

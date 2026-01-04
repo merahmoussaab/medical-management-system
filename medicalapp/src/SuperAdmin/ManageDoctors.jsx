@@ -13,7 +13,6 @@ function ManageDoctors() {
   const [filtered, setFiltered] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Fetch doctors from backend
   useEffect(() => {
     axios
       .get("http://localhost/Backend/SuperAdmin/get_doctors.php", {
@@ -24,58 +23,38 @@ function ManageDoctors() {
           const docs = Array.isArray(res.data.doctors) ? res.data.doctors : [];
           setDoctors(docs);
           setFiltered(docs);
-        } else {
-          alert("Failed to load doctors: " + res.data.error);
         }
         setLoading(false);
       })
-      .catch((err) => {
-        console.error("Failed to fetch doctors:", err);
-        setLoading(false);
-      });
+      .catch(() => setLoading(false));
   }, []);
 
-  // Search filter
   const handleSearch = (value) => {
     setSearch(value);
     const s = value.toLowerCase();
-    const filteredList = doctors.filter((doc) =>
+    setFiltered(doctors.filter((doc) =>
       (doc.name || "").toLowerCase().includes(s) ||
       (doc.specialty || "").toLowerCase().includes(s) ||
-      (doc.cabinet_name || "").toLowerCase().includes(s) ||
-      (doc.email || "").toLowerCase().includes(s)
-    );
-    setFiltered(filteredList);
+      (doc.cabinet_name || "").toLowerCase().includes(s)
+    ));
   };
 
-  // Delete doctor
   const handleDelete = async (id, name) => {
-    if (!window.confirm(`Are you sure you want to delete ${name}?`)) return;
-
+    if (!window.confirm(`Delete ${name}?`)) return;
     try {
-      const res = await axios.post(
-        "http://localhost/Backend/SuperAdmin/delete_doctor.php",
-        { id },
-        { withCredentials: true }
-      );
-
+      const res = await axios.post("http://localhost/Backend/SuperAdmin/delete_doctor.php", { id }, { withCredentials: true });
       if (res.data.success) {
-        alert(`Doctor "${name}" deleted successfully!`);
         const updated = doctors.filter((d) => d.id !== id);
         setDoctors(updated);
         setFiltered(updated);
-      } else {
-        alert(res.data.error || "Failed to delete doctor");
       }
-    } catch (err) {
-      alert("Server error while deleting doctor");
-    }
+    } catch (err) { alert("Error deleting"); }
   };
 
   if (loading) return (
     <Layout role="superadmin">
       <Navbar title="Doctors Management" />
-      <div className="dashboard-container"><p>Loading doctors...</p></div>
+      <div className="dashboard-container"><p>Loading...</p></div>
     </Layout>
   );
 
@@ -96,7 +75,7 @@ function ManageDoctors() {
         <div className="search">
           <input
             type="text"
-            placeholder="Search by name, specialty, cabinet, or email..."
+            placeholder="Search doctors..."
             className="search-input"
             value={search}
             onChange={(e) => handleSearch(e.target.value)}
@@ -122,29 +101,33 @@ function ManageDoctors() {
               filtered.map((doc, index) => (
                 <tr key={doc.id}>
                   <td>{index + 1}</td>
+
+                  {/* FIXED ALIGNMENT CELL */}
                   <td>
-                    {doc.name}
-                    {/* Only show star if doctor is a Super Doctor AND assigned to a cabinet */}
-                    {doc.is_super && doc.cabinet_id && (
-                      <FaStar
-                        className="super-star"
-                        title="Cabinet Manager"
-                        style={{ marginLeft: "8px", color: "#f1c40f" }}
-                      />
-                    )}
+                    <div>
+                      <span>{doc.name} </span>
+                      {doc.is_super && (
+                        <FaStar style={{ color: "#f1c40f", fontSize: "0.9rem", flexShrink: 0, paddingTop: "2px" }} />
+                      )}
+                    </div>
                   </td>
+
                   <td>{doc.email}</td>
                   <td>{doc.phone}</td>
                   <td>{doc.specialty}</td>
+
                   <td>
-                    {doc.cabinet_name ? (
-                      <span style={{ color: "#2c3e50", fontWeight: "600" }}>{doc.cabinet_name}</span>
-                    ) : (
-                      <span style={{ color: "#e74c3c", fontStyle: "italic" }}>Unassigned</span>
-                    )}
+                    <span style={{
+                      color: doc.cabinet_name === 'Unassigned' ? "#e74c3c" : "#3498db",
+                      fontWeight: "500"
+                    }}>
+                      {doc.cabinet_name || "Unassigned"}
+                    </span>
                   </td>
-                  <td>{doc.experience} years</td>
-                  <td className="actions">
+
+                  <td>{doc.experience} yrs</td>
+
+                  <td className="actions" style={{ textAlign: "center" }}>
                     <button className="edit-btn" onClick={() => navigate(`/super-admin/edit-doctor/${doc.id}`, { state: { doctor: doc } })}>
                       <FaEdit />
                     </button>

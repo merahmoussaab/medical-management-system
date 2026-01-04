@@ -5,16 +5,14 @@ require_once __DIR__ . '/../config/dbconn.php';
 header("Content-Type: application/json");
 $db = Database::get();
 
-// GET: Fetch Cabinets for the Dropdown
+
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try {
         $stmtCabinets = $db->query("
             SELECT 
                 c.cabinet_id, 
                 c.cabinet_name, 
-                -- Count how many doctors are currently in this cabinet
                 (SELECT COUNT(*) FROM doctor d WHERE d.cabinet_id = c.cabinet_id) as doctor_count,
-                -- Get the global limit from your single-row 'limits' table
                 (SELECT max_doctors FROM limits LIMIT 1) as max_doctors
             FROM cabinet c
             ORDER BY c.cabinet_name ASC
@@ -28,7 +26,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     exit();
 }
 
-// POST: Create New Doctor
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $data = json_decode(file_get_contents('php://input'), true);
 
@@ -42,8 +39,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $phone = trim($data['phone'] ?? '');
         $specialty = trim($data['specialty'] ?? '');
         $expYears = (int)($data['experience']['years'] ?? 0);
+        $isSuperRequested = !empty($data['isSuperDoctor']);
 
-        // 1. Capacity Check against your global limits table
+        if ($isSuperRequested) {
+            $stmtCheck = $db->prepare("SELECT super_doctor_id FROM cabinet WHERE cabinet_id = ?");
+            $stmtCheck->execute([$cabinetId]);
+            $existingSuperId = $stmtCheck->fetchColumn();
+
+            if ($existingSuperId) {
+                // Optional: Get the name of the current manager to make the error clear
+                $stmtName = $db->prepare("SELECT fullname FROM doctor WHERE id = ?");
+                $stmtName->execute([$existingSuperId]);
+                $currentManagerName = $stmtName->fetchColumn();
+
+                throw new Exception("This cabinet already has a Super Doctor (" . ($currentManagerName ?: "ID: ".$existingSuperId) . "). You cannot assign another one.");
+            }
+        }
+       
         $globalLimit = $db->query("SELECT max_doctors FROM limits LIMIT 1")->fetchColumn() ?: 10;
         
         $stmtCnt = $db->prepare("SELECT COUNT(*) FROM doctor WHERE cabinet_id = ?");
@@ -54,18 +66,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new Exception("Cabinet limit reached ($globalLimit doctors max).");
         }
 
-        // 2. User Creation (BCRYPT Hashing)
+    
         $hashedPass = password_hash($password, PASSWORD_BCRYPT);
         $stmtU = $db->prepare("INSERT INTO users (email, password) VALUES (?, ?)");
         $stmtU->execute([$email, $hashedPass]);
         $userId = $db->lastInsertId();
 
-        // 3. Insert Doctor
+        
         $stmtD = $db->prepare("INSERT INTO doctor (id, fullname, pn, experience, specialty, cabinet_id) VALUES (?, ?, ?, ?, ?, ?)");
         $stmtD->execute([$userId, $name, $phone, $expYears, $specialty, $cabinetId]);
 
-        // 4. Handle Super Doctor
-        if (!empty($data['isSuperDoctor'])) {
+   
+        if ($isSuperRequested) {
             $stmtSD = $db->prepare("INSERT INTO super_doctor (id, fullname, pn, specialty, cabinet_id) VALUES (?, ?, ?, ?, ?)");
             $stmtSD->execute([$userId, $name, $phone, $specialty, $cabinetId]);
             

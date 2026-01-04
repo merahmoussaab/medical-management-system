@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
@@ -6,48 +6,51 @@ import { FaTrash, FaEdit, FaStar, FaPlus } from "react-icons/fa";
 import axios from "axios";
 import "../main.css";
 import "./ManageDoctors.css";
+
 function ManageDoctors() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [doctors, setDoctors] = useState([]);
-  const [filtered, setFiltered] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios
-      .get("http://localhost/Backend/SuperDoctor/get_doctors.php", {
-        withCredentials: true
-      })
-      .then((res) => {
+    const fetchDoctors = async () => {
+      try {
+        const res = await axios.get("http://localhost/Backend/SuperDoctor/get_doctors.php", {
+          withCredentials: true,
+        });
+
         if (res.data.success) {
-          const docs = Array.isArray(res.data.doctors) ? res.data.doctors : [];
+          const docs = (res.data.doctors || []).map(doc => ({
+            ...doc,
+            id: doc.id || doc.doctor_id
+          }));
           setDoctors(docs);
-          setFiltered(docs);
         } else {
-          alert("Failed to load doctors: " + res.data.error);
+          alert("Failed to load: " + res.data.error);
         }
+      } catch (err) {
+        console.error("Fetch error:", err);
+      } finally {
         setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Failed to fetch doctors:", err);
-        setLoading(false);
-      });
+      }
+    };
+
+    fetchDoctors();
   }, []);
 
-  const handleSearch = (value) => {
-    setSearch(value);
-    const s = value.toLowerCase();
-    const filteredList = doctors.filter((doc) =>
-      (doc.name || "").toLowerCase().includes(s) ||
+  const filtered = useMemo(() => {
+    const s = search.toLowerCase();
+    return doctors.filter((doc) =>
+      (doc.name || doc.fullname || "").toLowerCase().includes(s) ||
       (doc.specialty || "").toLowerCase().includes(s) ||
       (doc.cabinet_name || "").toLowerCase().includes(s) ||
       (doc.email || "").toLowerCase().includes(s)
     );
-    setFiltered(filteredList);
-  };
+  }, [doctors, search]);
 
-  // Delete doctor
   const handleDelete = async (id, name) => {
+    if (!id) return alert("Doctor ID is missing.");
     if (!window.confirm(`Are you sure you want to delete ${name}?`)) return;
 
     try {
@@ -56,17 +59,13 @@ function ManageDoctors() {
         { id },
         { withCredentials: true }
       );
-
       if (res.data.success) {
-        alert(`Doctor "${name}" deleted successfully!`);
-        const updated = doctors.filter((d) => d.id !== id);
-        setDoctors(updated);
-        setFiltered(updated);
+        setDoctors(prev => prev.filter(d => d.id !== id));
       } else {
         alert(res.data.error || "Failed to delete doctor");
       }
     } catch (err) {
-      alert("Server error while deleting doctor");
+      alert("Server error while deleting");
     }
   };
 
@@ -94,10 +93,10 @@ function ManageDoctors() {
         <div className="search">
           <input
             type="text"
-            placeholder="Search by name, specialty, cabinet, or email..."
+            placeholder="Search by name, specialty, cabinet..."
             className="search-input"
             value={search}
-            onChange={(e) => handleSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
@@ -118,34 +117,37 @@ function ManageDoctors() {
           <tbody>
             {filtered.length > 0 ? (
               filtered.map((doc, index) => (
-                <tr key={doc.id}>
+                <tr key={doc.id || index}>
                   <td>{index + 1}</td>
                   <td>
-                    {doc.name}
-                    {doc.is_super && doc.cabinet_id && (
-                      <FaStar
-                        className="super-star"
-                        title="Cabinet Manager"
-                        style={{ marginLeft: "8px", color: "#f1c40f" }}
-                      />
-                    )}
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <span>{doc.name || doc.fullname}</span>
+                      {doc.is_super && (
+                        <FaStar
+                          title="Cabinet Manager"
+                          style={{ color: "#f1c40f", fontSize: "0.9rem", flexShrink: 0 }}
+                        />
+                      )}
+                    </div>
                   </td>
+
                   <td>{doc.email}</td>
-                  <td>{doc.phone}</td>
+                  <td>{doc.phone || doc.pn}</td>
                   <td>{doc.specialty}</td>
+
                   <td>
-                    {doc.cabinet_name ? (
-                      <span style={{ color: "#2c3e50", fontWeight: "600" }}>{doc.cabinet_name}</span>
-                    ) : (
-                      <span style={{ color: "#e74c3c", fontStyle: "italic" }}>Unassigned</span>
-                    )}
+                    <span>
+                      {doc.cabinet_name || "Unassigned"}
+                    </span>
                   </td>
+
                   <td>{doc.experience} years</td>
-                  <td className="actions">
+
+                  <td className="actions" style={{ textAlign: "center" }}>
                     <button className="edit-btn" onClick={() => navigate(`/SuperDoctor/edit-doctor/${doc.id}`, { state: { doctor: doc } })}>
                       <FaEdit />
                     </button>
-                    <button className="delete-btn" onClick={() => handleDelete(doc.id, doc.name)}>
+                    <button className="delete-btn" onClick={() => handleDelete(doc.id, doc.name || doc.fullname)}>
                       <FaTrash />
                     </button>
                   </td>
