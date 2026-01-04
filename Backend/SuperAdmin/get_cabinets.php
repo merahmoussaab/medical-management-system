@@ -5,37 +5,38 @@
 $allowedOrigin = "http://localhost:5173";
 header("Access-Control-Allow-Origin: $allowedOrigin");
 header("Access-Control-Allow-Credentials: true");
-header("Access-Control-Allow-Headers: Content-Type");
+header("Access-Control-Allow-Methods: GET, POST, OPTIONS"); // Added GET to methods
+header("Access-Control-Allow-Headers: Content-Type, Authorization"); // Standard headers
 header("Content-Type: application/json");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
     http_response_code(200);
     exit();
 }
 
 // ==========================
-// DB - FIXED
-// ==========================
-require_once __DIR__ . '/../config/dbconn.php';
-$db = Database::get(); // ← ADD THIS LINE
-
-// ==========================
-// METHOD CHECK
-// ==========================
-if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-    http_response_code(405);
-    echo json_encode([
-        'success' => false,
-        'error' => 'Method not allowed'
-    ]);
-    exit();
-}
-
-// ==========================
-// FETCH CABINETS
+// DB CONNECTION
 // ==========================
 try {
+    require_once __DIR__ . '/../config/dbconn.php';
+    $db = Database::get();
+
+    if (!$db) {
+        throw new Exception("Database connection failed.");
+    }
+
+    // ==========================
+    // METHOD CHECK
+    // ==========================
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'error' => 'Method not allowed']);
+        exit();
+    }
+
+    // ==========================
+    // FETCH CABINETS
+    // ==========================
     $stmt = $db->query("
         SELECT 
             cabinet_id,
@@ -55,8 +56,9 @@ try {
             'id'       => (int) $c['cabinet_id'],
             'name'     => $c['cabinet_name'],
             'location' => $c['cabinet_location'],
-            'lat'      => $c['cabinet_latitude'],
-            'lng'      => $c['cabinet_longitude']
+            // Cast to float for Map compatibility
+            'lat'      => (float) $c['cabinet_latitude'], 
+            'lng'      => (float) $c['cabinet_longitude']
         ];
     }
 
@@ -69,6 +71,6 @@ try {
     http_response_code(500);
     echo json_encode([
         'success' => false,
-        'error'   => $e->getMessage()
+        'error'   => "Server Error: " . $e->getMessage()
     ]);
 }
