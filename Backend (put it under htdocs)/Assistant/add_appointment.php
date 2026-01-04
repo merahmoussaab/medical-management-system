@@ -1,11 +1,19 @@
 <?php
-require_once '../config/cors.php';
-require_once '../config/dbconn.php';
+require_once __DIR__ . '/../config/cors.php';
+require_once __DIR__ . '/../config/dbconn.php';
 
 $data = json_decode(file_get_contents("php://input"));
 
 if(!isset($data->patientId, $data->doctorId, $data->date, $data->timeSlot, $data->cabinet)) {
-    echo json_encode(["status" => "error", "message" => "Missing data"]);
+    echo json_encode(["status" => "error", "message" => "All fields (Patient, Doctor, Cabinet, Date, Time) are required."]);
+    exit;
+}
+
+// Validation: Date cannot be in the past
+$inputDate = new DateTime($data->date);
+$today = new DateTime(date('Y-m-d'));
+if ($inputDate < $today) {
+    echo json_encode(["status" => "error", "message" => "You cannot book an appointment in the past."]);
     exit;
 }
 

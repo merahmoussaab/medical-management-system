@@ -1,12 +1,11 @@
 <?php
 // Path: htdocs/medicalapp/Backend/Assistant/add_patient.php
 
-require_once '../config/cors.php';
-require_once '../config/dbconn.php';
+require_once __DIR__ . '/../config/cors.php';
+require_once __DIR__ . '/../config/dbconn.php';
 
 header("Content-Type: application/json; charset=UTF-8");
 
-// Get and decode the JSON data from React
 $data = json_decode(file_get_contents("php://input"), true);
 
 if (!$data) {
@@ -17,22 +16,41 @@ if (!$data) {
 try {
     $conn = Database::get(); 
     
-    // Check if $conn is valid
-    if (!$conn) {
-        throw new Exception("Database connection failed.");
+    // --- INPUT VALIDATION ---
+    $requiredFields = ['name', 'lastName', 'email', 'phoneNumber', 'birthdate', 'password'];
+    foreach ($requiredFields as $field) {
+        if (empty($data[$field])) {
+            throw new Exception("Field '$field' is required.");
+        }
+    }
+
+    // Email format validation
+    if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+        throw new Exception("Invalid email format.");
+    }
+
+    // Password length check
+    if (strlen($data['password']) < 8) {
+        throw new Exception("Password must be at least 8 characters long.");
+    }
+
+    // Birthdate validation (must be in the past)
+    $dob = new DateTime($data['birthdate']);
+    $now = new DateTime();
+    if ($dob > $now) {
+        throw new Exception("Birthdate cannot be in the future.");
     }
 
     $conn->beginTransaction();
 
-    // 1. Check if email exists in 'users' table
+    // 1. Check if email exists
     $checkEmail = $conn->prepare("SELECT id FROM users WHERE email = ?");
     $checkEmail->execute([$data['email']]);
     if ($checkEmail->fetch()) {
         throw new Exception("This email is already registered.");
     }
 
-    // 2. Insert into 'users' table
-    // Default role for patients should be 'patient' if your schema supports it
+    // 2. Insert into 'users'
     $hashedPassword = password_hash($data['password'], PASSWORD_DEFAULT);
     $stmtUser = $conn->prepare("INSERT INTO users (email, password) VALUES (:email, :password)");
     $stmtUser->execute([
@@ -42,8 +60,7 @@ try {
 
     $userId = $conn->lastInsertId();
 
-    // 3. Insert into 'patient' table
-    // Note: Ensure React is sending 'lastName', 'phoneNumber', and 'birthdate'
+    // 3. Insert into 'patient'
     $stmtPatient = $conn->prepare(
         "INSERT INTO patient (id, name, last_name, pn, address, dob) 
          VALUES (:id, :name, :last_name, :pn, :address, :dob)"
@@ -53,9 +70,9 @@ try {
         ":id"        => $userId,
         ":name"      => $data['name'],
         ":last_name" => $data['lastName'],
-        ":pn"        => $data['phoneNumber'], // Matches your SQL 'pn' column
+        ":pn"        => $data['phoneNumber'],
         ":address"   => $data['address'] ?? '',
-        ":dob"       => $data['birthdate']    // Ensure format is YYYY-MM-DD
+        ":dob"       => $data['birthdate']
     ]);
 
     $conn->commit();
@@ -65,10 +82,6 @@ try {
     if (isset($conn) && $conn->inTransaction()) {
         $conn->rollBack();
     }
-    
-    // Log error for debugging
-    file_put_contents("error_log.txt", date("[Y-m-d H:i:s] ") . $e->getMessage() . "\n", FILE_APPEND);
-
     http_response_code(400); 
     echo json_encode(["status" => "error", "message" => $e->getMessage()]);
 }

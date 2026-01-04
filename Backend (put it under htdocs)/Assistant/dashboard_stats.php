@@ -1,6 +1,6 @@
 <?php
-require_once '../config/cors.php';
-require_once '../config/dbconn.php';
+require_once __DIR__ . '/../config/cors.php';
+require_once __DIR__ . '/../config/dbconn.php';
 
 header("Content-Type: application/json");
 
@@ -24,9 +24,19 @@ try {
         $a_count = 0; 
     }
 
-    // 5. Chart Data
-    $labels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    $data_points = [2, 5, 3, 8, 4, 10, (int)$p_count];
+    // 5. Dynamic Chart Data (Appointments per day for last 7 days)
+    $labels = [];
+    $counts = [];
+    
+    for ($i = 6; $i >= 0; $i--) {
+        $date = date('Y-m-d', strtotime("-$i days"));
+        $dayName = date('D', strtotime($date));
+        $labels[] = $dayName;
+        
+        $stmtC = $conn->prepare("SELECT COUNT(*) FROM appointment WHERE appointment_date = ?");
+        $stmtC->execute([$date]);
+        $counts[] = (int)$stmtC->fetchColumn();
+    }
 
     echo json_encode([
         "patients_count" => (int)$p_count,
@@ -34,7 +44,7 @@ try {
         "appointments_count" => (int)$a_count,
         "chart_data" => [
             "labels" => $labels,
-            "data" => $data_points
+            "data" => $counts
         ]
     ]);
 

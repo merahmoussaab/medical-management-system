@@ -16,21 +16,27 @@ function AppointmentCalendar() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
 
+  const baseUrl = 'http://localhost/Backend/Assistant';
+
   useEffect(() => { fetchData(); }, []);
 
   const fetchData = async () => {
     setLoading(true);
     try {
       const [patientsRes, doctorsRes, appointmentsRes] = await Promise.all([
-        axios.get('/Backend/Assistant/get_patients.php'),
-        axios.get('/Backend/Assistant/get_doctors.php'),
-        axios.get('/Backend/Assistant/get_appointments.php')
+        axios.get(`${baseUrl}/get_patients.php`, { withCredentials: true }),
+        axios.get(`${baseUrl}/get_doctors.php`, { withCredentials: true }),
+        axios.get(`${baseUrl}/get_appointments.php`, { withCredentials: true })
       ]);
       setPatients(patientsRes.data);
       setDoctors(doctorsRes.data);
       setAppointments(appointmentsRes.data);
-      if (doctorsRes.data.length > 0 && !selectedDoctorId) setSelectedDoctorId(doctorsRes.data[0].id.toString());
+      
+      if (doctorsRes.data.length > 0 && !selectedDoctorId) {
+        setSelectedDoctorId(doctorsRes.data[0].id.toString());
+      }
     } catch (error) {
+      console.error("Calendar Initialization Error:", error);
       setMessage("Error loading calendar data.");
     } finally {
       setLoading(false);
@@ -39,7 +45,12 @@ function AppointmentCalendar() {
 
   const selectedDoctor = doctors.find(d => d.id.toString() === selectedDoctorId);
   const timeSlots = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30"];
-  const appointmentsForDoctorAndDate = appointments.filter(a => a.doctorId.toString() === selectedDoctorId && a.date === selectedDate);
+  
+  // Filtering appointments for the selected doctor and date
+  const appointmentsForDoctorAndDate = appointments.filter(a => 
+    a.doctorId.toString() === selectedDoctorId && a.date === selectedDate
+  );
+  
   const isSlotBooked = (time) => appointmentsForDoctorAndDate.some(a => a.time === time);
 
   async function handleSlotClick(time) {
@@ -51,18 +62,23 @@ function AppointmentCalendar() {
     if (!window.confirm(`Book ${time} for ${patient.name} ${patient.last_name}?`)) return;
 
     try {
-      const res = await axios.post('/Backend/Assistant/add_appointment.php', {
+      const res = await axios.post(`${baseUrl}/add_appointment.php`, {
         patientId: patient.id,
         doctorId: selectedDoctorId,
         date: selectedDate,
         timeSlot: time,
         cabinet: selectedDoctor.cabinet_id || 1
-      });
+      }, { withCredentials: true });
+
       if (res.data.status === 'success') {
+        alert("Booked successfully!");
         setMessage(`Booked successfully!`);
-        fetchData();
+        fetchData(); // Refresh calendar to show the new appointment
+      } else {
+        alert("Booking Error: " + res.data.message);
       }
     } catch (error) {
+      console.error("Booking Error:", error);
       alert("Error booking appointment");
     }
   }
@@ -74,6 +90,7 @@ function AppointmentCalendar() {
       <Navbar title="Appointment Calendar" username="Assistant" />
       <div className="dashboard-container">
         <h2 className="page-title">Appointment Calendar</h2>
+        
         {selectedDoctor && (
           <div className="doctor-card">
             <div className="doctor-info">
@@ -84,13 +101,48 @@ function AppointmentCalendar() {
             </div>
           </div>
         )}
+
         <div className="calendar-controls">
-          <div className="control-item"><label>Doctor</label><select value={selectedDoctorId} onChange={(e) => setSelectedDoctorId(e.target.value)}>{doctors.map(d => <option key={d.id} value={d.id}>{d.fullname}</option>)}</select></div>
-          <div className="control-item"><label>Date</label><input type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} min={new Date().toISOString().split('T')[0]} /></div>
-          <div className="control-item"><label>Patient</label><select value={selectedPatientId} onChange={(e) => setSelectedPatientId(e.target.value)}><option value="">-- Select Patient --</option>{patients.map(p => <option key={p.id} value={p.id}>{p.name} {p.last_name}</option>)}</select></div>
+          <div className="control-item">
+            <label>Doctor</label>
+            <select value={selectedDoctorId} onChange={(e) => setSelectedDoctorId(e.target.value)}>
+              {doctors.map(d => <option key={d.id} value={d.id}>{d.fullname}</option>)}
+            </select>
+          </div>
+          <div className="control-item">
+            <label>Date</label>
+            <input 
+              type="date" 
+              value={selectedDate} 
+              onChange={(e) => setSelectedDate(e.target.value)} 
+              min={new Date().toISOString().split('T')[0]} 
+            />
+          </div>
+          <div className="control-item">
+            <label>Patient</label>
+            <select value={selectedPatientId} onChange={(e) => setSelectedPatientId(e.target.value)}>
+              <option value="">-- Select Patient --</option>
+              {patients.map(p => (
+                <option key={p.id} value={p.id}>{p.name} {p.last_name}</option>
+              ))}
+            </select>
+          </div>
         </div>
+
         {message && <div className="notice">{message}</div>}
-        <div className="slots-grid">{timeSlots.map(slot => <button key={slot} className={`slot ${isSlotBooked(slot) ? "booked" : "free"}`} onClick={() => handleSlotClick(slot)}>{slot}</button>)}</div>
+
+        <div className="slots-grid">
+          {timeSlots.map(slot => (
+            <button 
+              key={slot} 
+              className={`slot ${isSlotBooked(slot) ? "booked" : "free"}`} 
+              onClick={() => handleSlotClick(slot)}
+              disabled={isSlotBooked(slot)}
+            >
+              {slot}
+            </button>
+          ))}
+        </div>
       </div>
     </Layout>
   );
