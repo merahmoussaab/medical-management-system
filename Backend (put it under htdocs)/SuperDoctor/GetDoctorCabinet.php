@@ -9,6 +9,7 @@ header("Content-Type: application/json");
 
 require_once __DIR__ . '/../config/dbconn.php';
 
+// Debugging: Check if user_id is actually in the session
 $doctorId = $_SESSION['user_id'] ?? null;
 $patientId = $_GET['patient_id'] ?? null;
 
@@ -20,6 +21,7 @@ if (!$doctorId) {
 try {
     $db = Database::get();
 
+    // 2. Fetch Cabinet (Added cabinet_id to the SELECT)
     $cabQuery = "SELECT c.cabinet_id, c.cabinet_name FROM cabinet c 
                  INNER JOIN doctor d ON d.cabinet_id = c.cabinet_id 
                  WHERE d.id = ?";
@@ -27,6 +29,7 @@ try {
     $cabStmt->execute([$doctorId]);
     $cabinet = $cabStmt->fetch(PDO::FETCH_ASSOC);
 
+    // 3. Fetch Availability
     $availQuery = "SELECT week, day, from_time, to_time, works 
                    FROM doctor_availability 
                    WHERE doctor_id = ?"; 
@@ -34,6 +37,7 @@ try {
     $availStmt->execute([$doctorId]);
     $availability = $availStmt->fetchAll(PDO::FETCH_ASSOC);
 
+    // 4. Fetch Patient Name
     $patientName = "Patient";
     if ($patientId) {
         $patStmt = $db->prepare("SELECT name, last_name FROM patient WHERE id = ?");
@@ -46,7 +50,7 @@ try {
         "success" => true,
         "doctor_id_used" => $doctorId,
         "rows_found" => count($availability),
-        "cabinet_id" => $cabinet['cabinet_id'] ?? null,
+        "cabinet_id" => $cabinet['cabinet_id'] ?? null, // Added for the Save function
         "cabinet_name" => $cabinet['cabinet_name'] ?? "General Cabinet",
         "availability" => $availability,
         "patient_name" => $patientName

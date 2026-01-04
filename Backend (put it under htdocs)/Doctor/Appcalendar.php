@@ -24,7 +24,7 @@ try {
             $stmtPatients = $db->query("SELECT id, CONCAT(name, ' ', last_name) AS name FROM patient");
             $patients = $stmtPatients->fetchAll(PDO::FETCH_ASSOC);
 
-            
+            // Fetch working days for the cabinet
             $stmtAvail = $db->prepare("
                 SELECT LOWER(d.day_name) as day_name, d.day_start, d.day_end 
                 FROM days d 

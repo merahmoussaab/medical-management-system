@@ -14,12 +14,12 @@ try {
     $db = Database::get();
     $today = date('Y-m-d'); 
 
-   
+    // 1. COUNT TODAY: Total appointments for Dec 25th (regardless of status)
     $stmt1 = $db->prepare("SELECT COUNT(*) FROM appointment WHERE doctor_id = ? AND appointment_date = ?");
     $stmt1->execute([$doctorId, $today]);
     $todayCount = (int)$stmt1->fetchColumn();
 
-
+    // 2. UPCOMING TABLE: Filtered to hide 'Completed', ordered, and limited to 6
     $stmt2 = $db->prepare("
         SELECT a.appointment_date, a.appointment_time, p.name, p.last_name, a.appointment_status 
         FROM appointment a 
@@ -33,22 +33,22 @@ try {
     $stmt2->execute([$doctorId, $today]);
     $appointments = $stmt2->fetchAll(PDO::FETCH_ASSOC);
 
-    
+    // 3. PENDING CONFIRMATIONS:
     $stmt3 = $db->prepare("SELECT COUNT(*) FROM appointment WHERE doctor_id = ? AND appointment_status = 'Pending'");
     $stmt3->execute([$doctorId]);
     $pendingCount = (int)$stmt3->fetchColumn();
 
-    
+    // 4. TOTAL UNIQUE PATIENTS:
     $stmt4 = $db->prepare("SELECT COUNT(DISTINCT patient_id) FROM appointment WHERE doctor_id = ?");
     $stmt4->execute([$doctorId]);
     $totalPatients = (int)$stmt4->fetchColumn();
 
-  
+    // 5. TOTAL ASSISTANTS:
     $stmt5 = $db->prepare("SELECT COUNT(*) FROM assistant_doctor WHERE doctor_id = ?");
     $stmt5->execute([$doctorId]);
     $totalAssistants = (int)$stmt5->fetchColumn();
 
-  
+    // 6. TOTAL DOCTORS:
     $stmt6 = $db->query("SELECT COUNT(*) FROM doctor");
     $totalDoctors = (int)$stmt6->fetchColumn();
 

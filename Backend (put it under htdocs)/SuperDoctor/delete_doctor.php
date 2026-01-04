@@ -32,6 +32,7 @@ if (!$id) {
 try {
     $db->beginTransaction();
 
+    // Check if doctor exists
     $stmtCheck = $db->prepare("SELECT fullname FROM doctor WHERE id = ?");
     $stmtCheck->execute([$id]);
     $doctorExists = $stmtCheck->fetch();
@@ -56,12 +57,15 @@ try {
         exit();
     }
 
+    // Delete from super_doctor table first (if exists)
     $stmtSD = $db->prepare("DELETE FROM super_doctor WHERE id = ?");
     $stmtSD->execute([$id]);
 
+    // Delete from doctor table
     $stmtD = $db->prepare("DELETE FROM doctor WHERE id = ?");
     $stmtD->execute([$id]);
 
+    // Delete from users table last
     $stmtU = $db->prepare("DELETE FROM users WHERE id = ?");
     $stmtU->execute([$id]);
 

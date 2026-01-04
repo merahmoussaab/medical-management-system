@@ -32,11 +32,10 @@ try {
         $input['date'],
         $input['time'],
         $input['status'],
-        $input['notes'], 
+        $input['notes'], // Your 'notes' field maps to 'appointment_reason'
         $input['id']
     ]);
 
-    
     echo json_encode(["success" => true]);
 } catch (Exception $e) {
     echo json_encode(["success" => false, "error" => $e->getMessage()]);

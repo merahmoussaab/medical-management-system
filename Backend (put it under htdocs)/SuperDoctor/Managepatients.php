@@ -12,7 +12,8 @@ require_once __DIR__ . '/../config/dbconn.php';
 try {
     $db = Database::get();
     
-   
+    // 1. Fetch Patients (joining patient and users on ID)
+    // Matches your SQL: patient(id) and users(id)
     $p_sql = "SELECT p.id, p.name, p.last_name, p.pn, u.email 
               FROM patient p 
               LEFT JOIN users u ON u.id = p.id 
@@ -21,6 +22,7 @@ try {
     $p_stmt->execute();
     $patients = $p_stmt->fetchAll(PDO::FETCH_ASSOC);
 
+    // 2. Fetch Cabinets (Corrected to match your SQL: cabinet_id, cabinet_name)
     $c_stmt = $db->query("SELECT cabinet_id, cabinet_name FROM cabinet ORDER BY cabinet_name ASC");
     $cabinets = $c_stmt->fetchAll(PDO::FETCH_ASSOC);
 

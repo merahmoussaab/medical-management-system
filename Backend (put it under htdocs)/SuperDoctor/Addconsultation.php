@@ -11,6 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
 }
+
 require_once __DIR__ . '/../config/dbconn.php';
 
 try {
@@ -25,7 +26,7 @@ try {
         exit;
     }
 
-    
+    // Verify user is a Super Doctor
     $stmtSuperDoc = $db->prepare("SELECT id FROM super_doctor WHERE id = ?");
     $stmtSuperDoc->execute([$session_user_id]);
     $superDoctor = $stmtSuperDoc->fetch(PDO::FETCH_ASSOC);
@@ -51,7 +52,8 @@ try {
         exit;
     }
 
-    // Disable Foreign Key Checks
+    // --- FIX STARTS HERE ---
+    // 1. Disable Foreign Key Checks
     $db->exec("SET FOREIGN_KEY_CHECKS = 0");
 
     $stmt = $db->prepare(
@@ -70,9 +72,9 @@ try {
         ':did' => $doctor_id
     ]);
 
-    // Re-enable Foreign Key Checks
+    // 2. Re-enable Foreign Key Checks
     $db->exec("SET FOREIGN_KEY_CHECKS = 1");
-    
+    // --- FIX ENDS HERE ---
 
     echo json_encode([
         'success' => true,
@@ -80,6 +82,7 @@ try {
     ]);
 
 } catch (PDOException $e) {
+    // Ensure checks are re-enabled even if an error occurs
     if (isset($db)) { $db->exec("SET FOREIGN_KEY_CHECKS = 1"); }
     
     http_response_code(500);

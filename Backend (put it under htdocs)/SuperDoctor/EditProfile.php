@@ -18,8 +18,10 @@ if (!isset($_SESSION['user_id'])) {
 $doctorId = $_SESSION['user_id'];
 $db = Database::get();
 
+// --- 1. GET DATA (FETCH) ---
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try {
+        // Removed 'hospital' from the SELECT list
         $stmt = $db->prepare("
             SELECT u.email, d.fullname as name, d.pn as phone 
             FROM users u 
@@ -40,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     exit;
 }
 
+// --- 2. POST DATA (UPDATE) ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $data = json_decode(file_get_contents("php://input"), true);
     
@@ -70,6 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $u->execute([$currentEmail, $doctorId]);
         }
 
+        // Removed 'hospital' from the UPDATE statement
         $d = $db->prepare("UPDATE doctor SET fullname = ?, pn = ? WHERE id = ?");
         $d->execute([$currentName, $phone, $doctorId]);
 
