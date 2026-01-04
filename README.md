@@ -136,7 +136,7 @@ npm install leaflet react-leaflet
 2. Insert the same `id` into the **super_admin** table:
 
    * `user_id = 1` (Foreign Key)
-   * Add the password
+   * Add the password (must be hashed in Bcrypt method : example (123 > $2a$12$Zc0acQdaYrZ5M8aju/iWn.60kgbiNDt1xEmZpEGzbkHF7D9MwwLuO))
 
 > 🔑 The `super_admin.user_id` **must match** the `users.id`
 
