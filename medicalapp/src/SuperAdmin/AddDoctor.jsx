@@ -5,7 +5,7 @@ import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { SaveButton, BackButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
-import { FaEye, FaEyeSlash } from "react-icons/fa"; // Added for password toggle
+import { FaEye, FaEyeSlash } from "react-icons/fa"; 
 import "../main.css";
 import "./superadmin.css";
 
@@ -13,7 +13,7 @@ function AddDoctor() {
   const navigate = useNavigate();
   const [cabinets, setCabinets] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [showPassword, setShowPassword] = useState(false); // Toggle state
+  const [showPassword, setShowPassword] = useState(false); 
   const [doctor, setDoctor] = useState({
     name: "",
     email: "",
@@ -174,13 +174,22 @@ function AddDoctor() {
 
             <div className="form-group">
               <label>Assign to Cabinet *</label>
-              <select name="cabinet_id" value={doctor.cabinet_id} onChange={handleChange} required>
+              <select
+                name="cabinet_id"
+                value={doctor.cabinet_id}
+                onChange={handleChange}
+                required
+              >
                 <option value="">-- Select Cabinet --</option>
-                {cabinets.map(c => (
-                  <option key={c.cabinet_id} value={c.cabinet_id}>
-                    {c.cabinet_name} ({c.doctor_count}/{c.max_doctors})
-                  </option>
-                ))}
+                {cabinets.length > 0 ? (
+                  cabinets.map((c) => (
+                    <option key={c.cabinet_id} value={c.cabinet_id}>
+                      {c.cabinet_name} ({c.doctor_count} / {c.max_doctors})
+                    </option>
+                  ))
+                ) : (
+                  <option disabled>No cabinets found</option>
+                )}
               </select>
             </div>
 
