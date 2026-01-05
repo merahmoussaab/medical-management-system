@@ -1,31 +1,23 @@
 <?php
-// 1. Configuration des Headers CORS (Résout l'erreur de la wildcard '*')
-header("Access-Control-Allow-Origin: http://localhost:5173"); 
-header("Access-Control-Allow-Credentials: true");
-header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
+
+header("Access-Control-Allow-Origin: http://localhost:5173");
+header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
-header('Content-Type: application/json');
-
-// Gérer la requête de pré-vérification du navigateur
+header("Access-Control-Allow-Credentials: true");
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    exit;
+    http_response_code(200);
+    exit(); 
 }
 
-// 2. Inclusion de la base de données (Résout l'erreur 500 / Fatal Error)
-// Utilisation du chemin absolu via DOCUMENT_ROOT
-$dbPath = $_SERVER['DOCUMENT_ROOT'] . '/Backend/config/dbconn.php';
-
-if (!file_exists($dbPath)) {
-    echo json_encode(["error" => "Fichier de configuration introuvable à : " . $dbPath]);
-    exit;
-}
-
-require_once $dbPath;
+require_once '../config/dbconn.php';
 
 try {
-    $db = Database::get(); // Assurez-vous que votre classe s'appelle bien Database
+    $db = Database::get();
     
-    // Exemple de requête pour récupérer les assistants
     $stmt = $db->prepare("SELECT user_id, nom, prenom, email FROM users WHERE role = 'assistant'");
     $stmt->execute();
     $assistants = $stmt->fetchAll(PDO::FETCH_ASSOC);

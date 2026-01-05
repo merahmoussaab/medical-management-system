@@ -1,64 +1,72 @@
 <?php
-// On démarre la session simplement
-session_start(); 
-
-// Configuration CORS indispensable pour React
 header("Access-Control-Allow-Origin: http://localhost:5173");
-header("Access-Control-Allow-Credentials: true");
-header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
+header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
-header('Content-Type: application/json');
+header("Access-Control-Allow-Credentials: true");
 
-// Gestion du preflight (requête OPTIONS d'Axios)
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
     exit();
 }
 
-require_once '../../config/dbconn.php';
+require_once '../config/dbconn.php';
 
-/**
- * GESTION DE LA SESSION
- * Si la session est vide (ex: l'utilisateur n'est pas passé par login.php),
- * on utilise l'ID 1 par défaut pour permettre l'affichage des données.
- */
-$patient_id = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : 1; 
+$patient_id = $_GET['id'] ?? null;
+
+if (!$patient_id) {
+    echo json_encode(['success' => false, 'error' => 'ID du patient manquant']);
+    exit;
+}
 
 try {
     $db = Database::get();
 
-    // 1. Récupérer les informations du patient
-    $userStmt = $db->prepare("SELECT name, last_name FROM patient WHERE id = ?");
-    $userStmt->execute([$patient_id]);
-    $user = $userStmt->fetch(PDO::FETCH_ASSOC);
-    $full_name = $user ? $user['name'] . " " . $user['last_name'] : "Patient Test";
+    // 1. Récupérer les informations du patient (table patient)
+    $stmtUser = $db->prepare("SELECT name FROM patient WHERE id = ?");
+    $stmtUser->execute([$patient_id]);
+    $user = $stmtUser->fetch(PDO::FETCH_ASSOC);
 
-    // 2. Fetch Upcoming (Rendez-vous futurs ou aujourd'hui)
-    $stmt = $db->prepare("SELECT a.appointment_id, a.appointment_date as date, a.appointment_time as time, d.fullname as doctor_name 
-                          FROM appointment a 
-                          JOIN doctor d ON a.doctor_id = d.id 
-                          WHERE a.patient_id = ? AND a.appointment_date >= CURDATE()
-                          ORDER BY a.appointment_date ASC");
+    // 2. Récupérer les rendez-vous avec jointure sur le docteur
+    // On utilise les noms de colonnes exacts : appointment_date, appointment_time, appointment_status
+    $sql = "SELECT 
+                a.appointment_id, 
+                a.appointment_date as date, 
+                a.appointment_time as time, 
+                a.appointment_status as status, 
+                d.fullname as doctor_name 
+            FROM appointment a
+            JOIN doctor d ON a.doctor_id = d.id
+            WHERE a.patient_id = ?
+            ORDER BY a.appointment_date DESC, a.appointment_time ASC";
+    
+    $stmt = $db->prepare($sql);
     $stmt->execute([$patient_id]);
-    $upcoming = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    $appointments = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // 3. Fetch Past (Historique)
-    $stmt = $db->prepare("SELECT a.appointment_id, a.appointment_date as date, a.appointment_time as time, a.appointment_status as status, d.fullname as doctor_name 
-                          FROM appointment a 
-                          JOIN doctor d ON a.doctor_id = d.id 
-                          WHERE a.patient_id = ? AND a.appointment_date < CURDATE()
-                          ORDER BY a.appointment_date DESC");
-    $stmt->execute([$patient_id]);
-    $past = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    // 3. Séparation en catégories (À venir vs Historique)
+    $today = date('Y-m-d');
+    $upcoming = [];
+    $past = [];
 
-    // Réponse JSON
+    foreach ($appointments as $appt) {
+        // Un rendez-vous est "upcoming" s'il est aujourd'hui ou plus tard et non annulé
+        if ($appt['date'] >= $today && $appt['status'] !== 'Cancelled') {
+            $upcoming[] = $appt;
+        } else {
+            $past[] = $appt;
+        }
+    }
+
+    // Réponse JSON structurée pour le Frontend React
     echo json_encode([
-        'success' => true, 
-        'username' => $full_name,
-        'upcoming' => $upcoming, 
+        'success' => true,
+        'username' => $user['name'] ?? 'Patient',
+        'upcoming' => $upcoming,
         'past' => $past
     ]);
 
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'error' => "Database error: " . $e->getMessage()]);
+    // En cas d'erreur SQL, on renvoie le message d'erreur
+    echo json_encode(['success' => false, 'error' => 'Erreur de base de données : ' . $e->getMessage()]);
 }
 ?>

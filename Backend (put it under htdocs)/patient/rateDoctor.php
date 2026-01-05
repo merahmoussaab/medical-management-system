@@ -1,38 +1,36 @@
 <?php
-header("Access-Control-Allow-Origin: http://localhost:5173"); 
-header("Access-Control-Allow-Credentials: true");
-header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
+header("Access-Control-Allow-Origin: http://localhost:5173");
+header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
+header("Access-Control-Allow-Credentials: true");
 
-// Important : Gérer la requête de pré-vérification OPTIONS
-if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
-    exit;
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
+    exit();
 }
 
-require_once '../../config/dbconn.php';
-
+require_once '../config/dbconn.php';
 $data = json_decode(file_get_contents("php://input"), true);
-
-$patient_id = $data['patient_id'] ?? null;
-$doctor_id = $data['doctor_id'] ?? null;
-$rating = $data['rating'] ?? null;
-$review = $data['review'] ?? '';
-
-if (!$patient_id || !$doctor_id || $rating === null) {
-    echo json_encode(['success' => false, 'error' => 'Missing required fields']);
-    exit;
-}
 
 try {
     $db = Database::get();
-
+    // Insertion dans la table 'rating' existante
+    $sql = "INSERT INTO rating (
+        rating_experience, rating_punctuality, rating_competence, 
+        rating_communication, rating_professionalism, rating_hygiene, 
+        rating_overall, rating_comment, patient_id, doctor_id, consultation_id
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     
-    $stmt = $db->prepare("INSERT INTO ratings (patient_id, doctor_id, rating, review, created_at) VALUES (?, ?, ?, ?, NOW())");
-    $stmt->execute([$patient_id, $doctor_id, $rating, $review]);
+    $stmt = $db->prepare($sql);
+    $stmt->execute([
+        $data['experience'], $data['punctuality'], $data['competence'],
+        $data['communication'], $data['professionalism'], $data['hygiene'],
+        $data['overall'], $data['comment'], 
+        $data['patient_id'], $data['doctor_id'], $data['consultation_id']
+    ]);
 
-    echo json_encode(['success' => true, 'message' => 'Rating submitted successfully']);
-
+    echo json_encode(['success' => true]);
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'error' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
 }
-?>
