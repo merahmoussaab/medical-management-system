@@ -59,6 +59,12 @@ function AddDoctor() {
     const selectedDate = new Date(startDate + "-01");
     const today = new Date();
 
+    // Prevent future dates
+    if (selectedDate > today) {
+      alert("Start date cannot be in the future.");
+      return;
+    }
+
     let years = today.getFullYear() - selectedDate.getFullYear();
     let months = today.getMonth() - selectedDate.getMonth();
 
@@ -67,8 +73,8 @@ function AddDoctor() {
       months += 12;
     }
 
-    // Ensure we don't show negative experience if they pick a future date
-    const finalYears = Math.max(0, years);
+    // Cap maximum experience to 40 years
+    const finalYears = Math.min(Math.max(0, years), 40);
     const finalMonths = Math.max(0, months);
 
     setDoctor(prev => ({
@@ -123,7 +129,14 @@ function AddDoctor() {
 
             <div className="form-group">
               <label>Start Date (to calculate experience) *</label>
-              <input type="month" name="startDate" value={doctor.startDate} onChange={handleStartDateChange} required />
+              <input 
+                type="month" 
+                name="startDate" 
+                value={doctor.startDate} 
+                onChange={handleStartDateChange} 
+                required 
+                max={new Date().toISOString().slice(0,7)} // prevents future month selection
+              />
             </div>
 
             {/* EXPERIENCE DISPLAY FIELD */}
