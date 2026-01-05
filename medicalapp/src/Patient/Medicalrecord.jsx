@@ -14,7 +14,11 @@ function Medicalrecord() {
 
   const fetchRecords = async () => {
     try {
-      const res = await axios.get("http://localhost/Backend/Patient/GetMedicalRecords.php");
+      const storedUser = localStorage.getItem("user");
+      const user = storedUser ? JSON.parse(storedUser) : null;
+      const patientId = user?.user_id || user?.id || 1;
+
+      const res = await axios.get(`http://localhost/Backend/Patient/GetMedicalRecords.php?patient_id=${patientId}`);
       if (res.data.success) {
         setRecords(res.data.records);
       }
@@ -66,16 +70,16 @@ function Medicalrecord() {
                 <option value="">Select a record...</option>
                 {records.map((rec) => (
                   <option key={rec.record_id} value={rec.record_file || ""}>
-                    #{rec.record_id} {rec.record_notes ? `- ${rec.record_notes.substring(0, 40)}...` : ""} 
+                    #{rec.record_id} {rec.record_notes ? `- ${rec.record_notes.substring(0, 40)}...` : ""}
                     {rec.record_file ? " (📎 File available)" : " (No File)"}
                   </option>
                 ))}
               </select>
-              
-              <button 
-                type="button" 
-                className="download-file-btn" 
-                onClick={handleDownloadSelected} 
+
+              <button
+                type="button"
+                className="download-file-btn"
+                onClick={handleDownloadSelected}
                 disabled={!selectedFileUrl}
               >
                 Download File

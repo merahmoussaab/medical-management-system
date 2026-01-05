@@ -29,7 +29,9 @@ function Addappointement() {
     const fetchCabinets = async () => {
       setLoadingCabinets(true);
       try {
-        const res = await axios.get("http://localhost/Backend/Patient/GetCabinets.php");
+       axios.post('http://localhost/Backend/patient/AddAppointment.php', data, {
+        withCredentials: true
+       });
         if (res.data.success) {
           setCabinets(res.data.cabinets);
         } else {
@@ -46,16 +48,29 @@ function Addappointement() {
     fetchCabinets();
   }, []);
 
+
   // 2. Récupérer les docteurs quand un cabinet est sélectionné
   useEffect(() => {
     if (formData.cabinet_id) {
       const fetchDoctors = async () => {
         try {
-          const res = await axios.get(
-            `http://localhost/Backend/Patient/GetDoctors.php?cabinet_id=${formData.cabinet_id}`
-          );
+          const fetchCabinets = async () => {
+            try {
+              const response = await axios.get(
+                "http://localhost/Backend/patient/patient_appointment.php",
+                { withCredentials: true }
+              );
+
+              if (response.data.success) {
+                setCabinets(response.data.cabinets);
+              }
+            } catch (err) {
+              console.error(err);
+            }
+          };
+
           // Le PHP renvoie directement le tableau des docteurs
-          setDoctors(Array.isArray(res.data) ? res.data : []);
+          setDoctors(Array.isArray(response.data) ? response.data : []);
         } catch (err) {
           console.error("Erreur lors du chargement des docteurs", err);
           setDoctors([]);
@@ -84,29 +99,62 @@ function Addappointement() {
       return;
     }
 
-    setSubmitting(true);
-    try {
-      const res = await axios.post("http://localhost/Backend/patient/AddAppointment.php", {
-        patient_id: userId,
-        cabinet_id: parseInt(formData.cabinet_id),
-        doctor_id: parseInt(formData.doctor_id),
-        date: formData.date,
-        time: formData.time,
-        reason: formData.reason.trim(),
-      });
+    if (!formData.cabinet_id || !formData.doctor_id || !formData.date || !formData.time) {
+    alert("Veuillez remplir tous les champs obligatoires.");
+    return;
+  }
 
-      if (res.data.success) {
-        alert(res.data.message);
-        navigate("/Patient/Appointement");
-      } else {
-        alert("Erreur: " + res.data.error);
+ setSubmitting(true);
+  try {
+    const payload = {
+      patient_id: parseInt(userId),
+      cabinet_id: parseInt(formData.cabinet_id),
+      doctor_id: parseInt(formData.doctor_id),
+      date: formData.date,
+      time: formData.time,
+      reason: formData.reason.trim() || "Non spécifié",
+    };
+
+    console.log("Envoi des données:", payload); 
+
+    const res = await axios.post(
+      "http://localhost/Backend/patient/GetCabinets.php", 
+      payload,
+      {
+        headers: {
+          'Content-Type': 'application/json'
+        }
       }
-    } catch (err) {
-      alert("Erreur lors de l'envoi de la demande.");
-    } finally {
-      setSubmitting(false);
+    );
+
+    console.log("Reponse recue:", res.data); // Pour deboguer   
+
+    if (res.data.success) {
+      alert("Rendez-vous créé avec succès !");
+      navigate("/Patient/Appointement");
+    } else {
+      alert("Erreur: " + (res.data.error || "Erreur inconnue"));
     }
-  };
+  } catch (err) {
+    console.error("Erreur complète:", err);
+    
+    if (err.response) {
+      
+      console.error("Reponse d'erreur:", err.response.data);
+      alert("Erreur serveur: " + (err.response.data.error || err.response.statusText));
+    } else if (err.request) {
+      
+      console.error("Pas de reponse:", err.request);
+      alert("Impossible de contacter le serveur. Vérifiez que XAMPP est lancé.");
+    } else {
+      
+      console.error("Erreur:", err.message);
+      alert("Erreur: " + err.message);
+    }
+  } finally {
+    setSubmitting(false);
+  }
+};
 
   return (
     <div className="patient-layout">
@@ -146,11 +194,11 @@ function Addappointement() {
                 disabled={!formData.cabinet_id}
               >
                 <option value="">Select a doctor</option>
-                {doctors.map((doc) => (
-                  <option key={doc.id} value={doc.id}>
+               {doctors.map((doc) => (
+                  <option key={doc.doctor_id} value={doc.doctor_id}>
                     {doc.name} ({doc.specialty})
                   </option>
-                ))}
+                ))} 
               </select>
             </div>
 

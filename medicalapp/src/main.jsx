@@ -44,8 +44,8 @@ import PatientsList from "./Assistant/PatientsList";
 import AddPatient from "./Assistant/AddPatient";
 import EditPatient from "./Assistant/EditPatient";
 import PatientMedicalRecord from "./Assistant/PatientMedicalRecord";
-import AddAppointment from "./Assistant/AddAppointment";
 import AppointmentCalendar from "./Assistant/AppointmentCalendar";
+import AddAppointment from "./Assistant/AddAppointment";
 import EditAppointment from "./Assistant/EditAppointment";
 import AppointmentInfo from "./Assistant/AppointmentInfo";
 
@@ -144,7 +144,7 @@ function App() {
         <Route path="/assistant/appointments" element={<AppointmentCalendar />} />
         <Route path="/assistant/appointments/add" element={<AddAppointment />} />
         <Route path="/assistant/appointments/:id/edit" element={<EditAppointment />} />
-        <Route path="/assistant/appointments/:id/view" element={<AppointmentInfo />} />
+        <Route path="/assistant/appointments/:id/view" element={<AppointmentInfo />} /> 
 
         {/* Super Doctor Routes */}
         <Route path="/SuperDoctor/Dashboard" element={<SDoctorDashboard />} />
