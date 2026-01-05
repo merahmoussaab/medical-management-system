@@ -25,6 +25,19 @@ function SDoctorAddDoctor() {
     isSuperDoctor: false
   });
 
+  // Static specialties list
+  const specialties = [
+    "Cardiology",
+    "Dermatology",
+    "Endocrinology",
+    "Gastroenterology",
+    "Neurology",
+    "Pediatrics",
+    "Psychiatry",
+    "Radiology",
+    "Surgery"
+  ];
+
   useEffect(() => {
     axios.get("http://localhost/Backend/SuperDoctor/add_doctor.php", { withCredentials: true })
       .then(res => {
@@ -121,14 +134,28 @@ function SDoctorAddDoctor() {
               <label>Phone *</label>
               <input type="tel" name="phone" value={doctor.phone} onChange={handleChange} required />
             </div>
+            
+            {/* Specialty as a select */}
             <div className="form-group">
               <label>Specialty *</label>
-              <input type="text" name="specialty" value={doctor.specialty} onChange={handleChange} required />
+              <select name="specialty" value={doctor.specialty} onChange={handleChange} required>
+                <option value="">-- Select Specialty --</option>
+                {specialties.map((spec, index) => (
+                  <option key={index} value={spec}>{spec}</option>
+                ))}
+              </select>
             </div>
 
             <div className="form-group">
               <label>Start Date (to calculate experience) *</label>
-              <input type="month" name="startDate" value={doctor.startDate} onChange={handleStartDateChange} required />
+              <input
+                type="month"
+                name="startDate"
+                value={doctor.startDate}
+                onChange={handleStartDateChange}
+                required
+                max={new Date().toISOString().slice(0,7)} // prevents future month selection
+              />
             </div>
 
             {/* EXPERIENCE DISPLAY FIELD */}
