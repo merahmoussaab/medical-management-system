@@ -5,14 +5,14 @@ import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { SaveButton, BackButton } from "../components/buttons";
 import { HashLink } from "react-router-hash-link";
-import { FaEye, FaEyeSlash } from "react-icons/fa"; // Added for password toggle
+import { FaEye, FaEyeSlash } from "react-icons/fa"; 
 import "../main.css";
 
 function SDoctorAddDoctor() {
   const navigate = useNavigate();
   const [cabinets, setCabinets] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [showPassword, setShowPassword] = useState(false); // Toggle state
+  const [showPassword, setShowPassword] = useState(false); 
   const [doctor, setDoctor] = useState({
     name: "",
     email: "",
@@ -24,6 +24,24 @@ function SDoctorAddDoctor() {
     cabinet_id: "",
     isSuperDoctor: false
   });
+
+  // Static specialties list
+  const specialties = [
+    "Cardiology",
+    "Dermatology",
+    "Endocrinology",
+    "Gastroenterology",
+    "Neurology",
+    "Pediatrics",
+    "Psychiatry",
+    "Radiology",
+    "Surgery"
+  ];
+
+  // Dates for input limits
+  const today = new Date();
+  const maxYearsBack = 40;
+  const minDate = new Date(today.getFullYear() - maxYearsBack, today.getMonth(), 1); // 40 years ago
 
   useEffect(() => {
     axios.get("http://localhost/Backend/SuperDoctor/add_doctor.php", { withCredentials: true })
@@ -56,7 +74,18 @@ function SDoctorAddDoctor() {
     if (!startDate) return;
 
     const selectedDate = new Date(startDate + "-01");
-    const today = new Date();
+
+    // Prevent future dates
+    if (selectedDate > today) {
+      alert("Start date cannot be in the future.");
+      return;
+    }
+
+    // Prevent dates older than 40 years
+    if (selectedDate < minDate) {
+      alert(`Start date cannot be older than ${maxYearsBack} years.`);
+      return;
+    }
 
     let years = today.getFullYear() - selectedDate.getFullYear();
     let months = today.getMonth() - selectedDate.getMonth();
@@ -66,8 +95,7 @@ function SDoctorAddDoctor() {
       months += 12;
     }
 
-    // Ensure we don't show negative experience if they pick a future date
-    const finalYears = Math.max(0, years);
+    const finalYears = Math.min(Math.max(0, years), 40);
     const finalMonths = Math.max(0, months);
 
     setDoctor(prev => ({
@@ -115,17 +143,31 @@ function SDoctorAddDoctor() {
               <label>Phone *</label>
               <input type="tel" name="phone" value={doctor.phone} onChange={handleChange} required />
             </div>
+
+            {/* Specialty as select */}
             <div className="form-group">
               <label>Specialty *</label>
-              <input type="text" name="specialty" value={doctor.specialty} onChange={handleChange} required />
+              <select name="specialty" value={doctor.specialty} onChange={handleChange} required>
+                <option value="">-- Select Specialty --</option>
+                {specialties.map((spec, index) => (
+                  <option key={index} value={spec}>{spec}</option>
+                ))}
+              </select>
             </div>
 
             <div className="form-group">
               <label>Start Date (to calculate experience) *</label>
-              <input type="month" name="startDate" value={doctor.startDate} onChange={handleStartDateChange} required />
+              <input
+                type="month"
+                name="startDate"
+                value={doctor.startDate}
+                onChange={handleStartDateChange}
+                required
+                max={today.toISOString().slice(0, 7)}
+                min={minDate.toISOString().slice(0, 7)}
+              />
             </div>
 
-            {/* EXPERIENCE DISPLAY FIELD */}
             <div className="form-group">
               <label>Calculated Experience</label>
               <input
@@ -157,7 +199,6 @@ function SDoctorAddDoctor() {
                 </span>
               </div>
             </div>
-
 
             <div className="form-group">
               <label>Assign to Cabinet *</label>

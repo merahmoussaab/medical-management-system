@@ -20,9 +20,11 @@ function Dashboard() {
 
   // ===================== CRITÈRES =====================
   const criteria = [
+
     "distance", "experience", "reception", "place", 
     "hygiene", "punctuality", "equipment", "competence", 
     "price", "disponibilite"
+
   ];
 
   const baseWeights = {

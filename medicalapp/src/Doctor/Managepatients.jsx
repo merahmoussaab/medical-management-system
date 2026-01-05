@@ -14,12 +14,10 @@ function ManagePatients() {
 
   const fetchPatients = async () => {
     try {
-      // Matches the filename Managepatients.php
       const res = await axios.get("http://localhost/Backend/Doctor/Managepatients.php");
 
       if (res.data && res.data.patients) {
         setPatients(res.data.patients);
-        // Cache cabinets for Addappointment.jsx
         localStorage.setItem("cabinets_list", JSON.stringify(res.data.cabinets));
       }
     } catch (err) {
@@ -31,7 +29,6 @@ function ManagePatients() {
     fetchPatients();
   }, []);
 
-  // Filtering logic for the search bar
   const filteredPatients = patients.filter((p) => {
     const search = searchTerm.trim().toLowerCase();
     if (!search) return true;
@@ -68,7 +65,6 @@ function ManagePatients() {
           </HashLink>
         </div>
 
-        {/* SEARCH BAR */}
         <div className="search-bar-container" style={{ margin: "20px 0", position: "relative" }}>
           <FaSearch style={{ position: "absolute", left: "15px", top: "12px", color: "#888" }} />
           <input
@@ -108,11 +104,41 @@ function ManagePatients() {
                   <td>{p.email}</td>
                   <td>{p.pn}</td>
                   <td id="actions">
-                    <button onClick={() => navigate(`/Doctor/Appointment/${p.id}`)} title="Schedule"><FaCalendarAlt /></button>
-                    <button onClick={() => navigate(`/Doctor/Consultations/${p.id}`)} title="Consult"><FaStethoscope /></button>
-                    <button onClick={() => navigate(`/Doctor/ViewMedicalRecords/${p.id}`)} title="Records"><FaEye /></button>
-                    <button onClick={() => navigate(`/Doctor/Modifypatient/${p.id}`)} title="Edit"><FaEdit /></button>
-                    <button onClick={() => handleDelete(p.id)} style={{ color: "red" }} title="Delete"><FaTrash /></button>
+                    <button 
+                      onClick={() => navigate(`/Doctor/Appointment/${p.id}`)} 
+                      title="Schedule"
+                    >
+                      <FaCalendarAlt />
+                    </button>
+                    
+                    <button 
+                      onClick={() => navigate(`/Doctor/Consultations/${p.id}`)} 
+                      title="Consult"
+                    >
+                      <FaStethoscope />
+                    </button>
+                    
+                    <button 
+                      onClick={() => navigate(`/Doctor/ViewMedicalRecords/${p.id}`)} 
+                      title="Records"
+                    >
+                      <FaEye />
+                    </button>
+                    
+                    <button 
+                      onClick={() => navigate(`/Doctor/Modifypatient/${p.id}`)} 
+                      title="Edit"
+                    >
+                      <FaEdit />
+                    </button>
+                    
+                    <button 
+                      onClick={() => handleDelete(p.id)} 
+                      style={{ color: "red" }} 
+                      title="Delete"
+                    >
+                      <FaTrash />
+                    </button>
                   </td>
                 </tr>
               ))

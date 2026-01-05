@@ -26,6 +26,19 @@ function AddDoctor() {
     isSuperDoctor: false
   });
 
+  // Static specialties list
+  const specialties = [
+    "Cardiology",
+    "Dermatology",
+    "Endocrinology",
+    "Gastroenterology",
+    "Neurology",
+    "Pediatrics",
+    "Psychiatry",
+    "Radiology",
+    "Surgery"
+  ];
+
   useEffect(() => {
     axios.get("http://localhost/Backend/SuperAdmin/add_doctor.php", { withCredentials: true })
       .then(res => {
@@ -59,6 +72,20 @@ function AddDoctor() {
     const selectedDate = new Date(startDate + "-01");
     const today = new Date();
 
+    // Prevent future dates
+    if (selectedDate > today) {
+      alert("Start date cannot be in the future.");
+      return;
+    }
+
+    // Prevent dates older than 40 years
+    const fortyYearsAgo = new Date();
+    fortyYearsAgo.setFullYear(fortyYearsAgo.getFullYear() - 40);
+    if (selectedDate < fortyYearsAgo) {
+      alert("Start date cannot be more than 40 years ago.");
+      return;
+    }
+
     let years = today.getFullYear() - selectedDate.getFullYear();
     let months = today.getMonth() - selectedDate.getMonth();
 
@@ -67,14 +94,10 @@ function AddDoctor() {
       months += 12;
     }
 
-    // Ensure we don't show negative experience if they pick a future date
-    const finalYears = Math.max(0, years);
-    const finalMonths = Math.max(0, months);
-
     setDoctor(prev => ({
       ...prev,
       startDate,
-      experience: { years: finalYears, months: finalMonths }
+      experience: { years, months }
     }));
   };
 
@@ -116,14 +139,29 @@ function AddDoctor() {
               <label>Phone *</label>
               <input type="tel" name="phone" value={doctor.phone} onChange={handleChange} required />
             </div>
+
+            {/* Specialty dropdown */}
             <div className="form-group">
               <label>Specialty *</label>
-              <input type="text" name="specialty" value={doctor.specialty} onChange={handleChange} required />
+              <select name="specialty" value={doctor.specialty} onChange={handleChange} required>
+                <option value="">-- Select Specialty --</option>
+                {specialties.map((spec, index) => (
+                  <option key={index} value={spec}>{spec}</option>
+                ))}
+              </select>
             </div>
 
             <div className="form-group">
               <label>Start Date (to calculate experience) *</label>
-              <input type="month" name="startDate" value={doctor.startDate} onChange={handleStartDateChange} required />
+              <input 
+                type="month" 
+                name="startDate" 
+                value={doctor.startDate} 
+                onChange={handleStartDateChange} 
+                required 
+                max={new Date().toISOString().slice(0,7)}
+                min={new Date(new Date().setFullYear(new Date().getFullYear() - 40)).toISOString().slice(0,7)}
+              />
             </div>
 
             {/* EXPERIENCE DISPLAY FIELD */}

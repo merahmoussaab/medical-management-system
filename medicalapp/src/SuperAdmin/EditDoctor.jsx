@@ -25,16 +25,29 @@ function EditDoctor() {
     isSuperDoctor: false
   });
 
+  // Static specialties list
+  const specialties = [
+    "Cardiology",
+    "Dermatology",
+    "Endocrinology",
+    "Gastroenterology",
+    "Neurology",
+    "Pediatrics",
+    "Psychiatry",
+    "Radiology",
+    "Surgery"
+  ];
+
   // Fetch doctor data on mount
   useEffect(() => {
     console.log("Fetching doctor data for ID:", id);
     axios
-      .get(`http://localhost/Backend/SuperAdmin/edit_doctor.php?id=${id}`)
+      .get(`http://localhost/Backend/SuperAdmin/edit_doctor.php?id=${id}`, { withCredentials: true })
       .then(res => {
         console.log("Response:", res.data);
         if (res.data.success) {
           setDoctor(res.data.doctor);
-          setCabinets(res.data.cabinets);
+          setCabinets(res.data.cabinets || []);
         } else {
           alert("Failed to load doctor: " + res.data.error);
         }
@@ -58,28 +71,34 @@ function EditDoctor() {
 
   const handleStartDateChange = (e) => {
     const startDate = e.target.value;
-
     if (!startDate) {
-      setDoctor(prev => ({
-        ...prev,
-        startDate: "",
-        experience: { years: 0, months: 0 }
-      }));
+      setDoctor(prev => ({ ...prev, startDate: "", experience: { years: 0, months: 0 } }));
       return;
     }
 
     const [year, month] = startDate.split("-").map(Number);
     const today = new Date();
+
+    const selectedDate = new Date(year, month - 1);
+    const fortyYearsAgo = new Date();
+    fortyYearsAgo.setFullYear(fortyYearsAgo.getFullYear() - 40);
+
+    if (selectedDate > today) {
+      alert("Start date cannot be in the future.");
+      return;
+    }
+
+    if (selectedDate < fortyYearsAgo) {
+      alert("Start date cannot be more than 40 years ago.");
+      return;
+    }
+
     let years = today.getFullYear() - year;
     let months = today.getMonth() + 1 - month;
-
     if (months < 0) {
       years -= 1;
       months += 12;
     }
-
-    years = Math.max(0, years);
-    months = Math.max(0, months);
 
     setDoctor(prev => ({
       ...prev,
@@ -96,35 +115,28 @@ function EditDoctor() {
   // Submit handler
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     const { name, email, phone, specialty, startDate, cabinet_id } = doctor;
 
-    // Validation
     if (!name.trim() || !email.trim() || !phone.trim() || !specialty.trim()) {
       alert("Please fill in all required fields!");
       return;
     }
-
     if (!validateFullName(name)) {
       alert("Name cannot contain numbers or special characters");
       return;
     }
-
     if (!validateEmail(email)) {
       alert("Invalid email address");
       return;
     }
-
     if (!validatePhone(phone)) {
       alert("Invalid phone number (7-15 digits)");
       return;
     }
-
     if (!startDate) {
       alert("Please select start date");
       return;
     }
-
     if (!cabinet_id) {
       alert("Please assign the doctor to a cabinet");
       return;
@@ -204,16 +216,20 @@ function EditDoctor() {
               />
             </div>
 
+            {/* Specialty as static select */}
             <div className="form-group">
               <label>Specialty *</label>
-              <input
-                type="text"
+              <select
                 name="specialty"
                 value={doctor.specialty}
                 onChange={handleChange}
-                placeholder="e.g., Cardiology"
                 required
-              />
+              >
+                <option value="">-- Select Specialty --</option>
+                {specialties.map((spec, index) => (
+                  <option key={index} value={spec}>{spec}</option>
+                ))}
+              </select>
             </div>
 
             <div className="form-group">
@@ -224,6 +240,7 @@ function EditDoctor() {
                 value={doctor.startDate}
                 onChange={handleStartDateChange}
                 max={new Date().toISOString().slice(0, 7)}
+                min={new Date(new Date().setFullYear(new Date().getFullYear() - 40)).toISOString().slice(0,7)}
                 required
               />
             </div>
@@ -264,7 +281,7 @@ function EditDoctor() {
                 {cabinets.length > 0 ? (
                   cabinets.map(c => (
                     <option key={c.cabinet_id} value={c.cabinet_id}>
-                      {c.cabinet_name}
+                      {c.cabinet_name} ({c.doctor_count} / {c.max_doctors})
                     </option>
                   ))
                 ) : (
