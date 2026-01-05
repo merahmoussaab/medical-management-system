@@ -156,3 +156,47 @@ button {
     width: 100%;
   }
 }
+.appointment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+/* Bouton Request Appointment (Bleu dégradé) */
+.request-appointment-btn {
+    background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+    color: white;
+    padding: 12px 25px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+}
+
+.request-appointment-btn:hover {
+    transform: translateY(-2px);
+}
+
+.bottom-actions {
+    margin-top: 40px;
+    padding-bottom: 20px;
+}
+
+.back-btn-gray {
+    background-color: #7a7a7a;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.back-btn-gray:hover {
+    background-color: #5a5a5a;
+}
