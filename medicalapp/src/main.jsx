@@ -82,6 +82,7 @@ import PatientDashboard from "./Patient/Dashboard";
 import Addappointement from "./Patient/Addappointement";
 import PatientFeedback from "./Patient/Feedback";
 import RateDoctor from "./Patient/RateDoctor";
+import ProfileD from "./Patient/profile"; 
 
 const btnStyle = {
   margin: "10px",
@@ -181,6 +182,7 @@ function App() {
         <Route path="/Patient/Addappointement" element={<Addappointement />} />
         <Route path="/Patient/Feedback" element={<PatientFeedback />} />
         <Route path="/Patient/RateDoctor/:doctorId" element={<RateDoctor />} />
+        <Route path="/Patient/profile" element={<ProfileD />} />  
       </Routes>
     </Router>
   );

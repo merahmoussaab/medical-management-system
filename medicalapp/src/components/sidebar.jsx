@@ -52,6 +52,7 @@ const Sidebar = ({ role }) => {
       { name: "Contact Assistant", link: "/Patient/ContactAssistant" },
       { name: "Feedback", link: "/Patient/Feedback" },
       { name: "Logout", link: "/" },
+      { name: "Profile", link: "/Patient/profile" },  
     ]
   };
 
