@@ -83,11 +83,18 @@ function RateDoctor() {
     }
 
     try {
-      const res = await axios.post("http://localhost/Backend/patient/RateDoctor.php", {
+      const res = await axios.post("http://localhost/Backend/patient/rateDoctor.php", {
         patient_id: user.user_id,
         doctor_id: parseInt(doctorId),
-        rating: ratings.overall,
-        review: ratings.comment,
+        consultation_id: parseInt(consultationId),
+        experience: ratings.experience,
+        punctuality: ratings.punctuality,
+        competence: ratings.competence,
+        communication: ratings.communication,
+        professionalism: ratings.professionalism,
+        hygiene: ratings.hygiene,
+        overall: ratings.overall,
+        comment: ratings.comment,
       });
 
       alert(res.data.success);

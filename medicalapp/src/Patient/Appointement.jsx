@@ -3,6 +3,7 @@ import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import "./Appointement.css";
 import axios from "axios";
+import { Link, useNavigate } from "react-router-dom";
 
 axios.defaults.withCredentials = true;
 
@@ -11,20 +12,30 @@ function Appointement() {
   const [userName, setUserName] = useState("");
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchAppointments = async () => {
+      const storedUser = localStorage.getItem("user");
+      const user = storedUser ? JSON.parse(storedUser) : null;
+      const userId = user?.id || user?.user_id;
+
+      if (!userId) {
+        setLoading(false);
+        return;
+      }
+
       try {
-        const res = await axios.get("http://localhost/Backend/patient/GetAppointments.php");
+        const res = await axios.get(`http://localhost/Backend/patient/GetAppointments.php?id=${userId}`);
         if (res.data && res.data.success) {
           setAppointments({
-            upcoming: res.data.upcoming || [],
-            past: res.data.past || []
+            upcoming: Array.isArray(res.data.upcoming) ? res.data.upcoming : [],
+            past: Array.isArray(res.data.past) ? res.data.past : []
           });
           setUserName(res.data.username);
         }
       } catch (err) {
-        console.error("Erreur SQL/Réseau :", err.message);
+        console.error("Erreur API :", err);
       } finally {
         setLoading(false);
       }
@@ -32,22 +43,23 @@ function Appointement() {
     fetchAppointments();
   }, []);
 
-  // Filtrage par nom de docteur
-  const filteredUpcoming = appointments.upcoming.filter(appt =>
+  const filteredUpcoming = (appointments.upcoming || []).filter(appt =>
     appt.doctor_name?.toLowerCase().includes(search.toLowerCase())
   );
 
-  const filteredPast = appointments.past.filter(appt =>
+  const filteredPast = (appointments.past || []).filter(appt =>
     appt.doctor_name?.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
     <Layout role="patient">
       <Navbar title="Appointments" username={userName || "Patient"} />
-      
+
       <div className="appointmentcontainer">
-        <h2 className="page-title">My Appointments</h2>
-        
+        <div className="appointment-header">
+          <h2 className="page-title">My Appointments</h2>
+        </div>
+
         <div className="search">
           <input
             type="text"
@@ -59,10 +71,9 @@ function Appointement() {
         </div>
 
         {loading ? (
-          <p style={{ textAlign: "center", padding: "20px" }}>Loading data from database...</p>
+          <p className="loading-text">Loading data from database...</p>
         ) : (
           <>
-            {/* --- UPCOMING SECTION --- */}
             <div className="appointments-section">
               <h3>Upcoming Appointments</h3>
               {filteredUpcoming.length > 0 ? (
@@ -79,7 +90,6 @@ function Appointement() {
               )}
             </div>
 
-            {/* --- PAST HISTORY SECTION --- */}
             <div className="appointments-section">
               <h3>Past History</h3>
               {filteredPast.length > 0 ? (
@@ -93,6 +103,17 @@ function Appointement() {
               ) : (
                 <p className="no-data">No past records found.</p>
               )}
+            </div>
+            
+            {/* ACTION EN BAS DE PAGE */}
+            <div className="bottom-actions" style={{ display: 'flex', gap: '20px', marginTop: '30px' }}>
+               <button className="back-btn-gray" onClick={() => navigate(-1)}>
+                 <span className="arrow">←</span> Back
+               </button>
+
+               <Link to="/Patient/AddAppointement" className="request-appointment-btn">
+                Request Appointment
+              </Link>
             </div>
           </>
         )}

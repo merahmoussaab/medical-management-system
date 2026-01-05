@@ -1,7 +1,6 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
-import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./Dashboard.css";
 import "../main.css";
@@ -9,150 +8,223 @@ import "../main.css";
 axios.defaults.withCredentials = true;
 
 function Dashboard() {
-  const navigate = useNavigate();
 
-  // States pour les données
+  // ===================== STATES =====================
   const [doctors, setDoctors] = useState([]);
-  const [nextAppointment, setNextAppointment] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // States pour filtres et UI
-  const [search, setSearch] = useState("");
   const [primaryFilter, setPrimaryFilter] = useState("");
   const [secondaryFilters, setSecondaryFilters] = useState([]);
   const [sortMethod, setSortMethod] = useState(null);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef(null);
 
-  const criteria = ["distance", "price", "reception", "place", "hygiene", "punctuality", "equipment", "competence"];
-  const baseWeights = { distance: 3, price: 2, reception: 3, place: 2, hygiene: 4, punctuality: 5, equipment: 3, competence: 5 };
+  // ===================== CRITERIA =====================
+  const criteria = [
+    "distance",
+    "price",
+    "reception",
+    "place",
+    "hygiene",
+    "punctuality",
+    "equipment",
+    "competence"
+  ];
 
-  // Chargement des données
+  const baseWeights = {
+    distance: 3,
+    price: 2,
+    reception: 3,
+    place: 2,
+    hygiene: 4,
+    punctuality: 5,
+    equipment: 3,
+    competence: 5
+  };
+
+  const criteriaConfig = {
+    distance: "cost",
+    price: "cost",
+    reception: "benefit",
+    place: "benefit",
+    hygiene: "benefit",
+    punctuality: "benefit",
+    equipment: "benefit",
+    competence: "benefit"
+  };
+
+  // ===================== FETCH =====================
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const res = await axios.get("http://localhost/Backend/Patient/Dashboard.php");
+    axios.get("http://localhost/Backend/Patient/Dashboard.php")
+      .then(res => {
         if (res.data.success) {
-          // Transformer les données pour correspondre à la structure attendue par vos algos
-          const formattedDoctors = res.data.doctors.map(doc => ({
-            ...doc,
+          setDoctors(res.data.doctors.map(d => ({
+            ...d,
             ratings: {
-              reception: parseFloat(doc.reception) || 0,
-              place: parseFloat(doc.place) || 0,
-              hygiene: parseFloat(doc.hygiene) || 0,
-              punctuality: parseFloat(doc.punctuality) || 0,
-              equipment: parseFloat(doc.equipment) || 0,
-              competence: parseFloat(doc.competence) || 0,
+              reception: +d.reception || 0,
+              place: +d.place || 0,
+              hygiene: +d.hygiene || 0,
+              punctuality: +d.punctuality || 0,
+              equipment: +d.equipment || 0,
+              competence: +d.competence || 0
             }
-          }));
-          setDoctors(formattedDoctors);
-          setNextAppointment(res.data.nextAppointment);
+          })));
         }
-      } catch (err) {
-        console.error("Fetch error:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
+      })
+      .finally(() => setLoading(false));
   }, []);
 
-  // --- LOGIQUE ALGORITHMIQUE (WSM & TOPSIS) ---
-  const normalizedWeights = () => {
+  // ===================== HELPERS =====================
+  const valueOf = (doc, c) =>
+    c === "distance" || c === "price"
+      ? +doc[c]
+      : +doc.ratings[c];
+
+  const weights = useMemo(() => {
     const total = secondaryFilters.reduce((s, c) => s + baseWeights[c], 0);
-    return secondaryFilters.reduce((acc, c) => {
-      acc[c] = baseWeights[c] / (total || 1);
-      return acc;
+    return secondaryFilters.reduce((a, c) => {
+      a[c] = baseWeights[c] / (total || 1);
+      return a;
     }, {});
-  };
+  }, [secondaryFilters]);
 
-  const valueOf = (doc, c) => (c === "distance" || c === "price" ? doc[c] : doc.ratings[c]);
+  // ===================== SCORES =====================
+  const scores = useMemo(() => {
+    if (secondaryFilters.length < 2) return [];
 
-  const normalize = (v, min, max, cost) => 
-    max === min ? 1 : cost ? (max - v) / (max - min) : (v - min) / (max - min);
+    const keys = secondaryFilters;
 
-  const wsmScore = (doc) => {
-    const w = normalizedWeights();
-    let score = 0;
-    secondaryFilters.forEach(c => {
-      const values = doctors.map(d => valueOf(d, c));
-      score += normalize(valueOf(doc, c), Math.min(...values), Math.max(...values), c === "distance" || c === "price") * w[c];
+    // ---------- WSM ----------
+    const wsm = doctors.map(doc => {
+      let score = 0;
+      keys.forEach(k => {
+        const vals = doctors.map(d => valueOf(d, k));
+        const min = Math.min(...vals);
+        const max = Math.max(...vals);
+        const norm =
+          criteriaConfig[k] === "cost"
+            ? (max - valueOf(doc, k)) / (max - min || 1)
+            : (valueOf(doc, k) - min) / (max - min || 1);
+
+        score += norm * weights[k];
+      });
+      return score;
     });
-    return score;
-  };
 
-  const topsisScore = (doc) => {
-    const w = normalizedWeights();
-    const matrix = doctors.map(d => secondaryFilters.map(c => valueOf(d, c)));
-    const denom = secondaryFilters.map((_, j) => Math.sqrt(matrix.reduce((s, r) => s + r[j] ** 2, 0)) || 1);
-    const weighted = matrix.map(r => r.map((v, j) => (v / denom[j]) * w[secondaryFilters[j]]));
-    
-    const ideal = secondaryFilters.map((c, j) => (c === "distance" || c === "price" ? Math.min(...weighted.map(r => r[j])) : Math.max(...weighted.map(r => r[j]))));
-    const negative = secondaryFilters.map((c, j) => (c === "distance" || c === "price" ? Math.max(...weighted.map(r => r[j])) : Math.min(...weighted.map(r => r[j]))));
-    
-    const i = doctors.indexOf(doc);
-    const dPlus = Math.sqrt(weighted[i].reduce((s, v, j) => s + (v - ideal[j]) ** 2, 0));
-    const dMinus = Math.sqrt(weighted[i].reduce((s, v, j) => s + (v - negative[j]) ** 2, 0));
-    return dMinus / ((dPlus + dMinus) || 1);
-  };
+    // ---------- TOPSIS ----------
+    const matrix = doctors.map(d => keys.map(k => valueOf(d, k)));
+    const denom = keys.map((_, j) =>
+      Math.sqrt(matrix.reduce((s, r) => s + r[j] ** 2, 0)) || 1
+    );
 
-  // --- FILTRAGE ET TRI ---
+    const weighted = matrix.map(r =>
+      r.map((v, j) => (v / denom[j]) * weights[keys[j]])
+    );
+
+    const ideal = keys.map((k, j) =>
+      criteriaConfig[k] === "cost"
+        ? Math.min(...weighted.map(r => r[j]))
+        : Math.max(...weighted.map(r => r[j]))
+    );
+
+    const anti = keys.map((k, j) =>
+      criteriaConfig[k] === "cost"
+        ? Math.max(...weighted.map(r => r[j]))
+        : Math.min(...weighted.map(r => r[j]))
+    );
+
+    const topsis = weighted.map(r => {
+      const dPlus = Math.sqrt(r.reduce((s, v, j) => s + (v - ideal[j]) ** 2, 0));
+      const dMinus = Math.sqrt(r.reduce((s, v, j) => s + (v - anti[j]) ** 2, 0));
+      return dMinus / ((dPlus + dMinus) || 1);
+    });
+
+    return doctors.map((_, i) => ({
+      wsm: wsm[i],
+      topsis: topsis[i]
+    }));
+  }, [doctors, secondaryFilters, weights]);
+
+  // ===================== FILTER + SORT =====================
+  const filteredDoctors = useMemo(() => {
+    let list = doctors
+      .map((d, i) => ({ ...d, score: scores[i] }))
+      .filter(d => !primaryFilter || d.speciality === primaryFilter);
+
+    if (sortMethod === "WSM")
+      list.sort((a, b) => b.score?.wsm - a.score?.wsm);
+
+    if (sortMethod === "TOPSIS")
+      list.sort((a, b) => b.score?.topsis - a.score?.topsis);
+
+    return list;
+  }, [doctors, scores, primaryFilter, sortMethod]);
+
+  // ===================== RENDER =====================
+  if (loading) {
+    return (
+      <Layout role="patient">
+        <div className="loader">Loading Dashboard...</div>
+      </Layout>
+    );
+  }
+
   const specialities = [...new Set(doctors.map(d => d.speciality))];
-
-  const filteredDoctors = doctors
-    .filter(d => !search || d.name.toLowerCase().includes(search.toLowerCase()) || d.speciality.toLowerCase().includes(search.toLowerCase()))
-    .filter(d => !primaryFilter || d.speciality === primaryFilter)
-    .sort((a, b) => {
-      if (sortMethod === "WSM") return wsmScore(b) - wsmScore(a);
-      if (sortMethod === "TOPSIS") return topsisScore(b) - topsisScore(a);
-      return 0;
-    });
-
-  if (loading) return <Layout role="patient"><div className="loader">Loading Dashboard...</div></Layout>;
 
   return (
     <Layout role="patient">
       <Navbar title="Patient Dashboard" username="Walid Rez" />
+
       <div className="patient-dashboard">
         <h2 className="page-title">Welcome back</h2>
 
-        <div className="dashboard-grid">
-          <div className="card appointment-card">
-            <h3>Next Appointment</h3>
-            {nextAppointment ? (
-              <>
-                <p><strong>Doctor:</strong> {nextAppointment.fullname}</p>
-                <p><strong>Date:</strong> {nextAppointment.appointment_date} — {nextAppointment.appointment_time}</p>
-              </>
-            ) : <p>No upcoming appointments</p>}
-          </div>
-          <div className="card help-card">
-            <h3>Need Help?</h3>
-            <p>Our assistants are ready to help you.</p>
-            <button className="view-btn" onClick={() => navigate("/Patient/ContactAssistant")}>Contact Assistant</button>
-          </div>
-        </div>
-
-        {/* --- Section Filtres (Code existant identique) --- */}
         <div className="search-box">
-            <input 
-                type="text" 
-                placeholder="Search doctor..." 
-                className="search-input"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-            />
-          <select className="filter-select" value={primaryFilter} onChange={e => setPrimaryFilter(e.target.value)}>
+          <select
+            className="filter-select"
+            value={primaryFilter}
+            onChange={e => setPrimaryFilter(e.target.value)}
+          >
             <option value="">All Specialities</option>
-            {specialities.map(s => <option key={s} value={s}>{s}</option>)}
+            {specialities.map(s => (
+              <option key={s} value={s}>{s}</option>
+            ))}
           </select>
-          {/* Multi-select dropdown ici... */}
+
+          <div className="criteria-select">
+            {criteria.map(c => (
+              <label key={c} style={{ marginRight: "12px" }}>
+                <input
+                  type="checkbox"
+                  checked={secondaryFilters.includes(c)}
+                  onChange={e =>
+                    setSecondaryFilters(p =>
+                      e.target.checked ? [...p, c] : p.filter(x => x !== c)
+                    )
+                  }
+                /> {c}
+              </label>
+            ))}
+          </div>
         </div>
 
         <div className="decision-buttons">
-          <button className={`decision-btn ${sortMethod === "WSM" ? "active" : ""}`} onClick={() => setSortMethod("WSM")}>WSM</button>
-          <button className={`decision-btn ${sortMethod === "TOPSIS" ? "active" : ""}`} onClick={() => setSortMethod("TOPSIS")}>TOPSIS</button>
-          <button className="decision-btn clear" onClick={() => {setSortMethod(null); setSecondaryFilters([]);}}>Clear</button>
+          <button
+            className={`decision-btn ${sortMethod === "WSM" ? "active" : ""}`}
+            disabled={secondaryFilters.length < 2}
+            onClick={() => setSortMethod("WSM")}
+          >WSM</button>
+
+          <button
+            className={`decision-btn ${sortMethod === "TOPSIS" ? "active" : ""}`}
+            disabled={secondaryFilters.length < 2}
+            onClick={() => setSortMethod("TOPSIS")}
+          >TOPSIS</button>
+
+          <button
+            className="decision-btn clear"
+            onClick={() => {
+              setSortMethod(null);
+              setSecondaryFilters([]);
+            }}
+          >Clear</button>
         </div>
 
         <div className="doctors-grid">
