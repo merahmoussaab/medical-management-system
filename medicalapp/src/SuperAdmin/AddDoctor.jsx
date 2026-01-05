@@ -78,6 +78,14 @@ function AddDoctor() {
       return;
     }
 
+    // Prevent dates older than 40 years
+    const fortyYearsAgo = new Date();
+    fortyYearsAgo.setFullYear(fortyYearsAgo.getFullYear() - 40);
+    if (selectedDate < fortyYearsAgo) {
+      alert("Start date cannot be more than 40 years ago.");
+      return;
+    }
+
     let years = today.getFullYear() - selectedDate.getFullYear();
     let months = today.getMonth() - selectedDate.getMonth();
 
@@ -86,14 +94,10 @@ function AddDoctor() {
       months += 12;
     }
 
-    // Cap maximum experience to 40 years
-    const finalYears = Math.min(Math.max(0, years), 40);
-    const finalMonths = Math.max(0, months);
-
     setDoctor(prev => ({
       ...prev,
       startDate,
-      experience: { years: finalYears, months: finalMonths }
+      experience: { years, months }
     }));
   };
 
@@ -136,7 +140,7 @@ function AddDoctor() {
               <input type="tel" name="phone" value={doctor.phone} onChange={handleChange} required />
             </div>
 
-            {/* Specialty as a select dropdown */}
+            {/* Specialty dropdown */}
             <div className="form-group">
               <label>Specialty *</label>
               <select name="specialty" value={doctor.specialty} onChange={handleChange} required>
@@ -155,7 +159,8 @@ function AddDoctor() {
                 value={doctor.startDate} 
                 onChange={handleStartDateChange} 
                 required 
-                max={new Date().toISOString().slice(0,7)} // prevents future month selection
+                max={new Date().toISOString().slice(0,7)}
+                min={new Date(new Date().setFullYear(new Date().getFullYear() - 40)).toISOString().slice(0,7)}
               />
             </div>
 
