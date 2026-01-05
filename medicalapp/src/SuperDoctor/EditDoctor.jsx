@@ -16,7 +16,19 @@ function SDoctorEditDoctors() {
   const [cabinets, setCabinets] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Initialize with passed state for instant load
+  // Static specialties list
+  const specialties = [
+    "Cardiology",
+    "Dermatology",
+    "Endocrinology",
+    "Gastroenterology",
+    "Neurology",
+    "Pediatrics",
+    "Psychiatry",
+    "Radiology",
+    "Surgery"
+  ];
+
   const [doctor, setDoctor] = useState(location.state?.doctor || {
     name: "",
     email: "",
@@ -36,10 +48,7 @@ function SDoctorEditDoctors() {
         });
 
         if (res.data.success) {
-          // This line fills the dropdown
           setCabinets(res.data.cabinets || []);
-
-          // This ensures the form is filled even if you refresh the page
           if (res.data.doctor) {
             setDoctor(res.data.doctor);
           }
@@ -53,11 +62,48 @@ function SDoctorEditDoctors() {
     fetchPageData();
   }, [id]);
 
+  // Handle field changes
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setDoctor(prev => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value
+    }));
+  };
+
+  // Handle start date change and calculate experience
+  const handleStartDateChange = (e) => {
+    const startDate = e.target.value;
+    if (!startDate) return;
+
+    const selectedDate = new Date(startDate + "-01");
+    const today = new Date();
+
+    // Prevent future dates
+    if (selectedDate > today) {
+      alert("Start date cannot be in the future.");
+      return;
+    }
+
+    // Prevent more than 40 years of experience
+    const fortyYearsAgo = new Date();
+    fortyYearsAgo.setFullYear(fortyYearsAgo.getFullYear() - 40);
+    if (selectedDate < fortyYearsAgo) {
+      alert("Start date cannot be more than 40 years ago.");
+      return;
+    }
+
+    let years = today.getFullYear() - selectedDate.getFullYear();
+    let months = today.getMonth() - selectedDate.getMonth();
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+
+    setDoctor(prev => ({
+      ...prev,
+      startDate,
+      experience: { years, months }
     }));
   };
 
@@ -80,7 +126,6 @@ function SDoctorEditDoctors() {
     }
   };
 
-  // If loading and we don't have doctor data yet, show loading
   if (loading && !doctor.name && cabinets.length === 0) {
     return (
       <Layout role="superdoctor">
@@ -102,7 +147,7 @@ function SDoctorEditDoctors() {
               <input
                 type="text"
                 name="name"
-                value={doctor.name || doctor.fullname || ""}
+                value={doctor.name || ""}
                 onChange={handleChange}
                 required
               />
@@ -124,20 +169,51 @@ function SDoctorEditDoctors() {
               <input
                 type="tel"
                 name="phone"
-                value={doctor.phone || doctor.pn || ""}
+                value={doctor.phone || ""}
                 onChange={handleChange}
                 required
               />
             </div>
 
+            {/* Specialty as select */}
             <div className="form-group">
               <label>Specialty *</label>
-              <input
-                type="text"
+              <select
                 name="specialty"
                 value={doctor.specialty || ""}
                 onChange={handleChange}
                 required
+              >
+                <option value="">-- Select Specialty --</option>
+                {specialties.map((spec, index) => (
+                  <option key={index} value={spec}>{spec}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Start Date & Experience */}
+            <div className="form-group">
+              <label>Start Date (to calculate experience) *</label>
+              <input
+                type="month"
+                name="startDate"
+                value={doctor.startDate || ""}
+                onChange={handleStartDateChange}
+                required
+                min={new Date(new Date().setFullYear(new Date().getFullYear() - 40))
+                  .toISOString().slice(0,7)} // min 40 years ago
+                max={new Date().toISOString().slice(0,7)} // max today
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Calculated Experience</label>
+              <input
+                type="text"
+                readOnly
+                className="readonly-input"
+                value={doctor.startDate ? `${doctor.experience.years} Years, ${doctor.experience.months} Months` : "Select a start date"}
+                style={{ backgroundColor: "#f0f2f5", color: "#555", fontWeight: "600", border: "1px dashed #ccc" }}
               />
             </div>
 
