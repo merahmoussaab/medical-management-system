@@ -20,12 +20,9 @@ function PatientsList() {
     const fetchPatients = async () => {
         setLoading(true);
         try {
-            // Updated to the full path to ensure it hits your PHP backend
             const response = await axios.get('http://localhost/Backend/Assistant/get_patients.php', {
                 withCredentials: true
             });
-
-            // Safety check: ensure the data is an array
             const data = Array.isArray(response.data) ? response.data : [];
             setPatients(data);
         } catch (error) {
@@ -71,7 +68,7 @@ function PatientsList() {
                         <table className="patients-table">
                             <thead>
                                 <tr>
-                                    <th>ID</th>
+                                    <th style={{ width: '60px' }}>#</th>
                                     <th>Name</th>
                                     <th>Email</th>
                                     <th>Phone</th>
@@ -80,9 +77,12 @@ function PatientsList() {
                             </thead>
                             <tbody>
                                 {filteredPatients.length > 0 ? (
-                                    filteredPatients.map(p => (
+                                    filteredPatients.map((p, index) => (
                                         <tr key={p.id}>
-                                            <td>{p.id}</td>
+                                            {/* Logic ID: index + 1 ensures the list is always 1, 2, 3... */}
+                                            <td style={{ fontWeight: 'bold', color: '#64748b' }}>
+                                                {index + 1}
+                                            </td>
                                             <td>{p.name} {p.last_name}</td>
                                             <td>{p.email}</td>
                                             <td>{p.pn}</td>

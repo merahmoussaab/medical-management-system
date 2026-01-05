@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import Layout from "../components/layout";
 import Navbar from "../components/navbar";
 import { HashLink } from "react-router-hash-link";
-import axios from "axios"; // Using standard axios to prevent "api is not defined" errors
+import axios from "axios";
 import "../main.css";
 import "./assistant.css";
 import { SaveButton, CancelButton } from "../components/buttons";
@@ -14,11 +14,10 @@ function AddAppointment() {
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
 
-  // Extracting URL parameters if coming from the Patients List
-  const patientIdFromUrl = searchParams.get("patientId");
-  const dateFromUrl = searchParams.get("date");
-  const timeFromUrl = searchParams.get("timeSlot");
+  // API Base URL - Connecting to your XAMPP Backend
+  const baseUrl = 'http://localhost/Backend/Assistant';
 
+  const patientIdFromUrl = searchParams.get("patientId");
   const [patients, setPatients] = useState([]);
   const [doctors, setDoctors] = useState([]);
   const [cabinets, setCabinets] = useState([]);
@@ -27,17 +26,14 @@ function AddAppointment() {
     patientSearch: "",
     selectedPatient: "",
     selectedDoctor: "",
-    date: dateFromUrl || "",
-    timeSlot: timeFromUrl || "",
+    date: "",
+    timeSlot: "",
     cabinet: "",
   });
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const baseUrl = 'http://localhost/Backend/Assistant';
-
-        // Fetching all dependencies for the form
         const [patientsRes, doctorsRes, cabinetsRes] = await Promise.all([
           axios.get(`${baseUrl}/get_patients.php`, { withCredentials: true }),
           axios.get(`${baseUrl}/get_doctors.php`, { withCredentials: true }),
@@ -49,7 +45,6 @@ function AddAppointment() {
         setDoctors(Array.isArray(doctorsRes.data) ? doctorsRes.data : []);
         setCabinets(Array.isArray(cabinetsRes.data) ? cabinetsRes.data : []);
 
-        // Pre-filling patient data if ID is in the URL
         if (patientIdFromUrl) {
           const found = patientsList.find(p => p.id.toString() === patientIdFromUrl);
           if (found) {
@@ -61,7 +56,7 @@ function AddAppointment() {
           }
         }
       } catch (error) {
-        console.error("Initialization Error:", error);
+        console.error("Database Access Error:", error);
       } finally {
         setLoading(false);
       }
@@ -69,16 +64,18 @@ function AddAppointment() {
     fetchData();
   }, [patientIdFromUrl]);
 
+  // Search Logic: Filters by Name OR Database ID
   const filteredPatients = patients.filter(p =>
-    `${p.name} ${p.last_name}`.toLowerCase().includes(searchTerm.toLowerCase())
+    `${p.name} ${p.last_name}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    p.id.toString() === searchTerm
   );
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!appointment.selectedPatient) return alert("Please select a patient from the dropdown.");
+    if (!appointment.selectedPatient) return alert("Please select a patient.");
 
     try {
-      const response = await axios.post('http://localhost/Backend/Assistant/add_appointment.php', {
+      const response = await axios.post(`${baseUrl}/add_appointment.php`, {
         patientId: appointment.selectedPatient,
         doctorId: appointment.selectedDoctor,
         date: appointment.date,
@@ -87,18 +84,17 @@ function AddAppointment() {
       }, { withCredentials: true });
 
       if (response.data.status === 'success') {
-        alert("Appointment successfully created!");
-        // Redirect back to the main appointments calendar
-        navigate("/assistant/appointments/add");
+        alert("Success! Appointment saved in BDD.");
+        navigate("/assistant/dashboard");
       } else {
-        alert("Server Error: " + response.data.message);
+        alert("Database Error: " + response.data.message);
       }
     } catch (err) {
-      alert("Network Error: Could not connect to the backend.");
+      alert("Connectivity Error: Verify your XAMPP is running.");
     }
   };
 
-  if (loading) return <Layout role="assistant"><Navbar title="Loading..." /></Layout>;
+  if (loading) return <Layout role="assistant"><Navbar title="Connecting..." /></Layout>;
 
   return (
     <Layout role="assistant">
@@ -108,7 +104,7 @@ function AddAppointment() {
         <form className="appointment-form" onSubmit={handleSubmit}>
 
           <div className="form-group">
-            <label>Cabinet Location *</label>
+            <label>Cabinet Location (From BDD) *</label>
             <select
               value={appointment.cabinet}
               onChange={(e) => setAppointment({ ...appointment, cabinet: e.target.value })}
@@ -121,13 +117,14 @@ function AddAppointment() {
                 </option>
               ))}
             </select>
+            {cabinets.length === 0 && <small style={{color: 'orange'}}>Note: Cabinet table is empty in BDD.</small>}
           </div>
 
-          <div className="form-group" style={{ position: "relative" }}>
-            <label>Patient *</label>
+          <div className="form-group">
+            <label>Patient (Search by Name or ID) *</label>
             <input
               type="text"
-              placeholder="Start typing patient name..."
+              placeholder="Start typing name or ID..."
               value={appointment.patientSearch}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
@@ -148,7 +145,7 @@ function AddAppointment() {
                     });
                     setSearchTerm("");
                   }}>
-                    {p.name} {p.last_name}
+                    ID #{p.id} - {p.name} {p.last_name}
                   </div>
                 ))}
               </div>
@@ -156,49 +153,39 @@ function AddAppointment() {
           </div>
 
           <div className="form-group">
-            <label>Doctor *</label>
+            <label>Doctor (From BDD) *</label>
             <select
               value={appointment.selectedDoctor}
               onChange={(e) => setAppointment({ ...appointment, selectedDoctor: e.target.value })}
               required
             >
               <option value="">-- Choose Doctor --</option>
-              {doctors.map(d => <option key={d.id} value={d.id}>{d.fullname}</option>)}
+              {doctors.map(d => (
+                <option key={d.id} value={d.id}>{d.fullname}</option>
+              ))}
             </select>
+            {doctors.length === 0 && <small style={{color: 'orange'}}>Note: Doctor table is empty in BDD.</small>}
           </div>
 
           <div className="form-row">
             <div className="form-group">
-              <label>Appointment Date</label>
-              <input
-                type="date"
-                value={appointment.date}
-                onChange={(e) => setAppointment({ ...appointment, date: e.target.value })}
-                min={new Date().toISOString().split("T")[0]}
-                required
-              />
+              <label>Date</label>
+              <input type="date" value={appointment.date} onChange={(e) => setAppointment({ ...appointment, date: e.target.value })} required />
             </div>
-
             <div className="form-group">
               <label>Time Slot</label>
-              <select
-                value={appointment.timeSlot}
-                onChange={(e) => setAppointment({ ...appointment, timeSlot: e.target.value })}
-                required
-              >
-                <option value="">Time</option>
+              <select value={appointment.timeSlot} onChange={(e) => setAppointment({ ...appointment, timeSlot: e.target.value })} required>
+                <option value="">Select Time</option>
                 <option value="09:00 AM">09:00 AM</option>
                 <option value="10:00 AM">10:00 AM</option>
                 <option value="11:00 AM">11:00 AM</option>
                 <option value="02:00 PM">02:00 PM</option>
                 <option value="03:00 PM">03:00 PM</option>
-                <option value="04:00 PM">04:00 PM</option>
               </select>
             </div>
           </div>
 
           <div className="form-button-center">
-            {/* Navigates back to the calendar view */}
             <HashLink to="/assistant/dashboard"><CancelButton /></HashLink>
             <SaveButton type="submit" text="Confirm Booking" />
           </div>
