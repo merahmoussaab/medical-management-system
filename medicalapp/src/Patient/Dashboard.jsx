@@ -20,7 +20,7 @@ function Dashboard() {
   // ===================== CRITERIA =====================
   const criteria = [
     "distance",
-    "price",
+    "experience",
     "reception",
     "place",
     "hygiene",
@@ -234,7 +234,7 @@ function Dashboard() {
               <p><strong>Speciality:</strong> {d.speciality}</p>
               <p><strong>Cabinet:</strong> {d.cabinet}</p>
               <p><strong>Distance:</strong> {d.distance} km</p>
-              <p><strong>Price:</strong> {d.price} DA</p>
+              <p><strong>Experience:</strong> {d.experience} years</p>
             </div>
           ))}
         </div>
