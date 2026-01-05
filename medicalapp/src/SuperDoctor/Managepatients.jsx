@@ -104,9 +104,16 @@ function ManagePatients() {
                   <td>{p.email}</td>
                   <td>{p.pn}</td>
                   <td id="actions">
-                    <button onClick={() => navigate(`/SuperDoctor/Appointment/${p.id}`)} title="Schedule"><FaCalendarAlt /></button>
+                    <button onClick={() => navigate(`/SuperDoctor/Appointment/${p.id}`)} 
+                        title="Schedule"
+                      ><FaCalendarAlt /></button>
                     <button onClick={() => navigate(`/SuperDoctor/Consultations/${p.id}`)} title="Consult"><FaStethoscope /></button>
-                    <button onClick={() => navigate(`/SuperDoctor/ViewMedicalRecords/${p.id}`)} title="Records"><FaEye /></button>
+                    <button 
+                      onClick={() => navigate(`/SuperDoctor/ViewMedicalRecords/${p.id}`)} 
+                      title="Records"
+                    >
+                      <FaEye />
+                    </button>
                     <button onClick={() => navigate(`/SuperDoctor/Modifypatient/${p.id}`)} title="Edit"><FaEdit /></button>
                     <button onClick={() => handleDelete(p.id)} style={{ color: "red" }} title="Delete"><FaTrash /></button>
                   </td>
